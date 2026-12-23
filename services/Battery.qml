@@ -16,6 +16,9 @@ Singleton {
         return p > 1 ? p / 100 : p;
     }
     readonly property bool charging: device?.state === UPowerDeviceState.Charging || device?.state === UPowerDeviceState.FullyCharged
+    // Listrik tersambung walau baterainya sedang tidak diisi (pending-charge, baterai rusak, batas pengisian)
+    readonly property bool plugged: charging || !UPower.onBattery
+    readonly property bool low: !plugged && percentage < 0.15
     // Detik; 0 kalau tidak diketahui
     readonly property real timeLeft: charging ? (device?.timeToFull ?? 0) : (device?.timeToEmpty ?? 0)
     readonly property string timeLeftText: {
@@ -45,7 +48,7 @@ Singleton {
 
     // Peringatan lewat notifikasi sungguhan supaya ikut riwayat; 5% = kritis (tidak hilang sendiri)
     onPercentageChanged: {
-        if (!available || charging)
+        if (!available || plugged)
             return;
         if (percentage <= 0.05 && !warnedCritical) {
             warnedCritical = true;
