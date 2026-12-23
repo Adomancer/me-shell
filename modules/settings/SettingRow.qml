@@ -4,7 +4,6 @@ import qs.components
 import qs.utils
 
 // Satu baris setting di dalam grup: judul + penjelasan di kiri, kontrol di kanan.
-// Tanpa kotak: baris dipisah garis tipis di bawahnya.
 StyledRect {
     id: root
 
@@ -13,13 +12,7 @@ StyledRect {
     default property alias control: slot.data
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(texts.implicitHeight, slot.childrenRect.height) + Appearance.padding.normal * 2 + 4
-
-    Divider {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-    }
+    implicitHeight: Math.max(texts.implicitHeight, slot.childrenRect.height) + Appearance.padding.normal * 2
 
     ColumnLayout {
         id: texts
@@ -33,7 +26,6 @@ StyledRect {
         StyledText {
             Layout.fillWidth: true
             text: root.label
-            font.pixelSize: Appearance.font.size.larger
             elide: Text.ElideRight
         }
 

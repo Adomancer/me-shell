@@ -73,8 +73,8 @@ ColumnLayout {
 
                 Behavior on radius {
                     Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
+                        duration: Appearance.anim.durations.small
+                        easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                     }
                 }
                 Behavior on scale {
@@ -103,8 +103,8 @@ ColumnLayout {
 
                     Behavior on scale {
                         Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveFast
+                            duration: Appearance.anim.durations.small
+                            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                         }
                     }
 

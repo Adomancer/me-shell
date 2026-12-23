@@ -7,7 +7,7 @@ ColumnLayout {
 
     SettingSection {
         Layout.topMargin: 0
-        title: "Jam & tanggal"
+        title: "Jam"
     }
 
     SettingRow {
@@ -20,23 +20,13 @@ ColumnLayout {
         }
     }
 
-    SettingRow {
-        label: "Format tanggal"
-        description: "Tampil di bar"
-
-        SettingText {
-            value: Config.raw("dateFormat")
-            onCommitted: v => Config.set("dateFormat", v || "ddd, dd MMM")
-        }
-    }
-
     SettingSection {
         title: "Workspace"
     }
 
     SettingRow {
         label: "Jumlah workspace"
-        description: "Tombol workspace di bar"
+        description: "Jumlah minimal di bar; bertambah sendiri kalau workspace lebih tinggi dipakai"
 
         SettingStepper {
             from: 1
@@ -47,12 +37,12 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Drawer"
+        title: "Panel"
     }
 
     SettingRow {
         label: "Buka dengan hover"
-        description: "Jam = dashboard, pojok kanan bawah = utilitas, tepi kanan = slider"
+        description: "Arahkan kursor ke jam untuk membuka Hari ini"
 
         SettingToggle {
             checked: Config.hoverOpen
@@ -82,7 +72,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Durasi fokus"
-        description: "Satu sesi pomodoro di tab FOKUS"
+        description: "Satu sesi pomodoro di panel Fokus"
 
         SettingStepper {
             from: 5

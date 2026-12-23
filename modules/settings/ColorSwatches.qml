@@ -7,7 +7,7 @@ Row {
     spacing: -6
 
     Repeater {
-        model: ["surfaceContainer", "secondaryContainer", "outline", "tertiary", "secondary", "primary"]
+        model: ["surfaceContainer", "surfaceContainerHighest", "outline", "text", "primary"]
 
         StyledRect {
             required property string modelData
@@ -17,7 +17,7 @@ Row {
             radius: width / 2
             color: Appearance.colors[modelData]
             border.width: 2
-            border.color: Appearance.colors.surfaceContainer
+            border.color: Appearance.colors.surface
         }
     }
 }

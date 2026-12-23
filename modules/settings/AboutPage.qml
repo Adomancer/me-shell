@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.services
 import qs.utils
+import "../../utils/Matrix.js" as Matrix
 
 ColumnLayout {
     spacing: Appearance.spacing.large
@@ -14,28 +15,17 @@ ColumnLayout {
 
     component Value: StyledText {
         Layout.fillWidth: true
-        font.family: Appearance.font.family.mono
         elide: Text.ElideRight
     }
 
     RowLayout {
         spacing: Appearance.spacing.huge * 2
 
-        // Logo: "me" mono di kotak bulat
-        StyledRect {
-            implicitWidth: 128
-            implicitHeight: 128
-            radius: Appearance.radius.large + 8
-            color: Appearance.colors.primaryContainer
-
-            StyledText {
-                anchors.centerIn: parent
-                text: "me"
-                color: Appearance.colors.primaryContainerText
-                font.family: Appearance.font.family.mono
-                font.pixelSize: 56
-                font.bold: true
-            }
+        MatrixDisplay {
+            Layout.alignment: Qt.AlignTop
+            pitch: 9
+            color: Appearance.colors.primary
+            frame: Matrix.text("me")
         }
 
         GridLayout {
@@ -48,7 +38,7 @@ ColumnLayout {
                 text: "Versi"
             }
             Value {
-                text: "0.1.0"
+                text: "0.2.0"
             }
             Key {
                 text: "OS"
@@ -89,7 +79,7 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: "Caelestia (struktur drawer, animasi, popout, lockscreen bento, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (kurva animasi dan peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)"
+        text: "Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)"
         color: Appearance.colors.textDim
         wrapMode: Text.Wrap
     }

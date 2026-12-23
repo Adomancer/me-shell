@@ -31,16 +31,26 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Visualizer"
+        title: "Musik"
     }
 
     SettingRow {
         label: "Visualizer desktop"
-        description: "Batang cava di dasar layar, hanya saat lagu diputar"
+        description: "Titik-titik di dasar layar, hanya saat lagu diputar"
 
         SettingToggle {
             checked: Config.desktopVisualizer
             onToggled: v => Config.set("desktopVisualizer", v)
+        }
+    }
+
+    SettingRow {
+        label: "Lirik desktop"
+        description: "Baris yang sedang dinyanyikan, di atas wallpaper"
+
+        SettingToggle {
+            checked: Config.desktopLyrics
+            onToggled: v => Config.set("desktopLyrics", v)
         }
     }
 }

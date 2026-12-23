@@ -22,7 +22,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Kunci layar"
-        description: "Setelah sekian menit tanpa input. Kafein menahan semua aksi idle"
+        description: "Setelah sekian menit tanpa input. Mode Tetap menyala menahan semuanya"
 
         Minutes {
             value: Config.idleLockMinutes

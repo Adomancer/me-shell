@@ -70,7 +70,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Visualizer (cava)"
-        description: Cava.available ? "Equalizer di tab MEDIA" : "cava belum terinstall"
+        description: Cava.available ? "Titik-titik yang bergerak mengikuti suara, di panel Musik, lockscreen, dan desktop" : "cava belum terinstall"
 
         SettingToggle {
             checked: Config.cavaEnabled
@@ -80,7 +80,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Lirik"
-        description: "Lirik tersinkron dari lrclib.net di tab MEDIA, disimpan di cache"
+        description: "Judul dan penyanyi dikirim ke lrclib.net untuk mencari lirik; hasilnya disimpan di cache"
 
         SettingToggle {
             checked: Config.lyricsEnabled
@@ -104,7 +104,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Batas tidak aktif"
-        description: "Berhenti mencatat setelah tidak ada input; kafein tidak menahannya. Pengecualian media hanya jika opsi di bawah aktif"
+        description: "Berhenti mencatat setelah tidak ada input. Mode Tetap menyala tidak menahannya"
 
         SettingStepper {
             from: 1

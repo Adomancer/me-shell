@@ -13,10 +13,11 @@ ColumnLayout {
 
     SettingRow {
         label: "Mode warna"
-        description: "Diteruskan ke matugen; warna dibuat ulang dari wallpaper aktif"
+        description: "Warna dibuat ulang dari wallpaper aktif"
 
         SettingCycle {
             options: ["dark", "light"]
+            format: v => v === "dark" ? "Gelap" : "Terang"
             value: Config.colorMode
             onPicked: v => {
                 Config.set("colorMode", v);
@@ -28,7 +29,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Font teks"
-        description: "Font untuk sebagian besar teks; harus sudah terinstall"
+        description: "Harus sudah terinstall"
 
         SettingCycle {
             labelWidth: 160
@@ -39,8 +40,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Font label"
-        description: "Font monospace untuk label kecil dan angka"
+        label: "Font kode"
+        description: "Untuk perintah shell dan path"
 
         SettingCycle {
             labelWidth: 160
@@ -51,20 +52,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Font angka besar"
-        description: "Jam dan persen utama; Doto = dot-matrix"
-
-        SettingCycle {
-            labelWidth: 160
-            options: ["Doto", "Space Mono", "JetBrains Mono"]
-            value: Config.fontDisplay
-            onPicked: v => Config.set("fontDisplay", v)
-        }
-    }
-
-    SettingRow {
         label: "Ikon monokrom"
-        description: "Ikon aplikasi abu-abu di launcher, bar, overview, dan notifikasi; berwarna saat dipilih"
+        description: "Ikon aplikasi abu-abu, berwarna saat dipilih"
 
         SettingToggle {
             checked: Config.monoIcons
@@ -85,7 +74,7 @@ ColumnLayout {
 
     SettingRow {
         label: "Bingkai layar"
-        description: "Bingkai di sekeliling layar tempat panel menempel"
+        description: "Garis di sekeliling layar, bukan hanya bar di atas"
 
         SettingToggle {
             checked: Config.frameEnabled
