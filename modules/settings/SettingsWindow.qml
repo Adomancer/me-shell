@@ -271,7 +271,7 @@ Item {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.margins: Appearance.padding.normal
-                text: "me-shell 0.2.0"
+                text: "me-shell 2.0.0"
                 color: Appearance.colors.textDim
                 font.pixelSize: Appearance.font.size.small
             }

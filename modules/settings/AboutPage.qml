@@ -38,7 +38,7 @@ ColumnLayout {
                 text: "Versi"
             }
             Value {
-                text: "0.2.0"
+                text: "2.0.0"
             }
             Key {
                 text: "OS"
