@@ -77,6 +77,9 @@ Singleton {
             return "";
         if (node.isStream)
             return node.properties["application.name"] || node.description || node.name;
+        // Deskripsi kartu suara bisa sepanjang "Alder Lake PCH-P High Definition Audio Controller Speaker"
+        if (node.nickname && node.description.length > 32)
+            return node.nickname;
         return node.description || node.nickname || node.name;
     }
 
