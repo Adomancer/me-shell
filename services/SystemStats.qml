@@ -49,7 +49,9 @@ Singleton {
         return a.length > historyLength ? a.slice(-historyLength) : a;
     }
 
-    readonly property bool perfShown: DrawerState.active === "panel" && DrawerState.panelTab === "perf"
+    // Jumlah penampil di luar tab Performa, misalnya elemen lockscreen
+    property int users: 0
+    readonly property bool perfShown: (DrawerState.active === "panel" && DrawerState.panelTab === "perf") || users > 0
     // Hitungan tick sejak mulai polling; disk cukup tiap 30 detik
     property int ticks: 0
 

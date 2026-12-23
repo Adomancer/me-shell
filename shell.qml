@@ -28,6 +28,8 @@ ShellRoot {
 
     Lock {}
 
+    LockEditor {}
+
     Picker {}
 
     PolkitPrompt {}
