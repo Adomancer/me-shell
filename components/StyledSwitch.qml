@@ -1,7 +1,7 @@
 import QtQuick
 import qs.utils
 
-// Switch pil kecil: mati = cincin tipis + titik redup di kiri, nyala = pil aksen + titik gelap di kanan.
+// Switch pil kecil: mati = pil redup, nyala = pil aksen.
 Item {
     id: root
 
@@ -15,32 +15,24 @@ Item {
     StyledRect {
         anchors.fill: parent
         radius: height / 2
-        color: root.checked ? Appearance.colors.primary : "transparent"
-        border.width: root.checked ? 0 : 1
-        border.color: Appearance.colors.outline
+        color: root.checked ? Appearance.colors.primary : Appearance.colors.track
 
         StyledRect {
             id: dot
 
-            property real size: mouse.pressed ? 16 : root.checked ? 14 : 10
+            readonly property int size: 16
 
             anchors.verticalCenter: parent.verticalCenter
             x: root.checked ? parent.width - size - (parent.height - size) / 2 : (parent.height - size) / 2
             width: size
             height: size
             radius: size / 2
-            color: root.checked ? Appearance.colors.primaryText : Appearance.colors.outline
+            color: root.checked ? Appearance.colors.primaryText : Appearance.colors.textDim
 
             Behavior on x {
                 Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                }
-            }
-            Behavior on size {
-                Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveFast
+                    duration: Appearance.anim.durations.small
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
         }

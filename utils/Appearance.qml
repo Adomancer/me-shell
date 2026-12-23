@@ -78,11 +78,11 @@ Singleton {
             readonly property string display: Config.fontDisplay
         }
         readonly property QtObject size: QtObject {
-            readonly property int small: 11
-            readonly property int smaller: 12
-            readonly property int normal: 13
-            readonly property int larger: 15
-            readonly property int large: 18
+            readonly property int small: 12
+            readonly property int smaller: 13
+            readonly property int normal: 14
+            readonly property int larger: 16
+            readonly property int large: 20
             readonly property int extraLarge: 28
             readonly property int huge: 48
             readonly property int giant: 112
@@ -92,14 +92,14 @@ Singleton {
     readonly property QtObject spacing: QtObject {
         readonly property int small: 6
         readonly property int normal: 10
-        readonly property int large: 14
-        readonly property int huge: 20
+        readonly property int large: 16
+        readonly property int huge: 24
     }
 
     readonly property QtObject padding: QtObject {
         readonly property int small: 6
         readonly property int normal: 12
-        readonly property int large: 18
+        readonly property int large: 20
     }
 
     readonly property QtObject radius: QtObject {
@@ -145,10 +145,14 @@ Singleton {
         }
 
         readonly property QtObject durations: QtObject {
-            readonly property int small: Math.round(200 * root.anim.speed)
-            readonly property int normal: Math.round(400 * root.anim.speed)
-            readonly property int large: Math.round(600 * root.anim.speed)
-            readonly property int extraLarge: Math.round(1000 * root.anim.speed)
+            // Umpan balik kecil: warna, tekan, kursor pilihan
+            readonly property int small: Math.round(120 * root.anim.speed)
+            // Drawer dan perubahan ukuran
+            readonly property int normal: Math.round(200 * root.anim.speed)
+            // Susunan ulang titik (MatrixDisplay)
+            readonly property int large: Math.round(450 * root.anim.speed)
+            // Lockscreen muncul dan pergi
+            readonly property int extraLarge: Math.round(600 * root.anim.speed)
             readonly property int expressiveFast: Math.round(350 * root.anim.speed)
             readonly property int expressiveDefault: Math.round(500 * root.anim.speed)
             readonly property int expressiveEffects: Math.round(200 * root.anim.speed)
