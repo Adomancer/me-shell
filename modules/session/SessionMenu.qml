@@ -3,8 +3,8 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Menu power yang menempel di tepi kanan. Aksi berbahaya harus ditahan (mouse atau Enter) sampai cincin
-// titik di sekelilingnya penuh; dilepas lebih awal = batal.
+// Menu power yang menempel di tepi kanan. Aksi berbahaya harus ditahan (mouse atau Enter) sampai
+// barisnya terisi penuh; dilepas lebih awal = batal.
 Item {
     id: root
 
@@ -57,7 +57,7 @@ Item {
         }
         holding = actions[i].id;
         cancelAnim.stop();
-        // Lanjut dari sisa cincin kalau baru saja dilepas
+        // Lanjut dari sisa isian kalau baru saja dilepas
         holdAnim.duration = Math.max(1, holdTime * (1 - hold));
         holdAnim.restart();
     }
@@ -114,7 +114,7 @@ Item {
         id: col
 
         anchors.centerIn: parent
-        spacing: Appearance.spacing.small
+        spacing: 2
         focus: true
         Keys.onEscapePressed: DrawerState.close()
         Keys.onUpPressed: root.move(-1)
@@ -133,143 +133,73 @@ Item {
             }
         }
 
-        // Uptime (jam sudah ada di bar)
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 0
-            bottomPadding: Appearance.spacing.normal
-
-            Caption {
-                anchors.horizontalCenter: parent.horizontalCenter
-                topPadding: Appearance.spacing.small
-                bottomPadding: Appearance.spacing.normal
-                text: `Up ${UserInfo.uptime}`
-                font.letterSpacing: 1
-            }
-
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 24
-                height: 1
-                color: Appearance.colors.hairline
-            }
-        }
-
         Repeater {
             model: root.actions
 
-            // Lingkaran yang membesar saat dipilih; aksi berbahaya dikelilingi cincin titik yang terisi saat ditahan
-            Item {
+            StyledClippingRect {
                 id: btn
 
                 required property var modelData
                 required property int index
                 readonly property bool isCurrent: root.current === index
                 readonly property bool isHolding: root.holding === modelData.id
-                readonly property bool danger: isCurrent && modelData.confirm
-                readonly property real fill: danger ? root.hold : 0
-                // Terpilih: aksi berbahaya = merah penuh (peringatan), lainnya = lingkaran netral dengan ikon aksen
-                readonly property color ink: isCurrent ? (modelData.confirm ? Appearance.colors.errorText : Appearance.colors.secondaryContainerText) : Appearance.colors.text
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                implicitWidth: 84
-                implicitHeight: ring.height + label.implicitHeight + 2
+                width: 220
+                height: 48
+                radius: Appearance.radius.normal
+                color: isCurrent ? Appearance.colors.surfaceContainerHigh : "transparent"
 
-                // Cincin titik konfirmasi
-                Item {
-                    id: ring
-
-                    readonly property int dots: 20
-
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 72
-                    height: 72
-                    opacity: btn.danger ? 1 : 0
-
-                    Behavior on opacity {
-                        Anim {
-                            duration: Appearance.anim.durations.small
-                        }
-                    }
-
-                    Repeater {
-                        model: ring.dots
-
-                        Rectangle {
-                            required property int index
-                            readonly property real angle: (-90 + 360 * index / ring.dots) * Math.PI / 180
-                            readonly property bool lit: index < Math.round(btn.fill * ring.dots)
-
-                            x: ring.width / 2 + 33 * Math.cos(angle) - width / 2
-                            y: ring.height / 2 + 33 * Math.sin(angle) - height / 2
-                            width: 4
-                            height: 4
-                            radius: 2
-                            scale: lit ? 1.4 : 1
-                            color: lit ? Appearance.colors.error : Appearance.colors.hairline
-                        }
-                    }
+                // Isian selama ditahan
+                Rectangle {
+                    width: btn.isCurrent && btn.modelData.confirm ? parent.width * root.hold : 0
+                    height: parent.height
+                    color: Appearance.colors.errorContainer
                 }
 
-                StyledRect {
-                    id: circle
+                MaterialIcon {
+                    id: icon
 
-                    anchors.centerIn: ring
-                    width: btn.isCurrent ? 56 : 50
-                    height: width
-                    radius: width / 2
-                    color: btn.isCurrent ? (btn.modelData.confirm ? Appearance.colors.error : Appearance.colors.secondaryContainer) : "transparent"
-                    border.width: btn.isCurrent ? 0 : 1
-                    border.color: Appearance.colors.hairline
-                    scale: btn.isHolding ? 0.88 : 1
+                    anchors.left: parent.left
+                    anchors.leftMargin: Appearance.padding.normal
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: btn.modelData.icon
+                    fill: btn.isCurrent ? 1 : 0
+                    color: btn.isCurrent ? Appearance.colors.text : Appearance.colors.textDim
+                }
 
-                    Behavior on width {
-                        Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                        }
-                    }
-                    Behavior on scale {
-                        Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                        }
-                    }
-
-                    MaterialIcon {
-                        anchors.centerIn: parent
-                        text: btn.modelData.icon
-                        font.pixelSize: 24
-                        fill: btn.isCurrent ? 1 : 0
-                        color: btn.ink
-                    }
-
-                    StateLayer {
-                        color: btn.ink
-                        onEntered: {
-                            if (root.current !== btn.index)
-                                root.move(btn.index - root.current);
-                        }
-                        onPressed: root.press(btn.index)
-                        onReleased: root.release()
-                        onCanceled: root.release()
-                    }
+                StyledText {
+                    anchors.left: icon.right
+                    anchors.leftMargin: Appearance.spacing.normal
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: btn.modelData.label
                 }
 
                 Caption {
-                    id: label
+                    anchors.right: parent.right
+                    anchors.rightMargin: Appearance.padding.normal
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: btn.isCurrent && btn.modelData.confirm
+                    text: "Tahan"
+                    color: btn.isHolding ? Appearance.colors.errorContainerText : Appearance.colors.textDim
+                }
 
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: ring.bottom
-                    anchors.topMargin: -2
-                    text: btn.isHolding ? `${Math.round(root.hold * 100)}%` : btn.danger ? "Tahan" : btn.modelData.label
-                    color: btn.isCurrent ? (btn.modelData.confirm ? Appearance.colors.error : Appearance.colors.primary) : Appearance.colors.textDim
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: {
+                        if (root.current !== btn.index)
+                            root.move(btn.index - root.current);
+                    }
+                    onPressed: root.press(btn.index)
+                    onReleased: root.release()
+                    onCanceled: root.release()
                 }
             }
         }
     }
 
-    // Isi cincin selama ditahan; penuh = jalankan
+    // Isi baris selama ditahan; penuh = jalankan
     NumberAnimation {
         id: holdAnim
 
@@ -283,7 +213,7 @@ Item {
         }
     }
 
-    // Dilepas lebih awal: cincin kosong lagi
+    // Dilepas lebih awal: baris kosong lagi
     Anim {
         id: cancelAnim
 

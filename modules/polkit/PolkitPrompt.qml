@@ -47,8 +47,8 @@ Scope {
 
             Behavior on progress {
                 Anim {
-                    duration: Appearance.anim.durations.expressiveDefault
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.normal
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
 
@@ -56,14 +56,6 @@ Scope {
                 anchors.fill: parent
                 color: Appearance.alpha(Appearance.colors.scrim, 0.45)
                 opacity: Math.min(1, win.progress)
-            }
-
-            Elevation {
-                anchors.fill: card
-                radius: card.radius
-                level: 3
-                opacity: card.opacity
-                scale: card.scale
             }
 
             StyledRect {
@@ -80,9 +72,9 @@ Scope {
                 implicitWidth: 420
                 implicitHeight: col.implicitHeight + Appearance.padding.large * 2
                 radius: Appearance.radius.large
-                color: Appearance.colors.surfaceContainer
+                color: Appearance.colors.surface
                 opacity: Math.min(1, win.progress)
-                scale: 0.9 + win.progress * 0.1
+                scale: 0.97 + win.progress * 0.03
 
                 // Guncang saat password salah
                 SequentialAnimation {
@@ -139,76 +131,41 @@ Scope {
                     anchors.margins: Appearance.padding.large
                     spacing: Appearance.spacing.normal
 
-                    // Perisai di dalam cincin titik; cincin berputar selama password diperiksa
-                    DotRing {
-                        Layout.alignment: Qt.AlignHCenter
-                        size: 76
-                        dots: 28
-                        value: card.busy ? 0.3 : card.wrong ? 1 : 0
-                        spinning: card.busy
-                        onColor: card.wrong ? Appearance.colors.error : Appearance.colors.primary
-
-                        MaterialIcon {
-                            anchors.centerIn: parent
-                            text: card.wrong ? "gpp_bad" : "shield_lock"
-                            font.pixelSize: 30
-                            color: card.wrong ? Appearance.colors.error : Appearance.colors.primary
-                        }
-                    }
-
-                    Caption {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.topMargin: Appearance.spacing.small
-                        text: "Izin admin"
-                        color: Appearance.colors.primary
+                    Heading {
+                        text: "Butuh izin admin"
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
                         text: root.flow?.message ?? ""
-                        font.pixelSize: Appearance.font.size.larger
-                        font.weight: Font.Medium
                         wrapMode: Text.Wrap
                     }
 
                     StyledText {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        horizontalAlignment: Text.AlignHCenter
                         text: root.flow?.actionId ?? ""
                         color: Appearance.colors.outline
-                        font.family: Appearance.font.family.mono
                         font.pixelSize: Appearance.font.size.small
                         elide: Text.ElideMiddle
                     }
 
-                    // Kolom password tanpa kotak: garis bawah yang menebal dan menyala saat fokus
-                    Item {
+                    // Kolom password
+                    StyledRect {
                         Layout.fillWidth: true
-                        Layout.topMargin: Appearance.spacing.normal
-                        implicitHeight: 48
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.bottom: parent.bottom
-                            height: password.activeFocus ? 2 : 1
-                            radius: 1
-                            color: card.wrong ? Appearance.colors.error : password.activeFocus ? Appearance.colors.primary : Appearance.colors.hairline
-
-                            Behavior on color {
-                                CAnim {}
-                            }
-                        }
+                        Layout.topMargin: Appearance.spacing.small
+                        implicitHeight: 44
+                        radius: Appearance.radius.normal
+                        color: card.wrong ? Appearance.alpha(Appearance.colors.error, 0.16) : Appearance.colors.surfaceContainer
 
                         MaterialIcon {
                             id: keyIcon
 
                             anchors.left: parent.left
+                            anchors.leftMargin: Appearance.padding.normal
                             anchors.verticalCenter: parent.verticalCenter
                             text: "key"
-                            color: password.activeFocus ? Appearance.colors.primary : Appearance.colors.textDim
+                            color: card.wrong ? Appearance.colors.error : Appearance.colors.textDim
                         }
 
                         TextInput {
@@ -247,7 +204,6 @@ Scope {
                     StyledText {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        horizontalAlignment: Text.AlignHCenter
                         text: root.flow?.supplementaryMessage || (card.wrong ? "Password salah, coba lagi" : "")
                         color: root.flow?.supplementaryIsError || card.wrong ? Appearance.colors.error : Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.small
@@ -271,8 +227,7 @@ Scope {
 
                         TextButton {
                             type: "filled"
-                            icon: "check"
-                            text: "Izinkan"
+                            text: card.busy ? "Memeriksa..." : "Izinkan"
                             disabled: !(root.flow?.isResponseRequired ?? false)
                             onClicked: root.flow?.submit(password.text)
                         }

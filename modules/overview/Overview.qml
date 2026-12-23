@@ -46,7 +46,7 @@ Item {
     }
 
     implicitWidth: columns * cardWidth + (columns - 1) * gap + pad * 2
-    implicitHeight: header.implicitHeight + Appearance.spacing.normal + rows * cardHeight + (rows - 1) * gap + pad * 2
+    implicitHeight: rows * cardHeight + (rows - 1) * gap + pad * 2
 
     onShownChanged: {
         if (shown) {
@@ -55,39 +55,11 @@ Item {
         }
     }
 
-    Row {
-        id: header
-
-        x: root.pad
-        y: root.pad
-        spacing: Appearance.spacing.normal
-
-        Caption {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Overview"
-            color: Appearance.colors.text
-        }
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 4
-            height: 4
-            radius: 2
-            color: Appearance.colors.primary
-        }
-
-        Caption {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Klik window untuk fokus, seret ke workspace lain"
-            font.letterSpacing: 1
-        }
-    }
-
     Grid {
         id: grid
 
         x: root.pad
-        y: header.y + header.implicitHeight + Appearance.spacing.normal
+        y: root.pad
         columns: root.columns
         spacing: root.gap
         focus: true
@@ -118,15 +90,14 @@ Item {
                     opacity: 0.45
                 }
 
-                DisplayText {
+                StyledText {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.margins: Appearance.padding.small
+                    anchors.margins: Appearance.padding.small + 2
                     text: card.ws
                     color: card.isActive ? Appearance.colors.primary : Appearance.colors.text
-                    weight: 900
-                    font.pixelSize: Appearance.font.size.extraLarge
-                    opacity: 0.9
+                    font.pixelSize: Appearance.font.size.larger
+                    font.weight: Font.Medium
                 }
 
                 MouseArea {
