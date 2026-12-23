@@ -7,17 +7,22 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Kartu notifikasi. Geser ke kanan untuk menutup. progress >= 0 menampilkan sisa waktu popup sebagai
-// deretan segmen di bawah.
+// Kartu notifikasi. Geser ke kanan untuk menutup.
 Item {
     id: root
 
     property var notif
     property color background: Appearance.colors.surfaceContainer
-    // -1 = tanpa hitung mundur
-    property real progress: -1
+    // Nama aplikasi tidak perlu diulang kalau kartunya sudah di bawah judul aplikasi itu
+    property bool showApp: true
+    readonly property bool titled: showApp || critical
     readonly property bool critical: notif?.urgency === NotificationUrgency.Critical
-    readonly property string image: notif?.image ?? ""
+    // Nama ikon yang tidak ada di tema dikosongkan; kalau tidak, tampil sebagai kotak ungu-hitam
+    readonly property string image: {
+        const src = notif?.image ?? "";
+        const name = src.startsWith("image://icon/") ? src.slice(13) : "";
+        return name && !name.startsWith("/") ? Quickshell.iconPath(name.split("?")[0], true) : src;
+    }
     readonly property string appIcon: notif?.appIcon ? Quickshell.iconPath(notif.appIcon, true) : ""
     readonly property bool hovered: hover.hovered
 
@@ -35,18 +40,18 @@ Item {
         id: card
 
         width: parent.width
-        implicitHeight: layout.implicitHeight + Appearance.padding.normal * 2 + (root.progress >= 0 ? 10 : 0)
+        implicitHeight: layout.implicitHeight + Appearance.padding.normal * 2
         radius: Appearance.radius.normal
         color: root.background
         opacity: 1 - Math.min(1, Math.abs(x) / width) * 0.8
 
-        // Kembali ke tempat dengan pegas kalau geseran kurang jauh
+        // Kembali ke tempat kalau geseran kurang jauh
         Behavior on x {
             enabled: !swipe.active
 
             Anim {
-                duration: Appearance.anim.durations.expressiveDefault
-                easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                duration: Appearance.anim.durations.normal
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
             }
         }
 
@@ -72,11 +77,12 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Appearance.padding.normal
-            spacing: Appearance.spacing.large
+            spacing: Appearance.spacing.normal + 2
 
-            // Gambar notifikasi, ikon app, atau ikon lonceng; tanpa lingkaran berisi
+            // Gambar notifikasi atau ikon aplikasinya; tidak ada tempat kosong kalau keduanya tidak ada
             Item {
                 Layout.alignment: Qt.AlignTop
+                visible: root.image !== "" || root.appIcon !== ""
                 implicitWidth: 40
                 implicitHeight: 40
 
@@ -100,14 +106,6 @@ Item {
                     size: 32
                     source: root.appIcon
                 }
-
-                MaterialIcon {
-                    anchors.centerIn: parent
-                    visible: root.image === "" && root.appIcon === ""
-                    text: root.critical ? "priority_high" : "notifications"
-                    font.pixelSize: 28
-                    color: root.critical ? Appearance.colors.error : Appearance.colors.textDim
-                }
             }
 
             ColumnLayout {
@@ -118,51 +116,44 @@ Item {
                     Layout.fillWidth: true
                     spacing: Appearance.spacing.small
 
-                    // Penanda penting: titik merah
-                    Rectangle {
-                        visible: root.critical
-                        implicitWidth: 6
-                        implicitHeight: 6
-                        radius: 3
-                        color: Appearance.colors.error
-                    }
-
                     Caption {
                         Layout.fillWidth: true
-                        text: [root.critical ? "Penting" : "", root.notif?.appName ?? ""].filter(s => s).join("  ·  ")
+                        visible: root.titled
+                        text: root.critical ? `Penting, ${root.notif?.appName ?? ""}` : root.notif?.appName ?? ""
                         color: root.critical ? Appearance.colors.error : Appearance.colors.textDim
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        text: Notifs.ago(root.notif)
-                        color: Appearance.colors.outline
-                        font.family: Appearance.font.family.mono
-                        font.pixelSize: Appearance.font.size.small
+                        Layout.fillWidth: true
+                        visible: !root.titled
+                        text: root.notif?.summary ?? ""
+                        font.weight: Font.Medium
+                        elide: Text.ElideRight
                     }
 
-                    // Muncul saat kursor di atas kartu
+                    Caption {
+                        visible: !close.visible
+                        text: Notifs.ago(root.notif)
+                        color: Appearance.colors.outline
+                    }
+
+                    // Menggantikan waktu saat kursor di atas kartu
                     IconButton {
+                        id: close
+
+                        visible: root.hovered
                         icon: "close"
                         size: Appearance.font.size.larger
-                        padding: 2
-                        opacity: root.hovered ? 1 : 0
-                        visible: opacity > 0
-
-                        Behavior on opacity {
-                            Anim {
-                                duration: Appearance.anim.durations.small
-                            }
-                        }
-
+                        padding: 0
                         onClicked: root.dismiss()
                     }
                 }
 
                 StyledText {
                     Layout.fillWidth: true
+                    visible: root.titled
                     text: root.notif?.summary ?? ""
-                    font.pixelSize: Appearance.font.size.larger
                     font.weight: Font.Medium
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -198,22 +189,6 @@ Item {
                     }
                 }
             }
-        }
-
-        // Sisa waktu popup
-        SegmentBar {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Appearance.padding.normal
-            anchors.bottomMargin: Appearance.padding.small + 2
-            visible: root.progress >= 0
-            height: 3
-            segments: 40
-            instant: true
-            value: root.progress
-            onColor: root.critical ? Appearance.colors.error : Appearance.colors.textDim
-            opacity: root.hovered ? 0.4 : 1
         }
     }
 }
