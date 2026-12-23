@@ -211,9 +211,10 @@ Singleton {
         }
     }
 
-    // Refresh setiap kali NetworkManager melaporkan perubahan
+    // Refresh setiap kali NetworkManager melaporkan perubahan.
+    // Tanpa pdeathsig, nmcli tetap hidup kalau shell dihentikan paksa
     Process {
-        command: ["nmcli", "monitor"]
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         running: true
         stdout: SplitParser {
             onRead: debounce.restart()
