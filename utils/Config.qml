@@ -100,7 +100,7 @@ Singleton {
         JsonAdapter {
             id: adapter
 
-            property int barHeight: 40
+            property int barHeight: 36
             property bool barShowTitle: true
             property bool barShowTray: true
             property string clockFormat: "hh:mm"
@@ -110,7 +110,7 @@ Singleton {
             property string fontSans: "Space Grotesk"
             property string fontDisplay: "Doto"
             // Bingkai di sekeliling layar tempat drawer menempel
-            property bool frameEnabled: true
+            property bool frameEnabled: false
             property int frameThickness: 8
             property int workspaces: 5
             property string wallpaperDir: "~/Pictures/Wallpapers"
@@ -127,7 +127,7 @@ Singleton {
             // Detik sebelum popup notifikasi hilang
             property int notifTimeout: 5
             property bool cavaEnabled: true
-            // Lagu yang diputar di bar (kiri jam)
+            // Lagu yang diputar di bar (sebelah jam)
             property bool barShowMedia: true
             // Popout saat kursor di atas ikon bar
             property bool barPopouts: true
@@ -167,7 +167,7 @@ Singleton {
             // Pomodoro: menit fokus dan istirahat
             property int focusMinutes: 25
             property int breakMinutes: 5
-            // Lirik tersinkron dari lrclib.net di tab Media
+            // Lirik tersinkron dari lrclib.net di panel Musik
             property bool lyricsEnabled: true
             // Hanya aplikasi yang fokus; tidak menyimpan judul jendela atau URL.
             property bool usageEnabled: true

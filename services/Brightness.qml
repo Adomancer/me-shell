@@ -26,7 +26,7 @@ Singleton {
             Quickshell.execDetached(["brightnessctl", "-q", "s", `${pct}%`]);
         else
             ddcWrite.restart();
-        OsdState.show("brightness");
+        Ticker.show("brightness", 1500);
     }
 
     function refresh(): void {
@@ -85,7 +85,7 @@ Singleton {
         target: DrawerState
 
         function onActiveChanged(): void {
-            if (DrawerState.active === "panel")
+            if (DrawerState.active === "system")
                 root.refresh();
         }
     }

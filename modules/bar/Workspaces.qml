@@ -6,15 +6,17 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Workspace sebagai titik: kosong = cincin, berisi = titik redup, aktif = kapsul aksen yang meregang
-// lalu menyusul saat pindah (ujung depan cepat, ujung belakang lambat). Tanpa kotak.
+// Workspace sebagai titik: kosong = redup, berisi = terang, aktif = kapsul aksen yang meregang lalu menyusul
+// saat pindah (ujung depan cepat, ujung belakang lambat).
 Item {
     id: root
 
     readonly property int slot: 18
     readonly property int dot: 6
-    readonly property int count: Config.workspaces
-    readonly property int activeIndex: Math.max(0, Math.min(count - 1, (Hyprland.focusedWorkspace?.id ?? 1) - 1))
+    readonly property int activeId: Hyprland.focusedWorkspace?.id ?? 1
+    // Minimal sebanyak setting; bertambah kalau workspace yang lebih tinggi dipakai
+    readonly property int count: Math.min(10, Math.max(Config.workspaces, activeId, ...Hyprland.workspaces.values.map(w => w.id)))
+    readonly property int activeIndex: Math.max(0, Math.min(count - 1, activeId - 1))
     // Dua ujung indikator dengan kecepatan berbeda
     property real lead: activeIndex
     property real trail: activeIndex
@@ -24,7 +26,7 @@ Item {
     }
 
     implicitWidth: slot * count
-    implicitHeight: Config.barHeight - 10
+    implicitHeight: Config.barHeight - 6
 
     Behavior on lead {
         Anim {
@@ -56,16 +58,13 @@ Item {
             width: root.slot
             height: root.height
 
-            // Kosong = cincin tipis, berisi = titik penuh redup
             Rectangle {
                 anchors.centerIn: parent
                 visible: cell.appIcon === ""
                 width: root.dot
                 height: root.dot
                 radius: root.dot / 2
-                color: cell.filled ? Appearance.colors.textDim : "transparent"
-                border.width: cell.filled ? 0 : 1
-                border.color: Appearance.colors.outline
+                color: cell.filled ? Appearance.colors.text : Appearance.colors.track
             }
 
             AppIcon {

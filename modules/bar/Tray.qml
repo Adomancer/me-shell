@@ -5,7 +5,7 @@ import QtQuick
 import qs.components
 import qs.utils
 
-// Ikon tray tanpa kotak; tooltip lewat popout.
+// Ikon tray; tooltip lewat popout.
 StyledRect {
     id: root
 
@@ -13,7 +13,7 @@ StyledRect {
     readonly property int count: items.count
 
     implicitWidth: row.implicitWidth + Appearance.padding.small * 2
-    implicitHeight: Config.barHeight - 10
+    implicitHeight: Config.barHeight - 6
     radius: height / 2
 
     Row {

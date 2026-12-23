@@ -40,7 +40,7 @@ ColumnLayout {
                 if (modelData.pairing)
                     return "Memasangkan...";
                 if (modelData.connected)
-                    return modelData.batteryAvailable ? `Tersambung · ${Math.round(modelData.battery * 100)}%` : "Tersambung";
+                    return modelData.batteryAvailable ? `Tersambung, baterai ${Math.round(modelData.battery * 100)}%` : "Tersambung";
                 return modelData.paired ? "Dipasangkan" : "Tersedia";
             }
             active: modelData.connected

@@ -1,6 +1,8 @@
 //@ pragma UseQApplication
+//@ pragma IconTheme Adwaita
 
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import qs.services
 import qs.modules.background
@@ -20,6 +22,16 @@ ShellRoot {
         Updates.count;
         Todo.pending;
         Usage.ready;
+        Ticker.ready;
+    }
+
+    IpcHandler {
+        target: "shell"
+
+        // Muat ulang seluruh shell tanpa mematikan prosesnya
+        function reload(): void {
+            Quickshell.reload(true);
+        }
     }
 
     Background {}

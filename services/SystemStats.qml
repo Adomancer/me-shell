@@ -5,7 +5,7 @@ import Quickshell.Io
 import QtQuick
 import qs.services
 
-// CPU, RAM, disk, suhu, dan jaringan. Hanya polling saat tab Performa terbuka atau layar terkunci.
+// CPU, RAM, disk, suhu, dan jaringan. Hanya polling selama ada yang menampilkannya.
 Singleton {
     id: root
 
@@ -49,9 +49,17 @@ Singleton {
         return a.length > historyLength ? a.slice(-historyLength) : a;
     }
 
-    // Jumlah penampil di luar tab Performa, misalnya elemen lockscreen
+    // Jumlah penampil di luar panel Sistem, misalnya elemen lockscreen
     property int users: 0
-    readonly property bool perfShown: (DrawerState.active === "panel" && DrawerState.panelTab === "perf") || users > 0
+    readonly property bool perfShown: DrawerState.active === "system" || users > 0
+    // Rincian (proses) di panel Sistem sedang dibuka
+    property bool detailed: false
+
+    onDetailedChanged: {
+        if (detailed)
+            topProc.running = true;
+    }
+
     // Hitungan tick sejak mulai polling; disk cukup tiap 30 detik
     property int ticks: 0
 
@@ -59,7 +67,7 @@ Singleton {
         interval: 2000
         repeat: true
         triggeredOnStart: true
-        running: root.perfShown || Session.locked
+        running: root.perfShown
         onRunningChanged: root.ticks = 0
         onTriggered: {
             stat.reload();
@@ -70,11 +78,10 @@ Singleton {
                 sensorProc.running = true;
             if (root.ticks % 15 === 0)
                 diskProc.running = true;
-            // Jaringan dan proses hanya tampil di tab Performa
-            if (root.perfShown) {
-                netdev.reload();
+            netdev.reload();
+            // Daftar proses hanya dihitung saat rinciannya dibuka
+            if (root.detailed)
                 topProc.running = true;
-            }
             root.ticks++;
         }
     }
@@ -228,11 +235,11 @@ Singleton {
         }
     }
 
-    // Suhu dalam milidrajat; GPU hanya dibaca di tab Performa
+    // Suhu dalam milidrajat; satuannya diubah ke derajat di bawah
     Process {
         id: tempProc
 
-        command: ["sh", "-c", 'if [ -n "$1" ]; then echo "cpu $(cat "$1")"; else echo "cpu $(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1)"; fi; if [ "$2" = nvidia ]; then echo "gpu $(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)000"; elif [ -n "$2" ]; then echo "gpu $(cat "$2")"; fi', "sh", root.cpuSensor, root.perfShown ? root.gpuSensor : ""]
+        command: ["sh", "-c", 'if [ -n "$1" ]; then echo "cpu $(cat "$1")"; else echo "cpu $(cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1)"; fi; if [ "$2" = nvidia ]; then echo "gpu $(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)000"; elif [ -n "$2" ]; then echo "gpu $(cat "$2")"; fi', "sh", root.cpuSensor, root.gpuSensor]
         stdout: StdioCollector {
             onStreamFinished: {
                 for (const line of text.trim().split("\n")) {

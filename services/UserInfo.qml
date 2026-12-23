@@ -26,7 +26,7 @@ Singleton {
         const d = Math.floor(s / 86400);
         const h = Math.floor(s % 86400 / 3600);
         const m = Math.floor(s % 3600 / 60);
-        return d > 0 ? `${d}h ${h}j` : h > 0 ? `${h}j ${m}m` : `${m}m`;
+        return d > 0 ? `${d} hari ${h} jam` : h > 0 ? `${h} jam ${m} menit` : `${m} menit`;
     }
 
     FileView {
@@ -51,10 +51,10 @@ Singleton {
         onLoaded: root.uptimeSeconds = Math.floor(Number(text().split(" ")[0]))
     }
 
-    // Uptime hanya tampil di dashboard, session menu, dan lockscreen
+    // Uptime hanya tampil di panel Sistem dan menu sesi
     Timer {
         interval: 60000
-        running: DrawerState.active === "panel" || DrawerState.active === "session" || Session.locked
+        running: DrawerState.active === "system" || DrawerState.active === "session"
         repeat: true
         triggeredOnStart: true
         onTriggered: uptimeFile.reload()

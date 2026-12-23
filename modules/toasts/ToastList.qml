@@ -11,8 +11,10 @@ Item {
 
     readonly property int count: list.count
 
-    implicitWidth: 360
-    implicitHeight: count > 0 ? list.contentHeight : 0
+    readonly property int pad: Appearance.padding.normal
+
+    implicitWidth: 340 + pad * 2
+    implicitHeight: list.contentHeight + pad * 2
 
     HoverHandler {
         onHoveredChanged: {
@@ -24,7 +26,9 @@ Item {
     ListView {
         id: list
 
-        width: parent.width
+        x: root.pad
+        y: root.pad
+        width: parent.width - root.pad * 2
         height: contentHeight
         interactive: false
         spacing: Appearance.spacing.small
@@ -42,7 +46,7 @@ Item {
             width: ListView.view.width
             implicitHeight: row.implicitHeight + Appearance.padding.normal * 2
             radius: Appearance.radius.normal
-            color: Appearance.colors.surfaceContainerHigh
+            color: Appearance.colors.surfaceContainer
 
             RowLayout {
                 id: row
@@ -53,18 +57,10 @@ Item {
                 anchors.margins: Appearance.padding.normal
                 spacing: Appearance.spacing.normal
 
-                StyledRect {
-                    implicitWidth: 36
-                    implicitHeight: 36
-                    radius: height / 2
-                    color: Appearance.colors.primaryContainer
-
-                    MaterialIcon {
-                        anchors.centerIn: parent
-                        text: toast.modelData.icon
-                        fill: 1
-                        color: Appearance.colors.primaryContainerText
-                    }
+                MaterialIcon {
+                    text: toast.modelData.icon
+                    fill: 1
+                    color: toast.modelData.icon === "error" ? Appearance.colors.error : Appearance.colors.text
                 }
 
                 ColumnLayout {
@@ -115,8 +111,8 @@ Item {
                 property: "x"
                 from: list.width
                 to: 0
-                duration: Appearance.anim.durations.expressiveDefault
-                easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                duration: Appearance.anim.durations.normal
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
             }
             Anim {
                 property: "opacity"
@@ -142,8 +138,8 @@ Item {
         displaced: Transition {
             Anim {
                 property: "y"
-                duration: Appearance.anim.durations.expressiveDefault
-                easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                duration: Appearance.anim.durations.normal
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
             }
             Anim {
                 property: "x"

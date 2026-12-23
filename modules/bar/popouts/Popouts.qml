@@ -19,7 +19,6 @@ Item {
             bluetooth: bluetooth,
             audio: audio,
             battery: battery,
-            window: windowPage,
             media: media,
             tray: tray
         })
@@ -92,13 +91,6 @@ Item {
 
         name: "battery"
         sourceComponent: BatteryPopout {}
-    }
-
-    Page {
-        id: windowPage
-
-        name: "window"
-        sourceComponent: WindowPopout {}
     }
 
     Page {

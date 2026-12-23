@@ -32,7 +32,7 @@ Singleton {
     readonly property string status: !ready || !Config.ready ? "Riwayat belum tersedia" : !Config.usageEnabled ? "Pelacakan dinonaktifkan"
         : paused ? "Pelacakan dijeda" : Session.locked ? "Layar terkunci" : activity.isIdle && !mediaActive ? "Tidak aktif"
         : excluded ? "Aplikasi dikecualikan" : shellFocused ? "Panel shell terbuka"
-        : appId === "" ? "Tidak ada aplikasi aktif" : activity.isIdle && mediaActive ? `Media aktif · ${entry?.name || rawAppId}` : `Mencatat ${entry?.name || rawAppId}`
+        : appId === "" ? "Tidak ada aplikasi aktif" : activity.isIdle && mediaActive ? `Media aktif, ${entry?.name || rawAppId}` : `Mencatat ${entry?.name || rawAppId}`
     readonly property int retention: Math.max(21, Math.min(365, Config.usageRetentionDays))
     readonly property string historyPath: `${Paths.state}/usage.json`
 
