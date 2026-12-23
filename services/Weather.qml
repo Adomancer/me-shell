@@ -84,8 +84,10 @@ Singleton {
                                 kind: root.kindOf(Number((w.hourly[4] ?? w.hourly[0]).weatherCode))
                             }));
                     root.available = true;
+                    retry.interval = 15000;
                 } catch (e) {
-                    root.available = false;
+                    // Data lama tetap dipakai; setelah login jaringan sering belum tersambung
+                    retry.restart();
                 }
             }
         }
@@ -97,6 +99,17 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
+    }
+
+    // Coba lagi setelah gagal: 15 detik, lalu dua kali lebih lama tiap gagal sampai 4 menit
+    Timer {
+        id: retry
+
+        interval: 15000
+        onTriggered: {
+            interval = Math.min(240000, interval * 2);
+            root.refresh();
+        }
     }
 
     Connections {
