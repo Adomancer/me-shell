@@ -14,13 +14,10 @@ Singleton {
     property bool ready: false
 
     readonly property int barHeight: adapter.barHeight
-    readonly property bool barShowTitle: adapter.barShowTitle
     readonly property bool barShowTray: adapter.barShowTray
     readonly property string clockFormat: adapter.clockFormat
-    readonly property string dateFormat: adapter.dateFormat
     readonly property string fontFamily: adapter.fontFamily
     readonly property string fontSans: adapter.fontSans
-    readonly property string fontDisplay: adapter.fontDisplay
     readonly property bool frameEnabled: adapter.frameEnabled
     readonly property int frameThickness: adapter.frameThickness
     readonly property int workspaces: adapter.workspaces
@@ -102,14 +99,11 @@ Singleton {
             id: adapter
 
             property int barHeight: 36
-            property bool barShowTitle: true
             property bool barShowTray: true
             property string clockFormat: "hh:mm"
-            property string dateFormat: "ddd, dd MMM"
-            // Font mono untuk label dan angka kecil; sans untuk teks lain; display (dot-matrix) untuk angka besar
+            // Font untuk kode (perintah, path); teks biasa memakai fontSans
             property string fontFamily: "Space Mono"
             property string fontSans: "Space Grotesk"
-            property string fontDisplay: "Doto"
             // Bingkai di sekeliling layar tempat drawer menempel
             property bool frameEnabled: false
             property int frameThickness: 8
@@ -128,7 +122,7 @@ Singleton {
             // Detik sebelum popup notifikasi hilang
             property int notifTimeout: 5
             property bool cavaEnabled: true
-            // Lagu yang diputar di bar (sebelah jam)
+            // Cover lagu yang diputar di sebelah jam
             property bool barShowMedia: true
             // Popout saat kursor di atas ikon bar
             property bool barPopouts: true

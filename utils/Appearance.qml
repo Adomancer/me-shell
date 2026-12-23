@@ -6,6 +6,8 @@ import QtQuick
 import qs.utils
 
 // Design tokens. Semua module WAJIB ambil warna/ukuran/animasi dari sini.
+// Aturan tampilan: kelompokkan dengan jarak dan warna permukaan (tanpa garis), huruf kalimat biasa,
+// aksen hanya untuk yang aktif, dot-matrix hanya satu angka utama per layar.
 Singleton {
     id: root
 
@@ -60,22 +62,17 @@ Singleton {
         readonly property color inversePrimary: scheme.inversePrimary || "#825513"
         readonly property color shadow: scheme.shadow || "#000000"
         readonly property color scrim: scheme.scrim || "#000000"
-        // Garis pemisah tipis (Divider, cincin tipis tombol)
-        readonly property color hairline: Qt.rgba(outlineVariant.r, outlineVariant.g, outlineVariant.b, 0.8)
         // Bagian yang mati: trek slider, titik padam, isi grafik kosong
         readonly property color track: surfaceContainerHighest
     }
 
     readonly property QtObject font: QtObject {
         readonly property QtObject family: QtObject {
+            // Semua teks. Angka tetap rata karena StyledText menyalakan fitur tnum.
             readonly property string sans: Config.fontSans
-            // Angka, jam, dan statistik (aksen retro)
+            // Hanya untuk kode: perintah shell, path
             readonly property string mono: Config.fontFamily
             readonly property string icon: "Material Symbols Rounded"
-            // Judul dan label kecil ikut mono (aksen retro)
-            readonly property string title: Config.fontFamily
-            // Angka besar (jam, persen): dot-matrix
-            readonly property string display: Config.fontDisplay
         }
         readonly property QtObject size: QtObject {
             readonly property int small: 12
@@ -84,8 +81,6 @@ Singleton {
             readonly property int larger: 16
             readonly property int large: 20
             readonly property int extraLarge: 28
-            readonly property int huge: 48
-            readonly property int giant: 112
         }
     }
 
@@ -138,10 +133,6 @@ Singleton {
             readonly property list<real> standard: [0.2, 0, 0, 1, 1, 1]
             readonly property list<real> standardAccel: [0.3, 0, 1, 1, 1, 1]
             readonly property list<real> standardDecel: [0, 0, 0, 1, 1, 1]
-            // Sedikit melewati target lalu kembali (pegas)
-            readonly property list<real> expressiveFast: [0.42, 1.67, 0.21, 0.9, 1, 1]
-            readonly property list<real> expressiveDefault: [0.38, 1.21, 0.22, 1, 1, 1]
-            readonly property list<real> expressiveEffects: [0.34, 0.8, 0.34, 1, 1, 1]
         }
 
         readonly property QtObject durations: QtObject {
@@ -153,9 +144,6 @@ Singleton {
             readonly property int large: Math.round(450 * root.anim.speed)
             // Lockscreen muncul dan pergi
             readonly property int extraLarge: Math.round(600 * root.anim.speed)
-            readonly property int expressiveFast: Math.round(350 * root.anim.speed)
-            readonly property int expressiveDefault: Math.round(500 * root.anim.speed)
-            readonly property int expressiveEffects: Math.round(200 * root.anim.speed)
         }
     }
 
