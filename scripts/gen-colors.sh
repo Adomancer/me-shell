@@ -41,9 +41,16 @@ output_path = "$state/starship.toml"
 EOF
 
 # Argumen "#rrggbb" = palet dari satu warna (dipakai installer kalau belum ada wallpaper)
+# matugen 4 menolak jalan tanpa terminal kalau gambar punya beberapa warna; 0 = yang paling dominan,
+# sama dengan perilaku matugen 3 (yang tidak mengenal opsi ini)
+pick=""
+if matugen image --help 2>/dev/null | grep -q -e --source-color-index; then
+    pick="--source-color-index 0"
+fi
+# shellcheck disable=SC2086  # $pick sengaja dipecah jadi dua argumen
 case "$img" in
 "#"*) matugen color hex "$img" --config "$cfg" --mode "$mode" ;;
-*) matugen image "$img" --config "$cfg" --mode "$mode" ;;
+*) matugen image "$img" --config "$cfg" --mode "$mode" $pick ;;
 esac
 
 # kitty yang sedang terbuka membaca ulang config (termasuk warna baru)
