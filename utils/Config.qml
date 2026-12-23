@@ -49,6 +49,10 @@ Singleton {
     readonly property bool desktopClock: adapter.desktopClock
     readonly property string desktopClockPosition: adapter.desktopClockPosition
     readonly property bool desktopVisualizer: adapter.desktopVisualizer
+    readonly property var lockLayout: adapter.lockLayout
+    readonly property real lockBlur: adapter.lockBlur
+    readonly property real lockDim: adapter.lockDim
+    readonly property string lockWallpaper: adapter.lockWallpaper ? Paths.expand(adapter.lockWallpaper) : ""
     readonly property bool notifsInFullscreen: adapter.notifsInFullscreen
     readonly property bool idleInhibitMedia: adapter.idleInhibitMedia
     readonly property bool updateCheck: adapter.updateCheck
@@ -147,6 +151,13 @@ Singleton {
             // "kiri bawah", "kanan bawah", "kiri atas", "tengah"
             property string desktopClockPosition: "kiri bawah"
             property bool desktopVisualizer: true
+            // Elemen lockscreen; kosong = gaya "Tenang". Bentuknya dijelaskan di utils/LockLayout.js
+            property var lockLayout: []
+            // 0..1
+            property real lockBlur: 1
+            property real lockDim: 0.5
+            // Kosong = ikut wallpaper desktop
+            property string lockWallpaper: ""
             // Popup notifikasi tetap muncul di atas window fullscreen (kritis selalu muncul)
             property bool notifsInFullscreen: false
             // Jangan kunci/matikan layar selama ada lagu atau video yang diputar
