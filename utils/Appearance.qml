@@ -62,6 +62,8 @@ Singleton {
         readonly property color scrim: scheme.scrim || "#000000"
         // Garis pemisah tipis (Divider, cincin tipis tombol)
         readonly property color hairline: Qt.rgba(outlineVariant.r, outlineVariant.g, outlineVariant.b, 0.8)
+        // Bagian yang mati: trek slider, titik padam, isi grafik kosong
+        readonly property color track: surfaceContainerHighest
     }
 
     readonly property QtObject font: QtObject {

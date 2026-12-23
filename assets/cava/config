@@ -11,6 +11,8 @@ data_format = ascii
 ascii_max_range = 100
 bar_delimiter = 59
 frame_delimiter = 10
+; Bass di tengah, nada tinggi di kedua ujung
+reverse = 1
 
 [smoothing]
 noise_reduction = 77
