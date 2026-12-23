@@ -6,11 +6,11 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Widget di atas wallpaper (layer Bottom, di bawah semua window): jam besar dan visualizer cava.
+// Widget di atas wallpaper (layer Bottom, di bawah semua window): jam besar, visualizer cava, dan lirik.
 // Window terpisah dari Background supaya tetap jalan walau wallpaper dirender swww/hyprpaper.
 // Tidak menangkap input sama sekali.
 Variants {
-    model: Config.desktopClock || Config.desktopVisualizer ? Quickshell.screens : []
+    model: Config.desktopClock || Config.desktopVisualizer || Config.desktopLyrics ? Quickshell.screens : []
 
     PanelWindow {
         id: win
@@ -53,6 +53,16 @@ Variants {
             y: parent.height - Appearance.frame.thickness - height
             width: parent.width - Appearance.frame.thickness * 2
             height: win.vizHeight
+        }
+
+        Loader {
+            active: Config.desktopLyrics && !win.covered
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: win.margin + (Config.desktopVisualizer ? win.vizHeight : 0)
+            sourceComponent: DesktopLyrics {
+                width: Math.round(win.width / 2)
+            }
         }
 
         // Memudar saat ada drawer terbuka di monitor ini, supaya tidak ada dua jam sekaligus

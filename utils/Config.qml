@@ -49,6 +49,7 @@ Singleton {
     readonly property bool desktopClock: adapter.desktopClock
     readonly property string desktopClockPosition: adapter.desktopClockPosition
     readonly property bool desktopVisualizer: adapter.desktopVisualizer
+    readonly property bool desktopLyrics: adapter.desktopLyrics
     readonly property var lockLayout: adapter.lockLayout
     readonly property real lockBlur: adapter.lockBlur
     readonly property real lockDim: adapter.lockDim
@@ -147,10 +148,11 @@ Singleton {
             // Riwayat clipboard lewat cliphist
             property bool clipboardHistory: true
             // Widget di atas wallpaper
-            property bool desktopClock: true
+            property bool desktopClock: false
             // "kiri bawah", "kanan bawah", "kiri atas", "tengah"
             property string desktopClockPosition: "kiri bawah"
-            property bool desktopVisualizer: true
+            property bool desktopVisualizer: false
+            property bool desktopLyrics: false
             // Elemen lockscreen; kosong = gaya "Tenang". Bentuknya dijelaskan di utils/LockLayout.js
             property var lockLayout: []
             // 0..1
