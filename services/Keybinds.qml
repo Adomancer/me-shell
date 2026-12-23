@@ -19,7 +19,7 @@ Singleton {
     readonly property string dir: `${Paths.config}/hypr`
     readonly property string ipc: "qs -c me-shell ipc call"
 
-    // Bisa diubah dari menu settings. Default mengikuti JaKooLit.
+    // Bisa diubah dari menu settings. Default mengikuti kebiasaan dari serpantinum (SUPER + satu huruf).
     readonly property var defaults: [
         {
             id: "launcher",
@@ -29,31 +29,80 @@ Singleton {
             cmd: "drawers toggle launcher"
         },
         {
+            id: "clipboard",
+            label: "Riwayat clipboard",
+            mods: "SUPER",
+            key: "C",
+            cmd: "drawers launcher ';'"
+        },
+        {
             id: "wallpaper",
-            label: "Launcher mode wallpaper",
+            label: "Pilih wallpaper",
             mods: "SUPER",
             key: "W",
             cmd: "drawers launcher :"
         },
         {
-            id: "panel",
-            label: "Control panel (DASH)",
-            mods: "SUPER SHIFT",
-            key: "E",
-            cmd: "drawers panel dash"
+            id: "emoji",
+            label: "Pemilih emoji",
+            mods: "SUPER",
+            key: "PERIOD",
+            cmd: "drawers launcher ."
+        },
+        {
+            id: "today",
+            label: "Hari ini: kalender dan cuaca",
+            mods: "SUPER",
+            key: "S",
+            cmd: "drawers toggle today"
+        },
+        {
+            id: "music",
+            label: "Musik",
+            mods: "SUPER",
+            key: "M",
+            cmd: "drawers toggle music"
+        },
+        {
+            id: "system",
+            label: "Sistem dan toggle cepat",
+            mods: "SUPER",
+            key: "B",
+            cmd: "drawers toggle system"
         },
         {
             id: "notifs",
-            label: "Control panel (NOTIF)",
+            label: "Notifikasi",
             mods: "SUPER SHIFT",
             key: "N",
-            cmd: "drawers panel notif"
+            cmd: "drawers toggle notifs"
+        },
+        {
+            id: "focus",
+            label: "Fokus, tugas, dan pemakaian",
+            mods: "SUPER",
+            key: "T",
+            cmd: "drawers toggle focus"
+        },
+        {
+            id: "network",
+            label: "Jaringan",
+            mods: "SUPER",
+            key: "N",
+            cmd: "drawers popout network"
+        },
+        {
+            id: "audio",
+            label: "Suara",
+            mods: "SUPER",
+            key: "V",
+            cmd: "drawers popout audio"
         },
         {
             id: "settings",
-            label: "Settings",
+            label: "Pengaturan",
             mods: "SUPER",
-            key: "I",
+            key: "H",
             cmd: "drawers toggle settings"
         },
         {
@@ -64,43 +113,50 @@ Singleton {
             cmd: "drawers toggle overview"
         },
         {
-            id: "utilities",
-            label: "Utilitas",
+            id: "cheatsheet",
+            label: "Daftar keybind",
+            mods: "SUPER",
+            key: "SLASH",
+            cmd: "drawers toggle cheatsheet"
+        },
+        {
+            id: "bar",
+            label: "Sembunyikan atau tampilkan bar",
             mods: "SUPER",
             key: "A",
-            cmd: "drawers toggle utilities"
-        },
-        {
-            id: "clipboard",
-            label: "Riwayat clipboard",
-            mods: "SUPER",
-            key: "V",
-            cmd: "drawers launcher ';'"
-        },
-        {
-            id: "emoji",
-            label: "Pemilih emoji",
-            mods: "SUPER",
-            key: "PERIOD",
-            cmd: "drawers launcher ."
+            cmd: "bar toggle"
         },
         {
             id: "screenshot",
-            label: "Screenshot area / window",
-            mods: "SUPER SHIFT",
-            key: "S",
+            label: "Screenshot area atau window",
+            mods: "",
+            key: "Print",
             cmd: "picker open"
+        },
+        {
+            id: "screenshotEdit",
+            label: "Screenshot area, lalu edit",
+            mods: "SHIFT",
+            key: "Print",
+            cmd: "picker edit"
         },
         {
             id: "screenshotFull",
             label: "Screenshot layar penuh",
-            mods: "",
+            mods: "SUPER",
             key: "Print",
             cmd: "picker screen"
         },
         {
+            id: "screenshotFullEdit",
+            label: "Screenshot layar penuh, lalu edit",
+            mods: "SUPER SHIFT",
+            key: "Print",
+            cmd: "picker screenEdit"
+        },
+        {
             id: "record",
-            label: "Rekam layar (mulai/berhenti)",
+            label: "Rekam layar (mulai atau berhenti)",
             mods: "SUPER SHIFT",
             key: "R",
             cmd: "recorder region"
@@ -114,53 +170,53 @@ Singleton {
         },
         {
             id: "ocr",
-            label: "Salin teks dari layar (OCR)",
+            label: "Salin teks dari layar",
             mods: "SUPER SHIFT",
             key: "T",
             cmd: "picker ocr"
         },
         {
-            id: "cheatsheet",
-            label: "Daftar keybind",
-            mods: "SUPER",
-            key: "SLASH",
-            cmd: "drawers toggle cheatsheet"
-        },
-        {
             id: "session",
-            label: "Session menu",
+            label: "Menu sesi: tidur, restart, matikan",
             mods: "CTRL ALT",
             key: "P",
             cmd: "drawers toggle session"
         },
         {
             id: "lock",
-            label: "Lockscreen",
-            mods: "CTRL ALT",
+            label: "Kunci layar",
+            mods: "SUPER",
             key: "L",
             cmd: "lock lock"
         }
     ]
 
-    // Tombol khusus keyboard, tidak diubah dari settings: [jenis bind, mods, key, perintah]
+    // Nama semua aksi milik shell; dipakai daftar keybind untuk memisahkannya dari bind lain
+    readonly property var labels: [...binds.map(b => b.label), "Muat ulang shell"]
+
+    // Tombol khusus keyboard, tidak diubah dari settings: [jenis bind, mods, key, perintah, keterangan]
     readonly property var fixed: [
-        ["bindel", "", "XF86AudioRaiseVolume", "volume up"],
-        ["bindel", "", "XF86AudioLowerVolume", "volume down"],
-        ["bindel", "ALT", "XF86AudioRaiseVolume", "volume upPrecise"],
-        ["bindel", "ALT", "XF86AudioLowerVolume", "volume downPrecise"],
-        ["bindl", "", "XF86AudioMute", "volume mute"],
-        ["bindl", "", "XF86AudioMicMute", "volume mic"],
-        ["bindl", "", "XF86AudioPause", "media playPause"],
-        ["bindl", "", "XF86AudioPlay", "media playPause"],
-        ["bindl", "", "XF86AudioNext", "media next"],
-        ["bindl", "", "XF86AudioPrev", "media previous"],
-        ["bindl", "", "XF86AudioStop", "media stop"],
-        ["bindel", "", "XF86MonBrightnessUp", "brightness up"],
-        ["bindel", "", "XF86MonBrightnessDown", "brightness down"],
+        ["bindel", "", "XF86AudioRaiseVolume", "volume up", "Volume naik"],
+        ["bindel", "", "XF86AudioLowerVolume", "volume down", "Volume turun"],
+        ["bindel", "ALT", "XF86AudioRaiseVolume", "volume upPrecise", "Volume naik 1%"],
+        ["bindel", "ALT", "XF86AudioLowerVolume", "volume downPrecise", "Volume turun 1%"],
+        ["bindl", "", "XF86AudioMute", "volume mute", "Bisukan suara"],
+        ["bindl", "", "XF86AudioMicMute", "volume mic", "Bisukan mikrofon"],
+        ["bindl", "", "XF86AudioPause", "media playPause", "Putar atau jeda"],
+        ["bindl", "", "XF86AudioPlay", "media playPause", "Putar atau jeda"],
+        ["bindl", "", "XF86AudioNext", "media next", "Lagu berikutnya"],
+        ["bindl", "", "XF86AudioPrev", "media previous", "Lagu sebelumnya"],
+        ["bindl", "", "XF86AudioStop", "media stop", "Hentikan lagu"],
+        ["bindel", "", "XF86MonBrightnessUp", "brightness up", "Layar lebih terang"],
+        ["bindel", "", "XF86MonBrightnessDown", "brightness down", "Layar lebih redup"],
+        ["bindl", "", "XF86PowerOff", "lock lock", "Kunci layar"],
         // bindn: tombol tetap sampai ke aplikasi, shell hanya ikut membaca status lock untuk toast
-        ["bindn", "", "Caps_Lock", "keyboard locks"],
-        ["bindn", "", "Num_Lock", "keyboard locks"]
+        ["bindn", "", "Caps_Lock", "keyboard locks", ""],
+        ["bindn", "", "Num_Lock", "keyboard locks", ""]
     ]
+
+    // Muat ulang shell; kalau shell sedang mati (crash), tombol yang sama menyalakannya lagi
+    readonly property string restartCmd: `${ipc} shell reload || qs -n -d -c me-shell`
 
     // Daftar yang sedang dipakai: default + perubahan dari keybinds.json
     readonly property var binds: defaults.map(d => Object.assign({}, d, adapter.overrides[d.id] ?? {}))
@@ -186,53 +242,74 @@ Singleton {
 
     function generate(): string {
         const lines = ["# Dibuat otomatis oleh me-shell dari menu settings. Jangan diedit, pakai user.conf.", `$meshell = ${ipc}`, ""];
+        const add = (type, mods, key, desc, action) => {
+            lines.push(`unbind = ${mods}, ${key}`);
+            lines.push(desc ? `${type}d = ${mods}, ${key}, ${desc.replace(/,/g, "")}, ${action}` : `${type} = ${mods}, ${key}, ${action}`);
+        };
         for (const b of binds)
-            lines.push(`bind = ${b.mods}, ${b.key}, exec, $meshell ${b.cmd}`);
-        lines.push("");
+            add("bind", b.mods, b.key, b.label, `exec, $meshell ${b.cmd}`);
+        add("bind", "SUPER", "R", "Muat ulang shell", `exec, ${restartCmd}`);
         for (const f of fixed)
-            lines.push(`${f[0]} = ${f[1]}, ${f[2]}, exec, $meshell ${f[3]}`);
+            add(f[0], f[1], f[2], f[4], `exec, $meshell ${f[3]}`);
+        for (let i = 1; i <= 10; i++) {
+            add("bind", "SUPER", i % 10, `Ke workspace ${i}`, `workspace, ${i}`);
+            add("bind", "SUPER SHIFT", i % 10, `Pindah window ke workspace ${i}`, `movetoworkspace, ${i}`);
+        }
         return lines.join("\n") + "\n";
     }
 
     // Bind tipe hyprlang -> flag hl.bind. bindel = locked + repeating, bindl = locked, bindn = non_consuming
     readonly property var luaFlags: ({
-            bindel: "{ locked = true, repeating = true }",
-            bindl: "{ locked = true }",
-            bindn: "{ non_consuming = true }"
+            bind: "",
+            bindel: "locked = true, repeating = true",
+            bindl: "locked = true",
+            bindn: "non_consuming = true"
         })
 
     function luaStr(s: string): string {
         return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
     }
 
-    // "SUPER SHIFT" + "E" -> "SUPER + SHIFT + E"
-    function luaKeys(mods: string, key: string): string {
-        return [...mods.split(/\s+/).filter(m => m !== ""), key].join(" + ");
-    }
-
     function generateLua(): string {
         const lines = [
             "-- Dibuat otomatis oleh me-shell dari menu settings. Jangan diedit, pakai user.lua.",
-            `local meshell = ${luaStr(ipc)}`,
+            `local meshell = ${luaStr(ipc + " ")}`,
             "",
-            "-- Satu bind yang gagal (misalnya nama tombol salah) tidak boleh menghentikan bind lain;",
-            "-- errornya dikumpulkan dan ditampilkan Hyprland di akhir file",
+            "-- Bind lama di kombinasi yang sama dilepas dulu (hyprland.lua bisa sudah memakainya untuk hal lain),",
+            "-- supaya satu tombol tidak menjalankan dua hal. Satu bind yang gagal (misalnya nama tombol salah)",
+            "-- tidak menghentikan bind lain; errornya dikumpulkan dan ditampilkan Hyprland di akhir file.",
             "local errs = {}",
-            "local function bind(keys, cmd, flags)",
-            "    local ok, err = pcall(function()",
-            "        hl.bind(keys, hl.dsp.exec_cmd(meshell .. \" \" .. cmd), flags)",
-            "    end)",
+            "local function bind(mods, key, action, flags)",
+            "    local rev = {}",
+            "    for i = #mods, 1, -1 do",
+            "        rev[#rev + 1] = mods[i]",
+            "    end",
+            "    mods[#mods + 1] = key",
+            "    rev[#rev + 1] = key",
+            "    local keys = table.concat(mods, \" + \")",
+            "    -- hl.unbind membedakan urutan modifier: lepas juga \"SHIFT + SUPER + X\"",
+            "    pcall(hl.unbind, keys)",
+            "    pcall(hl.unbind, table.concat(rev, \" + \"))",
+            "    local ok, err = pcall(hl.bind, keys, action, flags)",
             "    if not ok then",
             "        errs[#errs + 1] = tostring(err)",
             "    end",
             "end",
+            "local exec = hl.dsp.exec_cmd",
             ""
         ];
+        const add = (type, mods, key, desc, action) => {
+            const m = mods.split(/\s+/).filter(x => x !== "").map(luaStr).join(", ");
+            const flags = [desc ? `description = ${luaStr(desc)}` : "", luaFlags[type]].filter(x => x).join(", ");
+            lines.push(`bind({ ${m} }, ${luaStr(key)}, ${action}, { ${flags} })`);
+        };
         for (const b of binds)
-            lines.push(`bind(${luaStr(luaKeys(b.mods, b.key))}, ${luaStr(b.cmd)})`);
+            add("bind", b.mods, b.key, b.label, `exec(meshell .. ${luaStr(b.cmd)})`);
+        add("bind", "SUPER", "R", "Muat ulang shell", `exec(${luaStr(restartCmd)})`);
         lines.push("");
         for (const f of fixed)
-            lines.push(`bind(${luaStr(luaKeys(f[1], f[2]))}, ${luaStr(f[3])}, ${luaFlags[f[0]]})`);
+            add(f[0], f[1], f[2], f[4], `exec(meshell .. ${luaStr(f[3])})`);
+        lines.push("", "for i = 1, 10 do", "    local ws, key = tostring(i), tostring(i % 10)", "    bind({ \"SUPER\" }, key, hl.dsp.focus({ workspace = ws }), { description = \"Ke workspace \" .. ws })", "    bind({ \"SUPER\", \"SHIFT\" }, key, hl.dsp.window.move({ workspace = ws }), { description = \"Pindah window ke workspace \" .. ws })", "end");
         lines.push("", "if #errs > 0 then", "    error(table.concat(errs, \"\\n\"), 0)", "end");
         return lines.join("\n") + "\n";
     }
@@ -243,7 +320,7 @@ Singleton {
             `--   dofile(${luaStr(dir + "/me-shell.lua")})`,
             "",
             "hl.on(\"hyprland.start\", function()",
-            "    hl.exec_cmd(\"qs -c me-shell\")",
+            "    hl.exec_cmd(\"qs -n -c me-shell\")",
             "end)",
             "",
             "-- Aplikasi Electron/Chromium (VS Code, Discord, Brave) jalan native di Wayland, tidak buram lewat XWayland",
@@ -283,7 +360,7 @@ Singleton {
             "# Dibuat oleh me-shell, ditulis ulang setiap shell start. Tambahkan di hyprland.conf:",
             `#   source = ${dir}/me-shell.conf`,
             "",
-            "exec-once = qs -c me-shell",
+            "exec-once = qs -n -c me-shell",
             "",
             "# Aplikasi Electron/Chromium (VS Code, Discord, Brave) jalan native di Wayland, tidak buram lewat XWayland",
             "env = ELECTRON_OZONE_PLATFORM_HINT,auto",
@@ -303,13 +380,30 @@ Singleton {
         ].join("\n");
     }
 
-    // Tulis keybinds.conf (atau keybinds.lua) lalu reload Hyprland
+    // Tulis file hypr/ sesuai jenis config, lalu reload Hyprland kalau ada yang berubah
     function apply(): void {
+        const note = "Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini.\n";
         if (Hypr.lua)
-            writer.write("keybinds.lua", generateLua(), true);
+            sync(["write", "me-shell.lua", mainLua(), "write", "keybinds.lua", generateLua(), "keep", "user.lua", `-- ${note}`]);
         else
-            writer.write("keybinds.conf", generate(), true);
+            sync(["write", "me-shell.conf", mainConf(), "write", "keybinds.conf", generate(), "keep", "user.conf", `# ${note}`]);
         dirty = false;
+    }
+
+    // Daftar [mode, nama, isi, ...]; "keep" = hanya dibuat kalau belum ada. Ditulis ke file sementara lalu
+    // dipindah, supaya Hyprland tidak pernah membaca file setengah jadi. Tidak berubah = tidak reload.
+    function sync(files: var): void {
+        const script = `d=$1; shift; mkdir -p "$d" || exit 1; changed=0
+while [ $# -ge 3 ]; do
+    f="$d/$2"
+    if [ "$1" = write ] || [ ! -e "$f" ]; then
+        t=$(mktemp "$d/.tmp.XXXXXX") && printf %s "$3" > "$t"
+        if cmp -s "$t" "$f"; then rm -f "$t"; else mv -f "$t" "$f"; changed=1; fi
+    fi
+    shift 3
+done
+[ $changed = 0 ] || hyprctl reload`;
+        Quickshell.execDetached(["sh", "-c", script, "sh", dir, ...files]);
     }
 
     // Selama merekam, matikan keybind lain supaya tombolnya sampai ke shell
@@ -367,7 +461,10 @@ Singleton {
 
         path: `${Paths.config}/keybinds.json`
         watchChanges: true
+        printErrors: false
         onFileChanged: reload()
+        onLoaded: root.loaded = true
+        onLoadFailed: root.loaded = true
 
         JsonAdapter {
             id: adapter
@@ -377,28 +474,17 @@ Singleton {
         }
     }
 
-    // Menulis file di folder hypr/ (mkdir dulu); reload = jalankan hyprctl reload sesudahnya
-    QtObject {
-        id: writer
-
-        function write(name: string, text: string, reload: bool): void {
-            const script = 'mkdir -p "$1" && printf "%s" "$3" > "$1/$2"' + (reload ? " && hyprctl reload" : "");
-            Quickshell.execDetached(["sh", "-c", script, "sh", root.dir, name, text]);
-        }
+    // Dipanggil dari shell.qml saat start supaya file-file hypr/ selalu ada. Menunggu dua hal: jenis config
+    // Hyprland pasti (kalau tidak, file yang ditulis bisa salah jenis) dan perubahan user selesai dibaca.
+    function ensureFiles(): void {
+        wanted = true;
     }
 
-    // Dipanggil dari shell.qml saat start supaya file-file hypr/ selalu ada
-    function ensureFiles(): void {
-        if (Hypr.lua) {
-            writer.write("me-shell.lua", mainLua(), false);
-            // reload supaya keybind langsung aktif pada start pertama
-            writer.write("keybinds.lua", generateLua(), true);
-            Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && { [ -f "$1/user.lua" ] || printf "%s\\n" "-- Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini." > "$1/user.lua"; }', "sh", dir]);
-            return;
-        }
-        writer.write("me-shell.conf", mainConf(), false);
-        // reload supaya keybind langsung aktif pada start pertama
-        writer.write("keybinds.conf", generate(), true);
-        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && { [ -f "$1/user.conf" ] || printf "%s\\n" "# Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini." > "$1/user.conf"; }', "sh", dir]);
+    property bool wanted: false
+    property bool loaded: false
+    readonly property bool canWrite: wanted && loaded && Hypr.ready
+    onCanWriteChanged: {
+        if (canWrite)
+            apply();
     }
 }
