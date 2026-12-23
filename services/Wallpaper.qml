@@ -29,10 +29,11 @@ Singleton {
     }
 
     onRegenTermChanged: {
-        if (regenTerm) {
-            termColorsMissing = false;
-            generate(current);
-        }
+        if (regenTerm)
+            Qt.callLater(() => {
+                termColorsMissing = false;
+                generate(current);
+            });
     }
 
     FileView {
