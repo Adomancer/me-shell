@@ -19,8 +19,8 @@ KITTY_CONF="$CONF/kitty/kitty.conf"
 # Penanda baris config lain yang dimatikan oleh installer, supaya bisa dikembalikan saat uninstall
 MARK="#me-shell-off#"
 MARK_LUA="--me-shell-off-- "
-# Program yang tugasnya diambil alih me-shell (bar, notifikasi, idle, agen polkit)
-CLASH="waybar|swaync|mako|dunst|hyprpanel|ags|hypridle|hyprpolkitagent|polkit-gnome|polkit-kde"
+# Program yang tugasnya diambil alih me-shell (bar, notifikasi, idle, agen polkit, riwayat clipboard)
+CLASH="waybar|swaync|mako|dunst|hyprpanel|ags|hypridle|hyprpolkitagent|polkit-gnome|polkit-kde|serpantinumd|cliphist store"
 
 YES=0
 
@@ -134,7 +134,7 @@ install_deps() {
     step "Dependency ($d)"
     case "$d" in
     arch)
-        local pkgs=(hyprland xdg-desktop-portal-hyprland git curl brightnessctl networkmanager bluez-utils wl-clipboard cliphist grim wf-recorder hyprpicker hyprsunset cava tesseract tesseract-data-eng tesseract-data-ind ddcutil ttf-jetbrains-mono noto-fonts-emoji qt6-svg qt6-imageformats qt6-shadertools kitty starship)
+        local pkgs=(hyprland xdg-desktop-portal-hyprland git curl brightnessctl networkmanager bluez-utils wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-data-eng tesseract-data-ind ddcutil ttf-jetbrains-mono noto-fonts-emoji qt6-svg qt6-imageformats qt6-shadertools kitty starship)
         local aur=(quickshell matugen-bin)
         note "pacman: ${pkgs[*]}"
         note "AUR:    ${aur[*]}"
@@ -143,7 +143,7 @@ install_deps() {
         aur_install "${aur[@]}" || warn "Install manual dari AUR: ${aur[*]}"
         ;;
     fedora)
-        local pkgs=(hyprland xdg-desktop-portal-hyprland matugen git curl quickshell brightnessctl NetworkManager bluez wl-clipboard cliphist grim wf-recorder hyprpicker hyprsunset cava tesseract tesseract-langpack-ind ddcutil jetbrains-mono-fonts google-noto-color-emoji-fonts qt6-qtsvg qt6-qtimageformats qt6-qtshadertools kitty)
+        local pkgs=(hyprland xdg-desktop-portal-hyprland matugen git curl quickshell brightnessctl NetworkManager bluez wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-langpack-ind ddcutil jetbrains-mono-fonts google-noto-color-emoji-fonts qt6-qtsvg qt6-qtimageformats qt6-qtshadertools kitty)
         # Hyprland dan matugen tidak ada di repo resmi Fedora (cek: Fedora 44); diambil dari COPR.
         # sdegler/hyprland punya build untuk Fedora 43-45 + rawhide (juga hyprpicker dan hyprsunset),
         # lionheartp/Hyprland cadangannya.
@@ -186,13 +186,11 @@ install_deps() {
     fi
 }
 
-# Material Symbols (ikon), Doto (angka dot-matrix), Space Grotesk/Mono, dan Rubik tidak ada di repo resmi Fedora/Arch,
+# Material Symbols (ikon) dan Space Grotesk/Mono tidak ada di repo resmi Fedora/Arch,
 # jadi diunduh langsung dari repo font Google ke folder font user.
 FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/me-shell"
 FONTS=(
     "Material Symbols Rounded|MaterialSymbolsRounded.ttf|https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf"
-    "Rubik|Rubik.ttf|https://github.com/google/fonts/raw/main/ofl/rubik/Rubik%5Bwght%5D.ttf"
-    "Doto|Doto.ttf|https://github.com/google/fonts/raw/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
     "Space Grotesk|SpaceGrotesk.ttf|https://github.com/google/fonts/raw/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
     "Space Mono|SpaceMono-Regular.ttf|https://github.com/google/fonts/raw/main/ofl/spacemono/SpaceMono-Regular.ttf"
     "Space Mono Bold|SpaceMono-Bold.ttf|https://github.com/google/fonts/raw/main/ofl/spacemono/SpaceMono-Bold.ttf"
@@ -401,8 +399,15 @@ link() {
     ok "$path -> $target"
 }
 
-# true kalau Hyprland memakai config Lua. Hyprland memilih sekali saat start: ada hyprland.lua = Lua.
-is_lua() { [ -f "$HYPR_LUA" ]; }
+# true kalau Hyprland memakai config Lua. Hyprland yang sedang jalan ditanya langsung; di luar sesi Hyprland
+# (atau versi yang belum punya `hyprctl status`) dilihat dari filenya: ada hyprland.lua = Lua.
+is_lua() {
+    case "$(hyprctl -j status 2>/dev/null)" in
+    *'"configProvider": "lua"'*) return 0 ;;
+    *'"configProvider"'*) return 1 ;;
+    esac
+    [ -f "$HYPR_LUA" ]
+}
 
 # Isi awal config Lua; shell menulis ulang me-shell.lua dan keybinds.lua setiap start (services/Keybinds.qml)
 write_hypr_files_lua() {
@@ -413,7 +418,7 @@ write_hypr_files_lua() {
 --   $LUA_LINE
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -c me-shell")
+    hl.exec_cmd("qs -n -c me-shell")
 end)
 
 -- Aplikasi Electron/Chromium (VS Code, Discord, Brave) jalan native di Wayland, tidak buram lewat XWayland
@@ -469,7 +474,7 @@ write_hypr_files() {
 # Dibuat oleh me-shell, ditulis ulang setiap shell start. Tambahkan di hyprland.conf:
 #   $SOURCE_LINE
 
-exec-once = qs -c me-shell
+exec-once = qs -n -c me-shell
 
 # Aplikasi Electron/Chromium (VS Code, Discord, Brave) jalan native di Wayland, tidak buram lewat XWayland
 env = ELECTRON_OZONE_PLATFORM_HINT,auto
@@ -556,7 +561,7 @@ setup_hyprland_lua() {
     if [ -n "$hits" ]; then
         warn "Ditemukan program yang bentrok dengan me-shell:"
         printf '%s\n' "$hits" | sed 's/^/      /'
-        if ask "Matikan baris-baris itu? (bisa dikembalikan lewat 'me-shell uninstall')"; then
+        if ask "Matikan baris-baris itu? (bisa dikembalikan lewat 'me-shell off')"; then
             printf '%s\n' "$hits" | cut -d: -f1 | sort -u | while read -r f; do
                 sed -i -E "s/^([[:space:]]*hl\.exec_cmd\(.*\b($CLASH)\b.*\)[[:space:]]*)$/$MARK_LUA\1/" "$f"
             done
@@ -591,7 +596,7 @@ setup_hyprland_conf() {
     if [ -n "$hits" ]; then
         warn "Ditemukan program yang bentrok dengan me-shell:"
         printf '%s\n' "$hits" | sed 's/^/      /'
-        if ask "Matikan baris-baris itu? (bisa dikembalikan lewat 'me-shell uninstall')"; then
+        if ask "Matikan baris-baris itu? (bisa dikembalikan lewat 'me-shell off')"; then
             printf '%s\n' "$hits" | cut -d: -f1 | sort -u | while read -r f; do
                 sed -i -E "s/^([[:space:]]*exec(-once)?[[:space:]]*=.*\b($CLASH)\b.*)$/$MARK \1/" "$f"
             done
@@ -659,12 +664,58 @@ stop_shell() {
     qs kill -c me-shell >/dev/null 2>&1 || true
     # Sisa instance yang tidak menjawab IPC. Pola di-anchor: pkill -f "qs -c me-shell" biasa
     # ikut membunuh proses lain yang command line-nya memuat teks itu.
-    pkill -f '^(qs|quickshell) -c me-shell$' 2>/dev/null || true
+    pkill -u "$(id -u)" -f '^(qs|quickshell)( -n)?( -d)? -c me-shell$' 2>/dev/null || true
 }
 
+# Lewat Hyprland kalau bisa, supaya shell mendapat environment yang sama dengan saat login dan tidak ikut
+# mati bersama terminal ini
 start_shell() {
-    nohup qs -c me-shell >/dev/null 2>&1 &
-    disown || true
+    if in_hyprland && is_lua && hyprctl dispatch 'hl.dsp.exec_cmd("qs -n -c me-shell")' >/dev/null 2>&1; then
+        return
+    fi
+    setsid -f qs -n -c me-shell >/dev/null 2>&1 </dev/null
+}
+
+# Shell lain yang sedang jalan memegang notifikasi, tray, dan tempat bar; matikan sebelum me-shell menyala
+stop_others() {
+    if have serpantinumd && pgrep -u "$(id -u)" -f 'serpantinum/src/quickshell/Shell.qml' >/dev/null; then
+        serpantinumd stop >/dev/null 2>&1 || serpantinum kill >/dev/null 2>&1 || true
+        ok "serpantinum dimatikan"
+    fi
+}
+
+# Pastikan shell benar-benar hidup dan config Hyprland bersih; dulu kegagalan di sini tidak terlihat
+check_running() {
+    local errs i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        if qs -c me-shell ipc show >/dev/null 2>&1; then
+            ok "me-shell jalan"
+            break
+        fi
+        [ "$i" = 10 ] && warn "me-shell tidak menjawab. Lihat errornya: me-shell log"
+        sleep 0.5
+    done
+    errs="$(hyprctl configerrors 2>/dev/null | sed '/^[[:space:]]*$/d;/^no errors$/d' || true)"
+    if [ -n "$errs" ]; then
+        warn "Hyprland melaporkan error di config:"
+        printf '%s\n' "$errs" | sed 's/^/      /'
+    else
+        ok "Config Hyprland tanpa error"
+    fi
+}
+
+# Nyalakan setelah dipasang, atau jelaskan kapan mulai jalan
+launch_after_setup() {
+    if in_hyprland; then
+        stop_others
+        hyprctl reload >/dev/null && ok "Hyprland di-reload"
+        stop_shell
+        sleep 0.5
+        start_shell
+        check_running
+    else
+        note "Login ke sesi Hyprland; me-shell akan jalan otomatis."
+    fi
 }
 
 # --- Perintah -----------------------------------------------------------------
@@ -706,14 +757,7 @@ cmd_install() {
     fi
 
     step "Selesai"
-    if in_hyprland; then
-        hyprctl reload >/dev/null && ok "Hyprland di-reload"
-        stop_shell
-        start_shell
-        ok "me-shell dinyalakan"
-    else
-        note "Login ke sesi Hyprland; me-shell akan jalan otomatis."
-    fi
+    launch_after_setup
     if [ "${USER:-}" = "liveuser" ]; then
         warn "User live tidak punya password, jadi lockscreen tidak bisa di-unlock."
         warn "Jalankan 'passwd' dulu sebelum mengetes lockscreen."
@@ -727,17 +771,12 @@ cmd_hypr() {
     local root
     root="$(repo_root)"
     link "$root" "$QS_LINK"
+    chmod +x "$root/scripts/me-shell"
+    link "$root/scripts/me-shell" "$BIN"
     write_hypr_files
     setup_hyprland_conf
     step "Selesai"
-    if in_hyprland; then
-        hyprctl reload >/dev/null && ok "Hyprland di-reload"
-        stop_shell
-        start_shell
-        ok "me-shell dinyalakan"
-    else
-        note "Login ke sesi Hyprland; me-shell akan jalan otomatis."
-    fi
+    launch_after_setup
 }
 
 cmd_update() {
@@ -766,27 +805,50 @@ cmd_log() {
     note "Jalankan 'me-shell restart' untuk menyalakan lagi di belakang."
 }
 
-cmd_uninstall() {
-    step "Uninstall"
-    ask "Lanjut uninstall me-shell?" || exit 0
-    stop_shell
+# Lepas me-shell dari config Hyprland dan kembalikan baris yang dimatikan saat pemasangan
+detach_hyprland() {
     if [ -f "$HYPR_CONF" ]; then
         sed -i "\|^$SOURCE_LINE\$|d; /^# me-shell\$/d" "$HYPR_CONF"
         ok "Baris source dihapus dari hyprland.conf"
     fi
-    # grep keluar dengan status 1 kalau tidak ada yang cocok; tanpa "|| true" set -e menghentikan uninstall
+    # grep keluar dengan status 1 kalau tidak ada yang cocok; tanpa "|| true" set -e menghentikan script
     { grep -rlF --include='*.conf' "$MARK" "$CONF/hypr" 2>/dev/null || true; } | while read -r f; do
         sed -i "s/^$MARK //" "$f"
         ok "Dikembalikan: $f"
     done
     if [ -f "$HYPR_LUA" ]; then
-        sed -i "\|^dofile(\"$HYPR_DIR/me-shell.lua\")\$|d; /^-- me-shell\$/d" "$HYPR_LUA"
+        # Persis kebalikan dari yang ditambahkan setup_hyprland_lua, termasuk baris kosongnya; lalu sisa baris
+        # yang mungkin sudah dipindah user
+        sed -i -z "s|\n\n-- me-shell\n$LUA_LINE\n|\n|" "$HYPR_LUA"
+        sed -i "\|^$LUA_LINE\$|d; /^-- me-shell\$/d" "$HYPR_LUA"
         ok "Baris dofile dihapus dari hyprland.lua"
     fi
     { grep -rlF --include='*.lua' -e "$MARK_LUA" "$CONF/hypr" 2>/dev/null || true; } | while read -r f; do
         sed -i "s/^$MARK_LUA//" "$f"
         ok "Dikembalikan: $f"
     done
+}
+
+# Kembali ke shell sebelumnya tanpa menghapus apa pun; "me-shell hypr" memasangnya lagi
+cmd_off() {
+    step "Melepas me-shell dari Hyprland"
+    stop_shell
+    detach_hyprland
+    if in_hyprland; then
+        hyprctl reload >/dev/null && ok "Hyprland di-reload"
+        if have serpantinumd && grep -rqE --include='*.lua' --include='*.conf' '^[^-#]*serpantinumd' "$CONF/hypr"; then
+            setsid -f serpantinumd start >/dev/null 2>&1 </dev/null
+            ok "serpantinum dinyalakan lagi"
+        fi
+    fi
+    note "Pasang lagi kapan saja: me-shell hypr"
+}
+
+cmd_uninstall() {
+    step "Uninstall"
+    ask "Lanjut uninstall me-shell?" || exit 0
+    stop_shell
+    detach_hyprland
     if [ -f "$KITTY_CONF" ]; then
         sed -i '\|^include .*/assets/kitty/me-shell.conf$|d; /^# me-shell$/d' "$KITTY_CONF"
         ok "Gaya me-shell dilepas dari kitty.conf"
@@ -820,6 +882,7 @@ Pemakaian: me-shell <perintah> [-y]
   log         jalankan shell di terminal dan simpan log (untuk lapor error)
   uninstall   lepas me-shell dari Hyprland dan hapus symlink
   hypr        pasang bagian Hyprland saja (autostart, keybind, config; mendukung config Lua)
+  off         kembali ke shell sebelumnya (misalnya serpantinum) tanpa menghapus me-shell
   dev         pasang alat developer per grup (editor, bahasa, container, database, aplikasi)
 
   -y          jawab "ya" untuk semua pertanyaan
@@ -839,6 +902,7 @@ main() {
     log) cmd_log ;;
     uninstall) cmd_uninstall ;;
     hypr) cmd_hypr ;;
+    off) cmd_off ;;
     dev) cmd_dev ;;
     -h | --help | help) usage ;;
     *) usage; exit 1 ;;
