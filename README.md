@@ -302,6 +302,7 @@ me-shell is written from scratch, but a lot of it is borrowed from people who di
 - [caelestia-dots/caelestia](https://github.com/caelestia-dots/caelestia): the starship prompt is adapted from its `starship.toml`, and the kitty look (padding, translucency, thin beam cursor) follows its foot config
 - [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland): the floating settings window with a category sidebar, and proof of how far a Quickshell setup can go
 - [JaKooLit/Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots): the split `me-shell.conf` / `keybinds.conf` / `user.conf` layout
+- [ilyamiro/serpantinum](https://github.com/ilyamiro/serpantinum): the default keybinds (`SUPER` plus one letter per panel), and the idea of getting word-by-word lyrics from NetEase. Only the ideas, not its code, which is under AGPL-3.0
 - [Material Design 3](https://m3.material.io): the color roles behind `Appearance.qml`
 - Nothing and Teenage Engineering: the dot-matrix numbers. me-shell is not affiliated with either company.
 

@@ -79,7 +79,7 @@ ColumnLayout {
 
     StyledText {
         Layout.fillWidth: true
-        text: I18n.tr("Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)")
+        text: I18n.tr("Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), serpantinum (keybind bawaan, ide lirik kata per kata), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)")
         color: Appearance.colors.textDim
         wrapMode: Text.Wrap
     }
