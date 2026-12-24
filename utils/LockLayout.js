@@ -116,8 +116,9 @@ function has(list, id) {
     return get(list, id) !== null;
 }
 
-function add(list, id) {
-    const it = item({ id });
+// text = isi awal, untuk catatan
+function add(list, id, text) {
+    const it = item({ id, text });
     return !it || has(list, id) ? list : list.concat([it]);
 }
 

@@ -13,17 +13,17 @@ StyledRect {
         {
             value: PowerProfile.PowerSaver,
             icon: "energy_savings_leaf",
-            label: "Hemat"
+            label: I18n.tr("Hemat")
         },
         {
             value: PowerProfile.Balanced,
             icon: "balance",
-            label: "Seimbang"
+            label: I18n.tr("Seimbang")
         },
         {
             value: PowerProfile.Performance,
             icon: "bolt",
-            label: "Performa"
+            label: I18n.tr("Performa")
         }
     ]
 

@@ -21,10 +21,10 @@ LockElement {
         Repeater {
             model: root.next.length > 0 ? root.next : [
                 {
-                    text: "Tugas pertama"
+                    text: I18n.tr("Tugas pertama")
                 },
                 {
-                    text: "Tugas kedua"
+                    text: I18n.tr("Tugas kedua")
                 }
             ]
 
@@ -68,7 +68,7 @@ LockElement {
         Caption {
             x: root.alignX(width)
             visible: Todo.pending > root.next.length
-            text: `${Todo.pending - root.next.length} lagi`
+            text: I18n.tr("%1 lagi", Todo.pending - root.next.length)
         }
     }
 }

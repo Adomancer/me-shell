@@ -43,12 +43,12 @@ Item {
 
         Heading {
             Layout.alignment: Qt.AlignHCenter
-            text: "Tidak ada yang diputar"
+            text: I18n.tr("Tidak ada yang diputar")
         }
 
         Caption {
             Layout.alignment: Qt.AlignHCenter
-            text: "Putar lagu di aplikasi mana saja"
+            text: I18n.tr("Putar lagu di aplikasi mana saja")
         }
     }
 
@@ -73,7 +73,7 @@ Item {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.player?.trackTitle || "Tanpa judul"
+            text: root.player?.trackTitle || I18n.tr("Tanpa judul")
             font.pixelSize: Appearance.font.size.large
             font.weight: Font.Medium
             elide: Text.ElideRight
@@ -168,7 +168,7 @@ Item {
                     }
 
                     Caption {
-                        text: Media.estimated ? "Klik baris yang sedang dinyanyikan" : Lyrics.offset === 0 ? "Waktu lirik" : `${String(Math.abs(Lyrics.offset)).replace(".", ",")} dtk lebih ${Lyrics.offset > 0 ? "lambat" : "cepat"}`
+                        text: Media.estimated ? I18n.tr("Klik baris yang sedang dinyanyikan") : Lyrics.offset === 0 ? I18n.tr("Waktu lirik") : I18n.tr(Lyrics.offset > 0 ? "%1 dtk lebih lambat" : "%1 dtk lebih cepat", I18n.decimal(Math.abs(Lyrics.offset)))
                     }
 
                     IconButton {

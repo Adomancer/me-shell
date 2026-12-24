@@ -55,6 +55,7 @@ function createService({ configReady = true, diskText = null, desktopEntriesRead
     const applications = { values: desktopEntriesReady ? Object.values(entries) : [] };
     const context = vm.createContext({
         Accounting: accounting,
+        I18n: { tr: text => text },
         Date: class extends Date { static now() { return clock.now; } },
         Paths: { state: '/state' },
         Config: {

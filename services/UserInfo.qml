@@ -26,7 +26,7 @@ Singleton {
         const d = Math.floor(s / 86400);
         const h = Math.floor(s % 86400 / 3600);
         const m = Math.floor(s % 3600 / 60);
-        return d > 0 ? `${d} hari ${h} jam` : h > 0 ? `${h} jam ${m} menit` : `${m} menit`;
+        return d > 0 ? I18n.tr("%1 hari %2 jam", d, h) : h > 0 ? I18n.tr("%1 jam %2 menit", h, m) : I18n.tr("%1 menit", m);
     }
 
     FileView {

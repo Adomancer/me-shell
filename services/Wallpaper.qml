@@ -25,7 +25,7 @@ Singleton {
         adapter.path = p;
         file.writeAdapter();
         generate(p);
-        Toaster.show("wallpaper", "Wallpaper diganti", p.split("/").pop(), p);
+        Toaster.show("wallpaper", I18n.tr("Wallpaper diganti"), p.split("/").pop(), p);
     }
 
     onRegenTermChanged: {

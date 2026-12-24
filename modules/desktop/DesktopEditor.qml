@@ -300,7 +300,7 @@ LazyLoader {
                 Caption {
                     anchors.centerIn: parent
                     visible: win.layout.length === 0
-                    text: "Belum ada widget. Pilih gaya atau tambahkan dari daftar di kanan."
+                    text: I18n.tr("Belum ada widget. Pilih gaya atau tambahkan dari daftar di kanan.")
                     color: Appearance.colors.text
                 }
             }
@@ -450,7 +450,7 @@ LazyLoader {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Widget desktop"
+                        text: I18n.tr("Widget desktop")
                         font.pixelSize: Appearance.font.size.large
                         font.weight: Font.Medium
                         elide: Text.ElideRight
@@ -470,7 +470,7 @@ LazyLoader {
 
                     TextButton {
                         type: "filled"
-                        text: "Selesai"
+                        text: I18n.tr("Selesai")
                         onClicked: win.close()
                     }
                 }
@@ -493,7 +493,7 @@ LazyLoader {
                         spacing: Appearance.spacing.normal
 
                         Heading {
-                            text: "Gaya"
+                            text: I18n.tr("Gaya")
                         }
 
                         Row {
@@ -506,7 +506,7 @@ LazyLoader {
                                     required property var modelData
 
                                     type: win.activePreset === modelData.id ? "tonal" : "quiet"
-                                    text: modelData.label
+                                    text: I18n.tr(modelData.label)
                                     onClicked: {
                                         win.focusShortcuts();
                                         win.selected = 0;
@@ -519,7 +519,7 @@ LazyLoader {
                         Heading {
                             Layout.topMargin: Appearance.spacing.normal
                             visible: win.layout.length > 0
-                            text: "Terpasang"
+                            text: I18n.tr("Terpasang")
                         }
 
                         ColumnLayout {
@@ -552,7 +552,7 @@ LazyLoader {
 
                         Heading {
                             Layout.topMargin: Appearance.spacing.normal
-                            text: "Tambah"
+                            text: I18n.tr("Tambah")
                         }
 
                         Flow {
@@ -566,10 +566,10 @@ LazyLoader {
                                     required property var modelData
 
                                     icon: modelData.icon
-                                    text: modelData.label
+                                    text: I18n.tr(modelData.label)
                                     onClicked: {
                                         win.focusShortcuts();
-                                        win.add(DesktopLayout.add(win.layout, modelData.id));
+                                        win.add(DesktopLayout.add(win.layout, modelData.id, modelData.text && I18n.tr(modelData.text)));
                                     }
                                 }
                             }
@@ -583,7 +583,7 @@ LazyLoader {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    text: "Seret untuk memindahkan, tarik titik di pojok untuk mengubah ukuran. Perubahan tersimpan otomatis."
+                    text: I18n.tr("Seret untuk memindahkan, tarik titik di pojok untuk mengubah ukuran. Perubahan tersimpan otomatis.")
                     wrapMode: Text.Wrap
                 }
             }

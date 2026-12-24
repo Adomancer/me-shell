@@ -13,6 +13,7 @@ Singleton {
     // Usage must not track or prune history before persisted privacy settings are loaded.
     property bool ready: false
 
+    readonly property string language: adapter.language
     readonly property int barHeight: adapter.barHeight
     readonly property bool barShowTray: adapter.barShowTray
     readonly property string clockFormat: adapter.clockFormat
@@ -102,6 +103,8 @@ Singleton {
         JsonAdapter {
             id: adapter
 
+            // "id" atau "en"; daftarnya di utils/I18n.qml
+            property string language: "id"
             property int barHeight: 36
             property bool barShowTray: true
             property string clockFormat: "hh:mm"

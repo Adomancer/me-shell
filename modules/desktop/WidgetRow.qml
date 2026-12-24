@@ -84,7 +84,7 @@ StyledRect {
             anchors.left: icon.right
             anchors.leftMargin: Appearance.spacing.normal
             anchors.verticalCenter: parent.verticalCenter
-            text: root.type.label
+            text: I18n.tr(root.type.label)
         }
 
         // Membedakan beberapa catatan atau gambar
@@ -124,7 +124,7 @@ StyledRect {
             sourceComponent: SettingText {
                 color: Appearance.colors.surfaceContainerHigh
                 value: root.item?.text ?? ""
-                placeholder: root.item?.id === "photo" ? "Path gambar, misalnya ~/Pictures/foto.jpg" : "Tulis catatan"
+                placeholder: root.item?.id === "photo" ? I18n.tr("Path gambar, misalnya ~/Pictures/foto.jpg") : I18n.tr("Tulis catatan")
                 onCommitted: v => {
                     if (root.item && v !== root.item.text)
                         root.changed({
@@ -141,7 +141,7 @@ StyledRect {
             labelWidth: options.width - 76
             options: root.type.variants.map(o => o[0])
             value: root.item?.variant ?? ""
-            format: v => root.type.variants.find(o => o[0] === v)?.[1] ?? ""
+            format: v => I18n.tr(root.type.variants.find(o => o[0] === v)?.[1] ?? "")
             onPicked: v => root.changed({
                 variant: v
             }, "")
@@ -149,7 +149,7 @@ StyledRect {
 
         Range {
             Layout.fillWidth: true
-            label: "Ukuran"
+            label: I18n.tr("Ukuran")
             from: DesktopLayout.MIN_SCALE
             to: DesktopLayout.MAX_SCALE
             value: root.item?.scale ?? 1
@@ -160,7 +160,7 @@ StyledRect {
 
         Range {
             Layout.fillWidth: true
-            label: "Kejelasan"
+            label: I18n.tr("Kejelasan")
             from: DesktopLayout.MIN_OPACITY
             to: 1
             value: root.item?.opacity ?? 1
@@ -175,7 +175,7 @@ StyledRect {
 
             StyledText {
                 Layout.fillWidth: true
-                text: "Latar"
+                text: I18n.tr("Latar")
                 color: Appearance.colors.textDim
             }
 
@@ -192,13 +192,13 @@ StyledRect {
 
             TextButton {
                 icon: "content_copy"
-                text: "Duplikat"
+                text: I18n.tr("Duplikat")
                 onClicked: root.duplicated()
             }
 
             TextButton {
                 icon: "delete"
-                text: "Hapus"
+                text: I18n.tr("Hapus")
                 onClicked: root.removed()
             }
         }

@@ -29,10 +29,10 @@ Singleton {
     readonly property bool mediaActive: Config.usageMediaAware && !mediaLimit.isIdle && Media.players.some(player => player.playbackState === MprisPlaybackState.Playing && root.playerMatches(player.desktopEntry))
     readonly property bool tracking: ready && Config.ready && Config.usageEnabled && !paused && !Session.locked
         && (!activity.isIdle || mediaActive) && appId !== "" && !excluded && !shellFocused
-    readonly property string status: !ready || !Config.ready ? "Riwayat belum tersedia" : !Config.usageEnabled ? "Pelacakan dinonaktifkan"
-        : paused ? "Pelacakan dijeda" : Session.locked ? "Layar terkunci" : activity.isIdle && !mediaActive ? "Tidak aktif"
-        : excluded ? "Aplikasi dikecualikan" : shellFocused ? "Panel shell terbuka"
-        : appId === "" ? "Tidak ada aplikasi aktif" : activity.isIdle && mediaActive ? `Media aktif, ${entry?.name || rawAppId}` : `Mencatat ${entry?.name || rawAppId}`
+    readonly property string status: !ready || !Config.ready ? I18n.tr("Riwayat belum tersedia") : !Config.usageEnabled ? I18n.tr("Pelacakan dinonaktifkan")
+        : paused ? I18n.tr("Pelacakan dijeda") : Session.locked ? I18n.tr("Layar terkunci") : activity.isIdle && !mediaActive ? I18n.tr("Tidak aktif")
+        : excluded ? I18n.tr("Aplikasi ini dikecualikan") : shellFocused ? I18n.tr("Panel shell terbuka")
+        : appId === "" ? I18n.tr("Tidak ada aplikasi aktif") : activity.isIdle && mediaActive ? I18n.tr("Media aktif, %1", entry?.name || rawAppId) : I18n.tr("Mencatat %1", entry?.name || rawAppId)
     readonly property int retention: Math.max(21, Math.min(365, Config.usageRetentionDays))
     readonly property string historyPath: `${Paths.state}/usage.json`
 
@@ -127,7 +127,7 @@ Singleton {
     }
 
     function categoryLabel(id: string): string {
-        return categories.find(category => category.id === id)?.label || "Lainnya";
+        return I18n.tr(categories.find(category => category.id === id)?.label || "Lainnya");
     }
 
     function categoryOverride(id: string): string {

@@ -35,7 +35,7 @@ ColumnLayout {
         visible: Network.ethernet
         icon: "lan"
         title: "Ethernet"
-        subtitle: "Tersambung"
+        subtitle: I18n.tr("Tersambung")
         active: true
     }
 
@@ -54,7 +54,7 @@ ColumnLayout {
             ListRow {
                 icon: root.signalIcon(net.modelData.signal)
                 title: net.modelData.ssid
-                subtitle: net.modelData.active ? "Tersambung" : net.modelData.known ? "Tersimpan" : ""
+                subtitle: net.modelData.active ? I18n.tr("Tersambung") : net.modelData.known ? I18n.tr("Tersimpan") : ""
                 trailing: net.modelData.secure ? "lock" : ""
                 active: net.modelData.active
                 busy: Network.connecting === net.modelData.ssid
@@ -140,7 +140,7 @@ ColumnLayout {
         Layout.topMargin: Appearance.spacing.small
         visible: !Network.wifiEnabled || (Network.networks.length === 0 && !Network.scanning)
         horizontalAlignment: Text.AlignHCenter
-        text: Network.wifiEnabled ? "Tidak ada jaringan Wi-Fi" : "Wi-Fi mati"
+        text: Network.wifiEnabled ? I18n.tr("Tidak ada jaringan Wi-Fi") : I18n.tr("Wi-Fi mati")
         color: Appearance.colors.textDim
     }
 
@@ -151,7 +151,7 @@ ColumnLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: Network.scanning ? "Memindai..." : `${Network.networks.length} jaringan`
+            text: Network.scanning ? I18n.tr("Memindai...") : I18n.tr("%1 jaringan", Network.networks.length)
             color: Appearance.colors.textDim
             font.pixelSize: Appearance.font.size.small
         }
@@ -159,7 +159,7 @@ ColumnLayout {
         TextButton {
             type: "text"
             icon: "refresh"
-            text: "Pindai"
+            text: I18n.tr("Pindai")
             disabled: Network.scanning
             onClicked: Network.scan()
         }

@@ -14,7 +14,7 @@ LockElement {
         id: label
 
         width: Math.min(implicitWidth, 560)
-        text: root.text || "Catatan kosong"
+        text: root.text || I18n.tr("Catatan kosong")
         textFormat: Text.PlainText
         font.pixelSize: Appearance.font.size.larger
         horizontalAlignment: root.textAlign

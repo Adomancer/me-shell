@@ -48,7 +48,8 @@ LazyLoader {
             shortcuts.forceActiveFocus();
             if (on) {
                 placing = id;
-                commit(LockLayout.add(layout, id));
+                const text = LockLayout.type(id).text;
+                commit(LockLayout.add(layout, id, text && I18n.tr(text)));
                 selected = id;
                 settle.restart();
             } else {
@@ -338,7 +339,7 @@ LazyLoader {
 
                     TextButton {
                         type: "filled"
-                        text: "Selesai"
+                        text: I18n.tr("Selesai")
                         onClicked: win.close()
                     }
                 }
@@ -361,7 +362,7 @@ LazyLoader {
                         spacing: Appearance.spacing.normal
 
                         Heading {
-                            text: "Gaya"
+                            text: I18n.tr("Gaya")
                         }
 
                         Row {
@@ -374,7 +375,7 @@ LazyLoader {
                                     required property var modelData
 
                                     type: win.activePreset === modelData.id ? "tonal" : "quiet"
-                                    text: modelData.label
+                                    text: I18n.tr(modelData.label)
                                     onClicked: {
                                         shortcuts.forceActiveFocus();
                                         win.selected = "";
@@ -386,7 +387,7 @@ LazyLoader {
 
                         Heading {
                             Layout.topMargin: Appearance.spacing.normal
-                            text: "Latar"
+                            text: I18n.tr("Latar")
                         }
 
                         StyledSlider {
@@ -413,7 +414,7 @@ LazyLoader {
 
                         Heading {
                             Layout.topMargin: Appearance.spacing.normal
-                            text: "Isi"
+                            text: I18n.tr("Isi")
                         }
 
                         ColumnLayout {
@@ -455,7 +456,7 @@ LazyLoader {
                                             anchors.left: rowIcon.right
                                             anchors.leftMargin: Appearance.spacing.normal
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: row.modelData.label
+                                            text: I18n.tr(row.modelData.label)
                                             color: row.on ? Appearance.colors.text : Appearance.colors.textDim
                                         }
 
@@ -475,7 +476,7 @@ LazyLoader {
                                             anchors.rightMargin: Appearance.padding.normal
                                             anchors.verticalCenter: parent.verticalCenter
                                             visible: row.modelData.locked ?? false
-                                            text: "Selalu ada"
+                                            text: I18n.tr("Selalu ada")
                                         }
 
                                         StyledSwitch {
@@ -505,7 +506,7 @@ LazyLoader {
 
                                             sourceComponent: SettingText {
                                                 value: row.item?.text ?? ""
-                                                placeholder: "Tulis catatan"
+                                                placeholder: I18n.tr("Tulis catatan")
                                                 onCommitted: v => {
                                                     if (row.item && v !== row.item.text)
                                                         win.commit(LockLayout.update(win.layout, "note", {
@@ -522,7 +523,7 @@ LazyLoader {
                                             labelWidth: options.width - 76
                                             options: row.modelData.variants.map(o => o[0])
                                             value: row.item?.variant ?? ""
-                                            format: v => row.modelData.variants.find(o => o[0] === v)?.[1] ?? ""
+                                            format: v => I18n.tr(row.modelData.variants.find(o => o[0] === v)?.[1] ?? "")
                                             onPicked: v => win.change({
                                                 variant: v
                                             })
@@ -535,7 +536,7 @@ LazyLoader {
                                             wrap: false
                                             options: [0, 1, 2]
                                             value: row.item?.size ?? 1
-                                            format: v => LockLayout.SIZE_NAMES[v]
+                                            format: v => I18n.tr(LockLayout.SIZE_NAMES[v])
                                             onPicked: v => win.change({
                                                 size: v
                                             })
@@ -553,7 +554,7 @@ LazyLoader {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    text: "Seret untuk memindahkan, atau pakai tombol panah. Perubahan tersimpan otomatis."
+                    text: I18n.tr("Seret untuk memindahkan, atau pakai tombol panah. Perubahan tersimpan otomatis.")
                     wrapMode: Text.Wrap
                 }
             }

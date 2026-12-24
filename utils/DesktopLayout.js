@@ -118,9 +118,9 @@ function get(list, uid) {
     return list.find(i => i.uid === uid) || null;
 }
 
-// Daftar baru dengan satu widget lagi; uid-nya selalu yang terbesar (nextUid(list) sebelum ditambah)
-function add(list, id) {
-    const it = item({ id, uid: nextUid(list) });
+// Daftar baru dengan satu widget lagi, text = isi awalnya; uid-nya selalu yang terbesar (nextUid(list) sebelum ditambah)
+function add(list, id, text) {
+    const it = item({ id, text, uid: nextUid(list) });
     return !it || list.length >= MAX_ITEMS ? list : list.concat([it]);
 }
 

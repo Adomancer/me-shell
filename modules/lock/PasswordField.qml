@@ -98,7 +98,7 @@ Column {
             x: root.alignX(width)
             anchors.verticalCenter: parent.verticalCenter
             visible: root.password === ""
-            text: root.lock?.unlocking ? "Selamat datang" : root.failed ? (root.lock.message || "Password salah") : "Password"
+            text: root.lock?.unlocking ? I18n.tr("Selamat datang") : root.failed ? (root.lock.message || I18n.tr("Password salah")) : "Password"
             color: !root.failed ? Appearance.colors.textDim : root.bare ? Appearance.colors.error : Appearance.colors.errorContainerText
         }
     }
@@ -106,7 +106,7 @@ Column {
     StyledText {
         x: root.alignX(width)
         opacity: Keyboard.capsLock || root.busy ? 1 : 0
-        text: root.busy ? "Memeriksa..." : "Caps Lock menyala"
+        text: root.busy ? I18n.tr("Memeriksa...") : I18n.tr("Caps Lock menyala")
         color: Appearance.colors.text
     }
 }

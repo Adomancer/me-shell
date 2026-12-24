@@ -49,7 +49,7 @@ Scope {
                 unlockTimer.restart();
             } else {
                 root.failed = true;
-                root.message = "Password salah";
+                root.message = I18n.tr("Password salah");
             }
         }
     }

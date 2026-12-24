@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 import qs.services
+import qs.utils
 
 Singleton {
     id: root
@@ -56,11 +57,11 @@ Singleton {
     // Perangkat default berganti (colok headset dsb.); Toaster sendiri mengabaikan perubahan saat startup
     onSinkChanged: {
         if (sink)
-            Toaster.show("speaker", "Output audio", nameOf(sink), "");
+            Toaster.show("speaker", I18n.tr("Output audio"), nameOf(sink), "");
     }
     onSourceChanged: {
         if (source)
-            Toaster.show("mic", "Input audio", nameOf(source), "");
+            Toaster.show("mic", I18n.tr("Input audio"), nameOf(source), "");
     }
 
     function setSink(node: PwNode): void {

@@ -132,7 +132,7 @@ Scope {
                     spacing: Appearance.spacing.normal
 
                     Heading {
-                        text: "Butuh izin admin"
+                        text: I18n.tr("Butuh izin admin")
                     }
 
                     StyledText {
@@ -204,7 +204,7 @@ Scope {
                     StyledText {
                         Layout.fillWidth: true
                         visible: text !== ""
-                        text: root.flow?.supplementaryMessage || (card.wrong ? "Password salah, coba lagi" : "")
+                        text: root.flow?.supplementaryMessage || (card.wrong ? I18n.tr("Password salah, coba lagi") : "")
                         color: root.flow?.supplementaryIsError || card.wrong ? Appearance.colors.error : Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.small
                         wrapMode: Text.Wrap
@@ -221,13 +221,13 @@ Scope {
 
                         TextButton {
                             type: "text"
-                            text: "Batal"
+                            text: I18n.tr("Batal")
                             onClicked: root.flow?.cancelAuthenticationRequest()
                         }
 
                         TextButton {
                             type: "filled"
-                            text: card.busy ? "Memeriksa..." : "Izinkan"
+                            text: card.busy ? I18n.tr("Memeriksa...") : I18n.tr("Izinkan")
                             disabled: !(root.flow?.isResponseRequired ?? false)
                             onClicked: root.flow?.submit(password.text)
                         }

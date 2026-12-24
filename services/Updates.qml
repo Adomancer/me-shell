@@ -25,7 +25,7 @@ Singleton {
 
     function upgrade(): void {
         const cmd = manager === "dnf" ? "sudo dnf upgrade" : "sudo pacman -Syu";
-        const script = `for t in kitty foot alacritty wezterm ghostty; do command -v "$t" >/dev/null && exec "$t" -e sh -c '${cmd}; echo; read -rp "Enter untuk menutup" _'; done`;
+        const script = `for t in kitty foot alacritty wezterm ghostty; do command -v "$t" >/dev/null && exec "$t" -e sh -c '${cmd}; echo; read -rp "${I18n.tr("Enter untuk menutup")}" _'; done`;
         Quickshell.execDetached(["sh", "-c", script]);
     }
 

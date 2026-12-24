@@ -18,19 +18,19 @@ Item {
     readonly property var actions: [
         {
             id: "lock",
-            label: "Kunci",
+            label: I18n.tr("Kunci"),
             icon: "lock",
             confirm: false
         },
         {
             id: "logout",
-            label: "Keluar",
+            label: I18n.tr("Keluar"),
             icon: "logout",
             confirm: true
         },
         {
             id: "suspend",
-            label: "Tidur",
+            label: I18n.tr("Tidur"),
             icon: "bedtime",
             confirm: false
         },
@@ -42,7 +42,7 @@ Item {
         },
         {
             id: "poweroff",
-            label: "Matikan",
+            label: I18n.tr("Matikan"),
             icon: "power_settings_new",
             confirm: true
         }
@@ -179,7 +179,7 @@ Item {
                     anchors.rightMargin: Appearance.padding.normal
                     anchors.verticalCenter: parent.verticalCenter
                     visible: btn.isCurrent && btn.modelData.confirm
-                    text: "Tahan"
+                    text: I18n.tr("Tahan")
                     color: btn.isHolding ? Appearance.colors.errorContainerText : Appearance.colors.textDim
                 }
 

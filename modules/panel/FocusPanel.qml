@@ -40,7 +40,7 @@ Item {
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
-                text: Focus.mode === "idle" ? "Siap mulai" : Focus.running ? Focus.label : `${Focus.label}, dijeda`
+                text: Focus.mode === "idle" ? I18n.tr("Siap mulai") : Focus.running ? Focus.label : I18n.tr("%1, dijeda", Focus.label)
                 color: Appearance.colors.textDim
             }
 
@@ -66,13 +66,13 @@ Item {
                 TextButton {
                     type: "filled"
                     icon: Focus.running ? "pause" : "play_arrow"
-                    text: Focus.running ? "Jeda" : Focus.mode === "idle" ? "Mulai" : "Lanjut"
+                    text: Focus.running ? I18n.tr("Jeda") : Focus.mode === "idle" ? I18n.tr("Mulai") : I18n.tr("Lanjut")
                     onClicked: Focus.toggle()
                 }
 
                 TextButton {
                     visible: Focus.mode !== "idle"
-                    text: "Berhenti"
+                    text: I18n.tr("Berhenti")
                     onClicked: Focus.stop()
                 }
 
@@ -84,7 +84,7 @@ Item {
 
                 TextButton {
                     visible: Focus.mode === "idle" || Focus.mode === "focus"
-                    text: "Istirahat"
+                    text: I18n.tr("Istirahat")
                     onClicked: Focus.startBreak()
                 }
             }
@@ -95,13 +95,13 @@ Item {
 
             Heading {
                 Layout.fillWidth: true
-                text: root.report?.total > 0 ? `Hari ini ${Usage.formatDuration(root.report.total)}` : "Pemakaian aplikasi"
+                text: root.report?.total > 0 ? I18n.tr("Hari ini %1", Usage.formatDuration(root.report.total)) : I18n.tr("Pemakaian aplikasi")
             }
 
             TextButton {
                 Layout.rightMargin: -Appearance.padding.normal
                 type: "text"
-                text: "Riwayat"
+                text: I18n.tr("Riwayat")
                 onClicked: DrawerState.open("usage")
             }
         }
@@ -148,7 +148,7 @@ Item {
 
             Caption {
                 visible: root.topApps.length === 0
-                text: Config.usageEnabled ? "Belum ada yang tercatat hari ini" : "Pencatatan dimatikan di pengaturan"
+                text: Config.usageEnabled ? I18n.tr("Belum ada yang tercatat hari ini") : I18n.tr("Pencatatan dimatikan di pengaturan")
             }
         }
 
@@ -169,14 +169,14 @@ Item {
 
             Heading {
                 Layout.fillWidth: true
-                text: Todo.pending > 0 ? `${Todo.pending} tugas` : "Tugas"
+                text: Todo.pending > 0 ? I18n.tr("%1 tugas", Todo.pending) : I18n.tr("Tugas")
             }
 
             TextButton {
                 Layout.rightMargin: -Appearance.padding.normal
                 visible: Todo.items.length > Todo.pending
                 type: "text"
-                text: "Hapus yang selesai"
+                text: I18n.tr("Hapus yang selesai")
                 onClicked: Todo.clearDone()
             }
         }
@@ -212,7 +212,7 @@ Item {
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: input.text === ""
-                    text: "Tulis tugas, Enter untuk menambah"
+                    text: I18n.tr("Tulis tugas, Enter untuk menambah")
                     color: Appearance.colors.outline
                 }
             }

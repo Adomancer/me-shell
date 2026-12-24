@@ -22,49 +22,49 @@ Item {
             key: "apps",
             prefix: "",
             icon: "search",
-            hint: "Cari aplikasi, atau ? untuk mode lain"
+            hint: I18n.tr("Cari aplikasi, atau ? untuk mode lain")
         },
         {
             key: "action",
             prefix: "/",
             icon: "bolt",
-            hint: "Cari aksi, misalnya kunci atau rekam"
+            hint: I18n.tr("Cari aksi, misalnya kunci atau rekam")
         },
         {
             key: "clip",
             prefix: ";",
             icon: "content_paste",
-            hint: "Cari di clipboard"
+            hint: I18n.tr("Cari di clipboard")
         },
         {
             key: "emoji",
             prefix: ".",
             icon: "mood",
-            hint: "Cari emoji dalam bahasa Inggris"
+            hint: I18n.tr("Cari emoji dalam bahasa Inggris")
         },
         {
             key: "wall",
             prefix: ":",
             icon: "wallpaper",
-            hint: "Cari wallpaper"
+            hint: I18n.tr("Cari wallpaper")
         },
         {
             key: "calc",
             prefix: "=",
             icon: "calculate",
-            hint: "Tulis hitungan, misalnya 12*(3+4)"
+            hint: I18n.tr("Tulis hitungan, misalnya 12*(3+4)")
         },
         {
             key: "run",
             prefix: ">",
             icon: "terminal",
-            hint: "Perintah shell"
+            hint: I18n.tr("Perintah shell")
         },
         {
             key: "help",
             prefix: "?",
             icon: "help",
-            hint: "Pilih mode"
+            hint: I18n.tr("Pilih mode")
         }
     ]
 
@@ -88,53 +88,53 @@ Item {
     readonly property var actions: [
         {
             icon: "screenshot_region",
-            title: "Screenshot area",
-            subtitle: "Klik window atau seret area",
+            title: I18n.tr("Screenshot area"),
+            subtitle: I18n.tr("Klik window atau seret area"),
             run: () => Screenshot.openPicker("screenshot")
         },
         {
             icon: "screenshot_monitor",
-            title: "Screenshot layar penuh",
+            title: I18n.tr("Screenshot layar penuh"),
             run: () => Screenshot.full(false)
         },
         {
             icon: "screen_record",
-            title: Recorder.recording ? "Hentikan rekaman" : "Rekam layar",
+            title: Recorder.recording ? I18n.tr("Hentikan rekaman") : I18n.tr("Rekam layar"),
             run: () => Recorder.recording ? Recorder.stop() : Screenshot.openPicker("record")
         },
         {
             icon: "colorize",
-            title: "Ambil warna dari layar",
+            title: I18n.tr("Ambil warna dari layar"),
             run: () => Screenshot.pickColor()
         },
         {
             icon: "document_scanner",
-            title: "Salin teks dari layar (OCR)",
+            title: I18n.tr("Salin teks dari layar (OCR)"),
             run: () => Screenshot.openPicker("ocr")
         },
         {
             icon: "coffee",
-            title: Idle.inhibited ? "Biarkan layar mati lagi" : "Tahan layar tetap menyala",
+            title: Idle.inhibited ? I18n.tr("Biarkan layar mati lagi") : I18n.tr("Tahan layar tetap menyala"),
             run: () => Idle.toggleInhibit()
         },
         {
             icon: "sports_esports",
-            title: GameMode.enabled ? "Matikan mode game" : "Mode game",
+            title: GameMode.enabled ? I18n.tr("Matikan mode game") : I18n.tr("Mode game"),
             run: () => GameMode.toggle()
         },
         {
             icon: "nightlight",
-            title: NightLight.enabled ? "Matikan lampu malam" : "Lampu malam",
+            title: NightLight.enabled ? I18n.tr("Matikan lampu malam") : I18n.tr("Lampu malam"),
             run: () => NightLight.toggle()
         },
         {
             icon: "do_not_disturb_on",
-            title: Notifs.dnd ? "Matikan jangan ganggu" : "Jangan ganggu",
+            title: Notifs.dnd ? I18n.tr("Matikan jangan ganggu") : I18n.tr("Jangan ganggu"),
             run: () => Notifs.toggleDnd()
         },
         {
             icon: Config.colorMode === "dark" ? "light_mode" : "dark_mode",
-            title: Config.colorMode === "dark" ? "Tema terang" : "Tema gelap",
+            title: Config.colorMode === "dark" ? I18n.tr("Tema terang") : I18n.tr("Tema gelap"),
             run: () => {
                 Config.set("colorMode", Config.colorMode === "dark" ? "light" : "dark");
                 if (Wallpaper.current)
@@ -143,13 +143,13 @@ Item {
         },
         {
             icon: "dashboard_customize",
-            title: "Atur lockscreen",
-            subtitle: "Pilih isinya dan geser ke mana saja",
+            title: I18n.tr("Atur lockscreen"),
+            subtitle: I18n.tr("Pilih isinya dan geser ke mana saja"),
             run: () => Session.editLock()
         },
         {
             icon: "shuffle",
-            title: "Wallpaper acak",
+            title: I18n.tr("Wallpaper acak"),
             run: () => {
                 if (walls.count > 0)
                     Wallpaper.set(walls.get(Math.floor(Math.random() * walls.count), "filePath"));
@@ -157,56 +157,56 @@ Item {
         },
         {
             icon: "wallpaper",
-            title: "Pilih wallpaper",
+            title: I18n.tr("Pilih wallpaper"),
             keep: true,
             run: () => root.setQuery(":")
         },
         {
             icon: "content_paste",
-            title: "Riwayat clipboard",
+            title: I18n.tr("Riwayat clipboard"),
             keep: true,
             run: () => root.setQuery(";")
         },
         {
             icon: "grid_view",
-            title: "Overview workspace",
+            title: I18n.tr("Overview workspace"),
             run: () => DrawerState.open("overview")
         },
         {
             icon: "today",
-            title: "Hari ini",
-            subtitle: "Kalender, cuaca, dan tugas berikutnya",
+            title: I18n.tr("Hari ini"),
+            subtitle: I18n.tr("Kalender, cuaca, dan tugas berikutnya"),
             run: () => DrawerState.open("today")
         },
         {
             icon: "music_note",
-            title: "Musik",
+            title: I18n.tr("Musik"),
             run: () => DrawerState.open("music")
         },
         {
             icon: "tune",
-            title: "Sistem",
-            subtitle: "Suara, kecerahan, toggle, dan pemakaian mesin",
+            title: I18n.tr("Sistem"),
+            subtitle: I18n.tr("Suara, kecerahan, toggle, dan pemakaian mesin"),
             run: () => DrawerState.open("system")
         },
         {
             icon: "notifications",
-            title: "Notifikasi",
+            title: I18n.tr("Notifikasi"),
             run: () => DrawerState.open("notifs")
         },
         {
             icon: "monitoring",
-            title: "Riwayat pemakaian aplikasi",
+            title: I18n.tr("Riwayat pemakaian aplikasi"),
             run: () => DrawerState.open("usage")
         },
         {
             icon: "settings",
-            title: "Pengaturan",
+            title: I18n.tr("Pengaturan"),
             run: () => DrawerState.open("settings")
         },
         {
             icon: "timer",
-            title: Focus.mode === "idle" ? `Mulai fokus ${Config.focusMinutes} menit` : `${Focus.label} ${Focus.text}, jeda/lanjut`,
+            title: Focus.mode === "idle" ? I18n.tr("Mulai fokus %1 menit", Config.focusMinutes) : I18n.tr("%1 %2, jeda/lanjut", Focus.label, Focus.text),
             run: () => Focus.toggle()
         },
         {
@@ -216,29 +216,29 @@ Item {
         },
         {
             icon: "checklist",
-            title: "Tugas dan timer",
-            subtitle: "Ketik /todo teks untuk langsung menambah tugas",
+            title: I18n.tr("Tugas dan timer"),
+            subtitle: I18n.tr("Ketik /todo teks untuk langsung menambah tugas"),
             run: () => DrawerState.open("focus")
         },
         {
             icon: "keyboard",
-            title: "Daftar keybind",
+            title: I18n.tr("Daftar keybind"),
             run: () => DrawerState.open("cheatsheet")
         },
         {
             icon: "system_update_alt",
-            title: Updates.count > 0 ? `Perbarui sistem (${Updates.count} paket)` : "Perbarui sistem",
-            subtitle: "Buka terminal dan jalankan upgrade",
+            title: Updates.count > 0 ? I18n.tr("Perbarui sistem (%1 paket)", Updates.count) : I18n.tr("Perbarui sistem"),
+            subtitle: I18n.tr("Buka terminal dan jalankan upgrade"),
             run: () => Updates.upgrade()
         },
         {
             icon: "lock",
-            title: "Kunci layar",
+            title: I18n.tr("Kunci layar"),
             run: () => Session.lock()
         },
         {
             icon: "bedtime",
-            title: "Tidur",
+            title: I18n.tr("Tidur"),
             run: () => Session.suspend()
         },
         {
@@ -248,12 +248,12 @@ Item {
         },
         {
             icon: "power_settings_new",
-            title: "Matikan",
+            title: I18n.tr("Matikan"),
             run: () => Session.poweroff()
         },
         {
             icon: "logout",
-            title: "Keluar dari Hyprland",
+            title: I18n.tr("Keluar dari Hyprland"),
             run: () => Session.logout()
         }
     ]
@@ -278,7 +278,7 @@ Item {
                         kind: "calc",
                         icon: "calculate",
                         title: String(r),
-                        subtitle: "Enter untuk menyalin"
+                        subtitle: I18n.tr("Enter untuk menyalin")
                     }
                 ];
             }
@@ -288,7 +288,7 @@ Item {
                     kind: "run",
                     icon: "terminal",
                     title: term,
-                    subtitle: "Jalankan di shell"
+                    subtitle: I18n.tr("Jalankan di shell")
                 }
             ] : [];
         case "action":
@@ -301,7 +301,7 @@ Item {
                             kind: "todo",
                             icon: "add_task",
                             title: todo[1],
-                            subtitle: "Enter untuk menambah tugas"
+                            subtitle: I18n.tr("Enter untuk menambah tugas")
                         }
                     ];
                 // sort V4 tidak stabil, jadi tanpa kata kunci urutan asli dipakai apa adanya
@@ -322,8 +322,8 @@ Item {
                     return {
                         kind: "clip",
                         icon: e.image ? "image" : "notes",
-                        title: img ? `Gambar ${img[1].toUpperCase()} ${img[2].replace("x", " × ")}` : e.text.replace(/\s+/g, " ").trim(),
-                        subtitle: e.image ? "Enter untuk menyalin lagi" : "",
+                        title: img ? I18n.tr("Gambar %1 %2", img[1].toUpperCase(), img[2].replace("x", " × ")) : e.text.replace(/\s+/g, " ").trim(),
+                        subtitle: e.image ? I18n.tr("Enter untuk menyalin lagi") : "",
                         line: e.line
                     };
                 });
@@ -420,7 +420,7 @@ Item {
             break;
         case "calc":
             Quickshell.execDetached(["wl-copy", r.title]);
-            Toaster.show("calculate", "Hasil disalin", r.title, "");
+            Toaster.show("calculate", I18n.tr("Hasil disalin"), r.title, "");
             break;
         case "run":
             Quickshell.execDetached(["sh", "-c", r.title]);
@@ -430,7 +430,7 @@ Item {
             break;
         case "emoji":
             Quickshell.execDetached(["wl-copy", r.glyph]);
-            Toaster.show("mood", "Emoji disalin", `${r.glyph}  ${r.title}`, "");
+            Toaster.show("mood", I18n.tr("Emoji disalin"), `${r.glyph}  ${r.title}`, "");
             break;
         case "wall":
             Wallpaper.set(r.path);
@@ -878,7 +878,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             topPadding: Appearance.spacing.large
             bottomPadding: Appearance.spacing.large
-            text: root.mode === "clip" && !Clipboard.available ? "Install cliphist untuk riwayat clipboard" : root.mode === "clip" ? "Clipboard masih kosong" : root.mode === "wall" ? `Tidak ada gambar di ${Config.wallpaperDir}` : "Tidak ada hasil"
+            text: root.mode === "clip" && !Clipboard.available ? I18n.tr("Install cliphist untuk riwayat clipboard") : root.mode === "clip" ? I18n.tr("Clipboard masih kosong") : root.mode === "wall" ? I18n.tr("Tidak ada gambar di %1", Config.wallpaperDir) : I18n.tr("Tidak ada hasil")
         }
     }
 }

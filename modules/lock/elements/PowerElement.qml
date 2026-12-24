@@ -54,7 +54,7 @@ LockElement {
         x: root.alignX(width)
         anchors.top: row.bottom
         visible: root.confirm !== ""
-        text: root.confirm === "reboot" ? "Klik sekali lagi untuk restart" : "Klik sekali lagi untuk mematikan"
+        text: root.confirm === "reboot" ? I18n.tr("Klik sekali lagi untuk restart") : I18n.tr("Klik sekali lagi untuk mematikan")
         color: Appearance.colors.text
     }
 }

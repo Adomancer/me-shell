@@ -9,7 +9,7 @@ LockElement {
 
     function dayName(date: string, index: int): string {
         if (index === 0)
-            return "Hari ini";
+            return I18n.tr("Hari ini");
         const [y, m, d] = date.split("-").map(Number);
         return new Date(y, m - 1, d).toLocaleDateString(Time.locale, "dddd");
     }
@@ -44,7 +44,7 @@ LockElement {
 
                 StyledText {
                     width: Math.min(implicitWidth, 260)
-                    text: Weather.available ? Weather.description : "Cuaca"
+                    text: Weather.available ? Weather.description : I18n.tr("Cuaca")
                     color: Appearance.colors.textDim
                     elide: Text.ElideRight
                 }

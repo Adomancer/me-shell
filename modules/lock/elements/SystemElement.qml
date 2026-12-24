@@ -56,14 +56,14 @@ LockElement {
         }
 
         Stat {
-            label: "Memori"
+            label: I18n.tr("Memori")
             value: SystemStats.memory
             detail: `${SystemStats.memUsedGiB.toFixed(1)} GiB`
         }
 
         Stat {
             visible: SystemStats.temp > 0
-            label: "Suhu"
+            label: I18n.tr("Suhu")
             value: SystemStats.temp / 100
             detail: `${Math.round(SystemStats.temp)}°`
         }

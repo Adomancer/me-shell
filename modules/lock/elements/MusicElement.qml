@@ -9,8 +9,8 @@ LockElement {
     id: root
 
     readonly property var player: Media.active
-    readonly property string title: player ? player.trackTitle || "Tanpa judul" : "Judul lagu"
-    readonly property string artist: player ? player.trackArtist || player.identity || "" : "Penyanyi"
+    readonly property string title: player ? player.trackTitle || I18n.tr("Tanpa judul") : I18n.tr("Judul lagu")
+    readonly property string artist: player ? player.trackArtist || player.identity || "" : I18n.tr("Penyanyi")
     readonly property string art: player?.trackArtUrl ?? ""
     readonly property bool shown: player !== null || editing
     readonly property bool wantsLyrics: variant === "lyrics" && shown

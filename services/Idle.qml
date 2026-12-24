@@ -21,7 +21,7 @@ Singleton {
 
     function toggleInhibit(): void {
         inhibited = !inhibited;
-        Toaster.show(inhibited ? "coffee" : "coffee_maker", inhibited ? "Layar tetap menyala" : "Layar bisa mati lagi", inhibited ? "Layar tidak akan terkunci sendiri" : "", "");
+        Toaster.show(inhibited ? "coffee" : "coffee_maker", inhibited ? I18n.tr("Layar tetap menyala") : I18n.tr("Layar bisa mati lagi"), inhibited ? I18n.tr("Layar tidak akan terkunci sendiri") : "", "");
     }
 
     IdleMonitor {

@@ -130,35 +130,35 @@ Item {
 
             Toggle {
                 icon: Audio.micMuted ? "mic_off" : "mic"
-                label: "Mikrofon"
+                label: I18n.tr("Mikrofon")
                 on: !Audio.micMuted
                 onClicked: Audio.toggleMic()
             }
 
             Toggle {
                 icon: "do_not_disturb_on"
-                label: "Senyap"
+                label: I18n.tr("Senyap")
                 on: Notifs.dnd
                 onClicked: Notifs.toggleDnd()
             }
 
             Toggle {
                 icon: "nightlight"
-                label: "Lampu malam"
+                label: I18n.tr("Lampu malam")
                 on: NightLight.enabled
                 onClicked: NightLight.toggle()
             }
 
             Toggle {
                 icon: "coffee"
-                label: "Tetap menyala"
+                label: I18n.tr("Tetap menyala")
                 on: Idle.inhibited
                 onClicked: Idle.toggleInhibit()
             }
 
             Toggle {
                 icon: "sports_esports"
-                label: "Mode game"
+                label: I18n.tr("Mode game")
                 on: GameMode.enabled
                 onClicked: GameMode.toggle()
             }
@@ -167,7 +167,7 @@ Item {
                 icon: Network.vpnActive ? "vpn_lock" : "vpn_key"
                 label: "VPN"
                 on: Network.vpnActive
-                onClicked: Network.vpns.length > 0 ? Network.toggleVpn() : Toaster.show("vpn_key_off", "Belum ada VPN", "Tambahkan profil VPN/WireGuard di NetworkManager", "")
+                onClicked: Network.vpns.length > 0 ? Network.toggleVpn() : Toaster.show("vpn_key_off", I18n.tr("Belum ada VPN"), I18n.tr("Tambahkan profil VPN/WireGuard di NetworkManager"), "")
             }
         }
 
@@ -186,7 +186,7 @@ Item {
             }
 
             Stat {
-                label: "Memori"
+                label: I18n.tr("Memori")
                 level: SystemStats.memory
                 value: `${SystemStats.memUsedGiB.toFixed(1)} / ${Math.round(SystemStats.memTotalGiB)} GiB`
             }
@@ -208,7 +208,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Unduh dan unggah"
+                        text: I18n.tr("Unduh dan unggah")
                         color: Appearance.colors.textDim
                     }
 
@@ -223,7 +223,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Suhu GPU"
+                        text: I18n.tr("Suhu GPU")
                         color: Appearance.colors.textDim
                     }
 
@@ -267,7 +267,7 @@ Item {
             TextButton {
                 Layout.leftMargin: -Appearance.padding.normal
                 type: "text"
-                text: root.detailed ? "Sembunyikan rincian" : "Proses dan jaringan"
+                text: root.detailed ? I18n.tr("Sembunyikan rincian") : I18n.tr("Proses dan jaringan")
                 onClicked: root.detailed = !root.detailed
             }
         }
@@ -278,7 +278,7 @@ Item {
 
             Caption {
                 Layout.fillWidth: true
-                text: `Menyala ${UserInfo.uptime}`
+                text: I18n.tr("Menyala %1", UserInfo.uptime)
                 elide: Text.ElideRight
             }
 

@@ -8,24 +8,24 @@ ColumnLayout {
     spacing: 2
 
     SettingRow {
-        label: "Isi dan tata letak"
-        description: "Pilih gaya siap pakai atau susun sendiri elemennya"
+        label: I18n.tr("Isi dan tata letak")
+        description: I18n.tr("Pilih gaya siap pakai atau susun sendiri elemennya")
 
         TextButton {
             type: "filled"
             icon: "dashboard_customize"
-            text: "Atur"
+            text: I18n.tr("Atur")
             onClicked: Session.editLock()
         }
     }
 
     SettingRow {
-        label: "Wallpaper lockscreen"
-        description: "Path gambar; kosong = sama dengan desktop"
+        label: I18n.tr("Wallpaper lockscreen")
+        description: I18n.tr("Path gambar; kosong = sama dengan desktop")
 
         SettingText {
             value: Config.raw("lockWallpaper")
-            placeholder: "ikut desktop"
+            placeholder: I18n.tr("ikut desktop")
             onCommitted: v => Config.set("lockWallpaper", v.trim())
         }
     }

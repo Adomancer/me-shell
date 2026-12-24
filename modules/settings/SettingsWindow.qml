@@ -14,61 +14,61 @@ Item {
     readonly property var pages: [
         {
             id: "general",
-            label: "Umum",
-            desc: "Jam, workspace, dan launcher",
+            label: I18n.tr("Umum"),
+            desc: I18n.tr("Bahasa, jam, workspace, dan launcher"),
             icon: "tune"
         },
         {
             id: "look",
-            label: "Tampilan",
-            desc: "Tema, font, bingkai, dan animasi",
+            label: I18n.tr("Tampilan"),
+            desc: I18n.tr("Tema, font, bingkai, dan animasi"),
             icon: "palette"
         },
         {
             id: "bar",
             label: "Bar",
-            desc: "Isi dan ukuran bar atas",
+            desc: I18n.tr("Isi dan ukuran bar atas"),
             icon: "toolbar"
         },
         {
             id: "desktop",
             label: "Desktop",
-            desc: "Widget di atas wallpaper",
+            desc: I18n.tr("Widget di atas wallpaper"),
             icon: "desktop_windows"
         },
         {
             id: "lock",
             label: "Lockscreen",
-            desc: "Isi, tata letak, dan latar lockscreen",
+            desc: I18n.tr("Isi, tata letak, dan latar lockscreen"),
             icon: "lock"
         },
         {
             id: "wallpaper",
             label: "Wallpaper",
-            desc: "Wallpaper dan warna yang ikut wallpaper",
+            desc: I18n.tr("Wallpaper dan warna yang ikut wallpaper"),
             icon: "wallpaper"
         },
         {
             id: "keys",
-            label: "Keybind",
-            desc: "Klik Ubah lalu tekan kombinasi baru. Esc untuk batal",
+            label: I18n.tr("Keybind"),
+            desc: I18n.tr("Klik Ubah lalu tekan kombinasi baru. Esc untuk batal"),
             icon: "keyboard"
         },
         {
             id: "system",
-            label: "Sistem",
-            desc: "Idle, lampu malam, tangkap layar, dan clipboard",
+            label: I18n.tr("Sistem"),
+            desc: I18n.tr("Idle, lampu malam, tangkap layar, dan clipboard"),
             icon: "settings_power"
         },
         {
             id: "services",
-            label: "Layanan",
-            desc: "Cuaca, notifikasi, audio, dan jaringan",
+            label: I18n.tr("Layanan"),
+            desc: I18n.tr("Cuaca, notifikasi, audio, dan jaringan"),
             icon: "widgets"
         },
         {
             id: "about",
-            label: "Tentang",
+            label: I18n.tr("Tentang"),
             desc: "",
             icon: "info"
         }
@@ -223,7 +223,7 @@ Item {
                 Heading {
                     leftPadding: Appearance.padding.normal
                     bottomPadding: Appearance.padding.normal
-                    text: "Pengaturan"
+                    text: I18n.tr("Pengaturan")
                 }
 
                 Repeater {
@@ -376,7 +376,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Keybinds.dirty ? "Keybind berubah, belum diterapkan" : `Tersimpan otomatis di ${Paths.config}/config.json`
+                        text: Keybinds.dirty ? I18n.tr("Keybind berubah, belum diterapkan") : I18n.tr("Tersimpan otomatis di %1/config.json", Paths.config)
                         color: Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.smaller
                         elide: Text.ElideMiddle
@@ -387,7 +387,7 @@ Item {
                         disabled: !Keybinds.dirty
                         type: "filled"
                         icon: "check"
-                        text: "Terapkan keybind"
+                        text: I18n.tr("Terapkan keybind")
                         onClicked: Keybinds.apply()
                     }
                 }

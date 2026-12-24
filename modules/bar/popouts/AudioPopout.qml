@@ -80,7 +80,7 @@ ColumnLayout {
 
     SectionLabel {
         visible: Audio.streams.length > 0
-        text: "Aplikasi"
+        text: I18n.tr("Aplikasi")
     }
 
     Repeater {

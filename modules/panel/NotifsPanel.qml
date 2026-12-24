@@ -25,13 +25,13 @@ Item {
 
         Heading {
             Layout.fillWidth: true
-            text: "Notifikasi"
+            text: I18n.tr("Notifikasi")
         }
 
         TextButton {
             visible: Notifs.list.length > 0
             type: "text"
-            text: "Bersihkan"
+            text: I18n.tr("Bersihkan")
             onClicked: Notifs.clearAll()
         }
 
@@ -123,7 +123,7 @@ Item {
                 x: -Appearance.padding.normal
                 visible: !group.expanded && group.items.length > 1
                 type: "text"
-                text: `${group.items.length - 1} lagi`
+                text: I18n.tr("%1 lagi", group.items.length - 1)
                 onClicked: group.expanded = true
             }
         }
@@ -166,6 +166,6 @@ Item {
         anchors.top: header.bottom
         anchors.topMargin: Appearance.spacing.large
         visible: list.count === 0
-        text: Notifs.dnd ? "Senyap: notifikasi baru masuk ke sini tanpa popup" : "Belum ada notifikasi"
+        text: Notifs.dnd ? I18n.tr("Senyap: notifikasi baru masuk ke sini tanpa popup") : I18n.tr("Belum ada notifikasi")
     }
 }

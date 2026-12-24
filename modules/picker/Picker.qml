@@ -207,13 +207,13 @@ Scope {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.record ? "Rekam layar" : win.ocr ? "Salin teks dari layar" : Screenshot.edit ? "Tangkap lalu gambari" : "Tangkap layar"
+                        text: win.record ? I18n.tr("Rekam layar") : win.ocr ? I18n.tr("Salin teks dari layar") : Screenshot.edit ? I18n.tr("Tangkap lalu gambari") : I18n.tr("Tangkap layar")
                         font.weight: Font.Medium
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Klik window atau seret area, Esc untuk batal"
+                        text: I18n.tr("Klik window atau seret area, Esc untuk batal")
                         color: Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.small
                     }

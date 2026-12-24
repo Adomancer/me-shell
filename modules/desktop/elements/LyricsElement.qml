@@ -96,7 +96,7 @@ LockElement {
                     height: root.variant === "list" ? 44 : implicitHeight + Appearance.spacing.small
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: root.textAlign
-                    text: now ? "Baris yang sedang dinyanyikan" : index < parent.before ? "Baris sebelumnya" : "Baris berikutnya"
+                    text: now ? I18n.tr("Baris yang sedang dinyanyikan") : index < parent.before ? I18n.tr("Baris sebelumnya") : I18n.tr("Baris berikutnya")
                     color: now ? Appearance.colors.text : root.restColor
                     font.pixelSize: root.variant === "list" ? Appearance.font.size.large : now ? Appearance.font.size.extraLarge : Appearance.font.size.larger
                     font.weight: now ? Font.Medium : Font.Normal

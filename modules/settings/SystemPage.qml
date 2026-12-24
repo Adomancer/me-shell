@@ -12,7 +12,7 @@ ColumnLayout {
         to: 60
         stepSize: 5
         labelWidth: 80
-        format: v => v === 0 ? "mati" : `${v} mnt`
+        format: v => v === 0 ? I18n.tr("mati") : I18n.tr("%1 mnt", v)
     }
 
     SettingSection {
@@ -21,8 +21,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Kunci layar"
-        description: "Setelah sekian menit tanpa input. Mode Tetap menyala menahan semuanya"
+        label: I18n.tr("Kunci layar")
+        description: I18n.tr("Setelah sekian menit tanpa input. Mode Tetap menyala menahan semuanya")
 
         Minutes {
             value: Config.idleLockMinutes
@@ -31,7 +31,7 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Matikan layar"
+        label: I18n.tr("Matikan layar")
 
         Minutes {
             value: Config.idleScreenOffMinutes
@@ -49,8 +49,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Tahan saat media diputar"
-        description: "Layar tidak terkunci atau mati selama lagu/video jalan"
+        label: I18n.tr("Tahan saat media diputar")
+        description: I18n.tr("Layar tidak terkunci atau mati selama lagu/video jalan")
 
         SettingToggle {
             checked: Config.idleInhibitMedia
@@ -59,12 +59,12 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Lampu malam"
+        title: I18n.tr("Lampu malam")
     }
 
     SettingRow {
-        label: "Suhu warna"
-        description: NightLight.available ? "Makin kecil makin hangat" : "hyprsunset belum terinstall"
+        label: I18n.tr("Suhu warna")
+        description: NightLight.available ? I18n.tr("Makin kecil makin hangat") : I18n.tr("hyprsunset belum terinstall")
 
         SettingStepper {
             from: 2500
@@ -78,11 +78,11 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Tangkap layar"
+        title: I18n.tr("Tangkap layar")
     }
 
     SettingRow {
-        label: "Folder screenshot"
+        label: I18n.tr("Folder screenshot")
 
         SettingText {
             value: Config.raw("screenshotDir")
@@ -91,8 +91,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Folder rekaman"
-        description: Recorder.available ? "" : "wf-recorder belum terinstall"
+        label: I18n.tr("Folder rekaman")
+        description: Recorder.available ? "" : I18n.tr("wf-recorder belum terinstall")
 
         SettingText {
             value: Config.raw("recordingDir")
@@ -101,8 +101,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Rekam suara"
-        description: "Ikut merekam audio dari output default"
+        label: I18n.tr("Rekam suara")
+        description: I18n.tr("Ikut merekam audio dari output default")
 
         SettingToggle {
             checked: Config.recordAudio
@@ -115,8 +115,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Riwayat clipboard"
-        description: Clipboard.available ? "Buka dengan ; di launcher" : "cliphist belum terinstall"
+        label: I18n.tr("Riwayat clipboard")
+        description: Clipboard.available ? I18n.tr("Buka dengan ; di launcher") : I18n.tr("cliphist belum terinstall")
 
         SettingToggle {
             checked: Config.clipboardHistory
@@ -125,12 +125,12 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Update"
+        title: I18n.tr("Update")
     }
 
     SettingRow {
-        label: "Cek update paket"
-        description: Updates.available ? (Updates.count > 0 ? `${Updates.count} paket bisa diperbarui` : "Tiap jam lewat " + (Updates.manager === "dnf" ? "dnf" : "checkupdates")) : "Butuh dnf atau pacman-contrib (checkupdates)"
+        label: I18n.tr("Cek update paket")
+        description: Updates.available ? (Updates.count > 0 ? I18n.tr("%1 paket bisa diperbarui", Updates.count) : I18n.tr("Tiap jam lewat %1", Updates.manager === "dnf" ? "dnf" : "checkupdates")) : I18n.tr("Butuh dnf atau pacman-contrib (checkupdates)")
 
         SettingToggle {
             checked: Config.updateCheck

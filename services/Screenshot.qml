@@ -86,12 +86,12 @@ Singleton {
             onStreamFinished: {
                 const t = text.trim();
                 if (t === "#no-tesseract") {
-                    Toaster.show("error", "OCR gagal", "tesseract belum terinstall", "");
+                    Toaster.show("error", I18n.tr("OCR gagal"), I18n.tr("tesseract belum terinstall"), "");
                 } else if (!t) {
-                    Toaster.show("document_scanner", "Tidak ada teks", "Coba area yang lebih besar atau lebih jelas", "");
+                    Toaster.show("document_scanner", I18n.tr("Tidak ada teks"), I18n.tr("Coba area yang lebih besar atau lebih jelas"), "");
                 } else {
                     Quickshell.execDetached(["wl-copy", t]);
-                    Toaster.show("document_scanner", "Teks disalin", t.replace(/\s+/g, " ").slice(0, 80), "");
+                    Toaster.show("document_scanner", I18n.tr("Teks disalin"), t.replace(/\s+/g, " ").slice(0, 80), "");
                 }
             }
         }
@@ -112,7 +112,7 @@ Singleton {
             onStreamFinished: {
                 const c = text.trim();
                 if (c)
-                    Toaster.show("colorize", "Warna disalin", c, "");
+                    Toaster.show("colorize", I18n.tr("Warna disalin"), c, "");
             }
         }
     }
@@ -126,9 +126,9 @@ Singleton {
             if (code === 0 && root.edit)
                 editor.exec(["sh", "-c", 'command -v satty >/dev/null || exit 127; exec satty --filename "$1" --output-filename "$1" --copy-command wl-copy --early-exit', "sh", file]);
             else if (code === 0)
-                Toaster.show("screenshot_region", "Screenshot disimpan", "Sudah disalin ke clipboard", file);
+                Toaster.show("screenshot_region", I18n.tr("Screenshot disimpan"), I18n.tr("Sudah disalin ke clipboard"), file);
             else
-                Toaster.show("error", "Screenshot gagal", "Pastikan grim dan wl-clipboard terinstall", "");
+                Toaster.show("error", I18n.tr("Screenshot gagal"), I18n.tr("Pastikan grim dan wl-clipboard terinstall"), "");
         }
     }
 
@@ -137,7 +137,7 @@ Singleton {
 
         onExited: code => {
             if (code === 127)
-                Toaster.show("error", "Editor tidak ada", "Install satty untuk menggambari screenshot", "");
+                Toaster.show("error", I18n.tr("Editor tidak ada"), I18n.tr("Install satty untuk menggambari screenshot"), "");
         }
     }
 

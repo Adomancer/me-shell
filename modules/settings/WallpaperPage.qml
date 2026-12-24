@@ -11,7 +11,7 @@ ColumnLayout {
     spacing: 0
 
     SettingRow {
-        label: "Folder wallpaper"
+        label: I18n.tr("Folder wallpaper")
         description: "jpg, jpeg, png, webp"
 
         SettingText {
@@ -21,8 +21,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Wallpaper dari shell"
-        description: "Matikan kalau pakai swww atau hyprpaper"
+        label: I18n.tr("Wallpaper dari shell")
+        description: I18n.tr("Matikan kalau pakai swww atau hyprpaper")
 
         SettingToggle {
             checked: Config.renderWallpaper
@@ -31,7 +31,7 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: `Pilih wallpaper (${walls.count})`
+        title: I18n.tr("Pilih wallpaper (%1)", walls.count)
     }
 
     FolderListModel {
@@ -131,13 +131,13 @@ ColumnLayout {
     StyledText {
         visible: walls.count === 0
         Layout.topMargin: Appearance.spacing.normal
-        text: "Tidak ada gambar di folder ini"
+        text: I18n.tr("Tidak ada gambar di folder ini")
         color: Appearance.colors.textDim
     }
 
     SettingRow {
-        label: "Palet hasil matugen"
-        description: "Berubah otomatis setiap ganti wallpaper"
+        label: I18n.tr("Palet hasil matugen")
+        description: I18n.tr("Berubah otomatis setiap ganti wallpaper")
 
         ColorSwatches {}
     }

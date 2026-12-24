@@ -72,37 +72,45 @@ function dispatcher(name) {
     return m ? m[1] : name;
 }
 
-function label(bind) {
+// Nama aksi milik me-shell, kalau bind ini miliknya. Format hyprland.conf menghapus koma dari description.
+function shellLabel(bind, shellLabels) {
+    const plain = s => s.replace(/,/g, "");
+    return bind.description ? shellLabels.find(l => plain(l) === plain(bind.description)) : undefined;
+}
+
+function label(bind, tr) {
     if (bind.description)
         return bind.description;
     const name = dispatcher(bind.dispatcher);
     if (name === "exec")
-        return `Jalankan ${bind.arg.split(" ")[0].split("/").pop()}`;
+        return tr("Jalankan %1", bind.arg.split(" ")[0].split("/").pop());
     if (name === "mouse")
         return LABELS[bind.arg] || bind.arg;
     return LABELS[name] || name;
 }
 
-// Daftar siap tampil: { shell: [{ keys, label }], hypr: [...] }. shellLabels = nama aksi milik me-shell.
+// Daftar siap tampil: { shell: [{ keys, label }], hypr: [...] }. shellLabels = nama aksi milik me-shell,
+// tr = penerjemah (I18n.tr).
 // Tombol angka dan tombol panah dengan aksi yang sama diringkas jadi satu baris.
-function build(binds, shellLabels) {
+function build(binds, shellLabels, tr) {
     const out = { shell: [], hypr: [] };
     const merged = {};
     for (const b of binds) {
         if (b.submap || b.non_consuming || b.key.startsWith("XF86"))
             continue;
-        const text = label(b);
+        const own = shellLabel(b, shellLabels);
+        const text = own || label(b, tr);
         const digit = /^\d$/.test(b.key);
         const arrow = ARROWS.includes(b.key.toLowerCase());
         const row = {
-            keys: [...mods(b.modmask), keyName(b.key)],
-            label: digit ? text.replace(/\s*\d+$/, "") : text
+            keys: [...mods(b.modmask), tr(keyName(b.key))],
+            label: tr(digit ? text.replace(/\s*\d+$/, "") : text)
         };
-        const group = shellLabels.includes(text) || (b.arg || "").includes("ipc call") ? out.shell : out.hypr;
+        const group = own || (b.arg || "").includes("ipc call") ? out.shell : out.hypr;
         if (digit || arrow) {
             const id = `${b.modmask}/${digit}/${row.label}`;
             if (merged[id]) {
-                merged[id].keys[merged[id].keys.length - 1] = digit ? "Angka" : "Panah";
+                merged[id].keys[merged[id].keys.length - 1] = tr(digit ? "Angka" : "Panah");
                 continue;
             }
             merged[id] = row;

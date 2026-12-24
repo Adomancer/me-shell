@@ -8,8 +8,8 @@ ColumnLayout {
     spacing: 2
 
     SettingRow {
-        label: "Widget desktop"
-        description: "Jam, lirik, musik, kalender, dan lainnya di atas wallpaper"
+        label: I18n.tr("Widget desktop")
+        description: I18n.tr("Jam, lirik, musik, kalender, dan lainnya di atas wallpaper")
 
         SettingToggle {
             checked: DesktopWidgets.enabled
@@ -18,13 +18,13 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Isi dan tata letak"
-        description: "Pilih gaya siap pakai atau susun sendiri. Klik kanan pada widget juga membuka ini"
+        label: I18n.tr("Isi dan tata letak")
+        description: I18n.tr("Pilih gaya siap pakai atau susun sendiri. Klik kanan pada widget juga membuka ini")
 
         TextButton {
             type: "filled"
             icon: "dashboard_customize"
-            text: "Atur"
+            text: I18n.tr("Atur")
             onClicked: Session.editDesktop(0)
         }
     }

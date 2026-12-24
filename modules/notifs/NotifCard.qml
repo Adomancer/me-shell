@@ -119,7 +119,7 @@ Item {
                     Caption {
                         Layout.fillWidth: true
                         visible: root.titled
-                        text: root.critical ? `Penting, ${root.notif?.appName ?? ""}` : root.notif?.appName ?? ""
+                        text: root.critical ? I18n.tr("Penting, %1", root.notif?.appName ?? "") : root.notif?.appName ?? ""
                         color: root.critical ? Appearance.colors.error : Appearance.colors.textDim
                         elide: Text.ElideRight
                     }

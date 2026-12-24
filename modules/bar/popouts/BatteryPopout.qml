@@ -29,13 +29,13 @@ ColumnLayout {
             spacing: 2
 
             StyledText {
-                text: Battery.charging ? "Mengisi daya" : Battery.plugged ? "Listrik tersambung" : "Memakai baterai"
+                text: Battery.charging ? I18n.tr("Mengisi daya") : Battery.plugged ? I18n.tr("Listrik tersambung") : I18n.tr("Memakai baterai")
                 font.weight: Font.Medium
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: Battery.timeLeftText ? (Battery.charging ? `Penuh dalam ${Battery.timeLeftText}` : `Sisa ${Battery.timeLeftText}`) : Battery.plugged ? "Baterai sedang tidak diisi" : "Sisa waktu belum diketahui"
+                text: Battery.timeLeftText ? (Battery.charging ? I18n.tr("Penuh dalam %1", Battery.timeLeftText) : I18n.tr("Sisa %1", Battery.timeLeftText)) : Battery.plugged ? I18n.tr("Baterai sedang tidak diisi") : I18n.tr("Sisa waktu belum diketahui")
                 color: Appearance.colors.textDim
                 font.pixelSize: Appearance.font.size.small
                 elide: Text.ElideRight

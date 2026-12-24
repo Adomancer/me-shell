@@ -16,11 +16,11 @@ Item {
     property int hoveredDay: -1
     readonly property bool monthly: period === "month" || period === "lastMonth"
     readonly property var periodLabels: ({
-        today: "Hari ini",
-        week: "Minggu ini",
-        lastWeek: "Minggu lalu",
-        month: "Bulan ini",
-        lastMonth: "Bulan lalu"
+        today: I18n.tr("Hari ini"),
+        week: I18n.tr("Minggu ini"),
+        lastWeek: I18n.tr("Minggu lalu"),
+        month: I18n.tr("Bulan ini"),
+        lastMonth: I18n.tr("Bulan lalu")
     })
     readonly property var report: {
         Usage.revision;
@@ -35,7 +35,7 @@ Item {
     readonly property var categoryOptions: ["", ...Usage.categories.map(category => category.id)]
     readonly property real total: Usage.ready ? report.total : 0
     readonly property real peak: Math.max(1, ...days.map(day => day.seconds))
-    readonly property string periodLabel: monthly && Usage.ready ? report.monthLabel : periodLabels[period]
+    readonly property string periodLabel: monthly && Usage.ready ? report.monthLabel.replace(/^\S+/, month => I18n.tr(month)) : periodLabels[period]
     readonly property int retentionDays: Math.max(21, Math.min(365, Config.usageRetentionDays))
     readonly property string retentionBoundary: {
         // Parse as a local calendar date, not an ISO timestamp (UTC).
@@ -48,12 +48,11 @@ Item {
         && (report.start < retentionBoundary || report.comparisonStart < retentionBoundary)
     readonly property string monthlyComparison: {
         if (!monthly || !Usage.ready)
-            return "Memuat riwayat penggunaan…";
+            return I18n.tr("Memuat riwayat penggunaan…");
         const change = report.change;
-        const direction = change > 0 ? "Naik" : change < 0 ? "Turun" : "Tetap";
-        const difference = change === 0 ? direction : `${direction} ${Usage.formatDuration(Math.abs(change))}`;
-        const percent = report.changePercent === null ? "tanpa acuan persentase" : `${Math.abs(report.changePercent).toFixed(1).replace(".", ",")}%`;
-        return `${report.comparisonDays} hari pertama tiap bulan: ${Usage.formatDuration(report.comparisonTotal)} dibanding ${Usage.formatDuration(report.previousTotal)} bulan sebelumnya. ${difference}, ${percent}.`;
+        const difference = change === 0 ? I18n.tr("Tetap") : I18n.tr(change > 0 ? "Naik %1" : "Turun %1", Usage.formatDuration(Math.abs(change)));
+        const percent = report.changePercent === null ? I18n.tr("tanpa acuan persentase") : `${I18n.decimal(Math.abs(report.changePercent).toFixed(1))}%`;
+        return I18n.tr("%1 hari pertama tiap bulan: %2 dibanding %3 bulan sebelumnya. %4, %5.", report.comparisonDays, Usage.formatDuration(report.comparisonTotal), Usage.formatDuration(report.previousTotal), difference, percent);
     }
 
     implicitWidth: 860
@@ -83,7 +82,7 @@ Item {
 
         StyledText {
             Layout.topMargin: Appearance.spacing.normal
-            text: Usage.ready ? Usage.formatDuration(root.total) : "Memuat..."
+            text: Usage.ready ? Usage.formatDuration(root.total) : I18n.tr("Memuat...")
             font.pixelSize: Appearance.font.size.extraLarge
             font.weight: Font.Medium
         }
@@ -91,7 +90,7 @@ Item {
         StyledText {
             Layout.fillWidth: true
             visible: Usage.ready
-            text: root.monthly ? `Rata-rata ${Usage.formatDuration(root.report.average)} sehari. ${root.monthlyComparison}` : `Periode sebelumnya ${Usage.formatDuration(root.report.previousTotal ?? 0)}`
+            text: root.monthly ? I18n.tr("Rata-rata %1 sehari. %2", Usage.formatDuration(root.report.average), root.monthlyComparison) : I18n.tr("Periode sebelumnya %1", Usage.formatDuration(root.report.previousTotal ?? 0))
             color: Appearance.colors.textDim
             wrapMode: Text.Wrap
         }
@@ -136,7 +135,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         // Sebulan penuh: cukup tiap lima hari supaya tidak berdesakan
                         opacity: !root.monthly || day.index === 0 || (day.index + 1) % 5 === 0 ? 1 : 0
-                        text: day.entry?.label ?? ""
+                        text: I18n.tr(day.entry?.label ?? "")
                         color: day.today ? Appearance.colors.primary : Appearance.colors.textDim
                     }
 
@@ -158,7 +157,7 @@ Item {
                 const d = root.days[root.hoveredDay];
                 if (d)
                     return `${d.date}: ${Usage.formatDuration(d.future ? 0 : d.seconds)}`;
-                return root.retentionLimited ? `Riwayat disimpan ${root.retentionDays} hari, jadi bulan ini belum tentu lengkap` : "Arahkan kursor ke batang untuk melihat rinciannya";
+                return root.retentionLimited ? I18n.tr("Riwayat disimpan %1 hari, jadi bulan ini belum tentu lengkap", root.retentionDays) : I18n.tr("Arahkan kursor ke batang untuk melihat rinciannya");
             }
             wrapMode: Text.Wrap
         }
@@ -169,13 +168,13 @@ Item {
 
             StyledText {
                 Layout.fillWidth: true
-                text: Usage.storageError !== "" ? `Penyimpanan bermasalah: ${Usage.storageError}` : Usage.status
+                text: Usage.storageError !== "" ? I18n.tr("Penyimpanan bermasalah: %1", I18n.tr(Usage.storageError.replace(/^Error: /, ""))) : Usage.status
                 color: Usage.storageError !== "" ? Appearance.colors.error : Appearance.colors.textDim
                 elide: Text.ElideRight
             }
 
             TextButton {
-                text: Usage.paused ? "Lanjutkan" : "Jeda"
+                text: Usage.paused ? I18n.tr("Lanjutkan") : I18n.tr("Jeda")
                 disabled: !Config.usageEnabled || !Usage.ready
                 onClicked: Usage.paused = !Usage.paused
             }
@@ -193,13 +192,13 @@ Item {
             spacing: Appearance.spacing.small
 
             TextButton {
-                text: "Aplikasi"
+                text: I18n.tr("Aplikasi")
                 type: root.mode === "apps" ? "tonal" : "quiet"
                 onClicked: root.mode = "apps"
             }
 
             TextButton {
-                text: "Kategori"
+                text: I18n.tr("Kategori")
                 type: root.mode === "categories" ? "tonal" : "quiet"
                 onClicked: root.mode = "categories"
             }
@@ -258,7 +257,7 @@ Item {
                     anchors.right: category.visible ? category.left : time.left
                     anchors.rightMargin: Appearance.spacing.normal
                     anchors.top: parent.top
-                    text: app.isCategory ? app.modelData.label : app.displayName
+                    text: app.isCategory ? I18n.tr(app.modelData.label) : app.displayName
                     elide: Text.ElideRight
                 }
 
@@ -311,13 +310,13 @@ Item {
 
             Caption {
                 visible: root.entries.length === 0
-                text: !Usage.ready ? "Memuat riwayat..." : !Config.usageEnabled ? "Pelacakan dimatikan di pengaturan" : "Belum ada pemakaian di periode ini"
+                text: !Usage.ready ? I18n.tr("Memuat riwayat...") : !Config.usageEnabled ? I18n.tr("Pelacakan dimatikan di pengaturan") : I18n.tr("Belum ada pemakaian di periode ini")
             }
         }
 
         Caption {
             Layout.fillWidth: true
-            text: "Yang dicatat hanya nama aplikasi dan durasi, bukan judul jendela atau alamat web"
+            text: I18n.tr("Yang dicatat hanya nama aplikasi dan durasi, bukan judul jendela atau alamat web")
             wrapMode: Text.Wrap
         }
     }

@@ -35,7 +35,7 @@ ColumnLayout {
             rowSpacing: 4
 
             Key {
-                text: "Versi"
+                text: I18n.tr("Versi")
             }
             Value {
                 text: "2.0.0"
@@ -65,7 +65,7 @@ ColumnLayout {
                 text: "github.com/Adomancer/me-shell"
             }
             Key {
-                text: "Lisensi"
+                text: I18n.tr("Lisensi")
             }
             Value {
                 text: "GPL-3.0"
@@ -74,12 +74,12 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "Terinspirasi dari"
+        title: I18n.tr("Terinspirasi dari")
     }
 
     StyledText {
         Layout.fillWidth: true
-        text: "Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)"
+        text: I18n.tr("Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)")
         color: Appearance.colors.textDim
         wrapMode: Text.Wrap
     }

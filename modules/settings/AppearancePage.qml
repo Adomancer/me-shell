@@ -8,16 +8,16 @@ ColumnLayout {
 
     SettingSection {
         Layout.topMargin: 0
-        title: "Tema"
+        title: I18n.tr("Tema")
     }
 
     SettingRow {
-        label: "Mode warna"
-        description: "Warna dibuat ulang dari wallpaper aktif"
+        label: I18n.tr("Mode warna")
+        description: I18n.tr("Warna dibuat ulang dari wallpaper aktif")
 
         SettingCycle {
             options: ["dark", "light"]
-            format: v => v === "dark" ? "Gelap" : "Terang"
+            format: v => v === "dark" ? I18n.tr("Gelap") : I18n.tr("Terang")
             value: Config.colorMode
             onPicked: v => {
                 Config.set("colorMode", v);
@@ -28,8 +28,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Font teks"
-        description: "Harus sudah terinstall"
+        label: I18n.tr("Font teks")
+        description: I18n.tr("Harus sudah terinstall")
 
         SettingCycle {
             labelWidth: 160
@@ -40,8 +40,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Font kode"
-        description: "Untuk perintah shell dan path"
+        label: I18n.tr("Font kode")
+        description: I18n.tr("Untuk perintah shell dan path")
 
         SettingCycle {
             labelWidth: 160
@@ -52,8 +52,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Ikon monokrom"
-        description: "Ikon aplikasi abu-abu, berwarna saat dipilih"
+        label: I18n.tr("Ikon monokrom")
+        description: I18n.tr("Ikon aplikasi abu-abu, berwarna saat dipilih")
 
         SettingToggle {
             checked: Config.monoIcons
@@ -62,19 +62,19 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Palet aktif"
-        description: "Dari wallpaper lewat matugen"
+        label: I18n.tr("Palet aktif")
+        description: I18n.tr("Dari wallpaper lewat matugen")
 
         ColorSwatches {}
     }
 
     SettingSection {
-        title: "Efek"
+        title: I18n.tr("Efek")
     }
 
     SettingRow {
-        label: "Bingkai layar"
-        description: "Garis di sekeliling layar, bukan hanya bar di atas"
+        label: I18n.tr("Bingkai layar")
+        description: I18n.tr("Garis di sekeliling layar, bukan hanya bar di atas")
 
         SettingToggle {
             checked: Config.frameEnabled
@@ -83,7 +83,7 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Tebal bingkai"
+        label: I18n.tr("Tebal bingkai")
 
         SettingStepper {
             from: 4
@@ -96,8 +96,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Shader CRT di lockscreen"
-        description: "Jalankan scripts/build-shaders.sh dulu"
+        label: I18n.tr("Shader CRT di lockscreen")
+        description: I18n.tr("Jalankan scripts/build-shaders.sh dulu")
 
         SettingToggle {
             checked: Config.crtShader
@@ -106,11 +106,12 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Kecepatan animasi"
-        description: "Semua durasi animasi ikut berubah"
+        label: I18n.tr("Kecepatan animasi")
+        description: I18n.tr("Semua durasi animasi ikut berubah")
 
         SettingCycle {
             options: ["cepat", "normal", "lambat"]
+            format: v => I18n.tr(v)
             value: Config.animSpeed
             onPicked: v => Config.set("animSpeed", v)
         }

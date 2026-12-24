@@ -33,9 +33,9 @@ Singleton {
     readonly property real progress: countdown ? (total > 0 ? 1 - left / total : 0) : mode === "stopwatch" ? (elapsed % 60) / 60 : 0
     readonly property string text: format(countdown ? Math.ceil(left) : mode === "stopwatch" ? elapsed : Config.focusMinutes * 60)
     readonly property string label: ({
-            idle: "Siap",
-            focus: "Fokus",
-            break: "Istirahat",
+            idle: I18n.tr("Siap"),
+            focus: I18n.tr("Fokus"),
+            break: I18n.tr("Istirahat"),
             stopwatch: "Stopwatch"
         })[mode]
 
@@ -107,12 +107,12 @@ Singleton {
                 sessions = 0;
             }
             sessions++;
-            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "appointment-soon", "Fokus selesai", `Sesi ke-${sessions} hari ini. Istirahat ${Config.breakMinutes} menit dimulai.`]);
+            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "appointment-soon", I18n.tr("Fokus selesai"), I18n.tr("Sesi ke-%1 hari ini. Istirahat %2 menit dimulai.", sessions, Config.breakMinutes)]);
             startBreak();
         } else {
             running = false;
             mode = "idle";
-            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "appointment-soon", "Istirahat selesai", "Siap untuk sesi berikutnya"]);
+            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "appointment-soon", I18n.tr("Istirahat selesai"), I18n.tr("Siap untuk sesi berikutnya")]);
         }
     }
 

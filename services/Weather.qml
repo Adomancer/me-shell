@@ -17,7 +17,9 @@ Singleton {
     property int wind: 0
     property string windDir: ""
     property int uv: 0
-    property string description: ""
+    // wttr.in selalu mengirim deskripsi bahasa Inggris di samping bahasa yang diminta
+    property var descriptions: ({})
+    readonly property string description: descriptions[I18n.language] ?? descriptions.en ?? ""
     // "sun", "partly", "cloud", "fog", "rain", "storm", "snow"
     property string kind: "cloud"
     property string sunrise: ""
@@ -71,7 +73,10 @@ Singleton {
                     root.wind = Number(c.windspeedKmph);
                     root.windDir = c.winddir16Point;
                     root.uv = Number(c.uvIndex);
-                    root.description = c.lang_id?.[0]?.value ?? c.weatherDesc[0].value;
+                    root.descriptions = {
+                        id: c.lang_id?.[0]?.value,
+                        en: c.weatherDesc[0].value.trim()
+                    };
                     root.kind = root.kindOf(Number(c.weatherCode));
                     root.location = d.nearest_area?.[0]?.areaName?.[0]?.value ?? "";
                     const astro = d.weather[0].astronomy[0];

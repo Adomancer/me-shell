@@ -26,7 +26,7 @@ LockElement {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: `${Focus.mode === "idle" ? "Fokus" : Focus.label} ${Focus.text}`
+            text: `${Focus.mode === "idle" ? I18n.tr("Fokus") : Focus.label} ${Focus.text}`
         }
     }
 }

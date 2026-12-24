@@ -30,7 +30,7 @@ RowLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.player?.trackTitle || "Tidak ada media"
+            text: root.player?.trackTitle || I18n.tr("Tidak ada media")
             font.pixelSize: Appearance.font.size.larger
             font.weight: Font.Medium
             elide: Text.ElideRight

@@ -56,7 +56,7 @@ ColumnLayout {
             required property int index
             readonly property bool isCapturing: root.capturing === index
 
-            label: modelData.label
+            label: I18n.tr(modelData.label)
 
             Row {
                 spacing: Appearance.spacing.large
@@ -66,7 +66,7 @@ ColumnLayout {
                     spacing: 4
 
                     Repeater {
-                        model: row.isCapturing ? ["Tekan tombol..."] : [...row.modelData.mods.split(" ").filter(m => m), row.modelData.key]
+                        model: row.isCapturing ? [I18n.tr("Tekan tombol...")] : [...row.modelData.mods.split(" ").filter(m => m), row.modelData.key]
 
                         // Tutup tombol keyboard
                         StyledRect {
@@ -92,7 +92,7 @@ ColumnLayout {
                 TextButton {
                     anchors.verticalCenter: parent.verticalCenter
                     type: row.isCapturing ? "filled" : "tonal"
-                    text: row.isCapturing ? "Batal" : "Ubah"
+                    text: row.isCapturing ? I18n.tr("Batal") : I18n.tr("Ubah")
                     onClicked: {
                         if (row.isCapturing)
                             root.stopCapture();
@@ -105,7 +105,7 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "File keybind"
+        title: I18n.tr("File keybind")
     }
 
     StyledRect {
@@ -124,7 +124,7 @@ ColumnLayout {
             color: Appearance.colors.textDim
             font.pixelSize: Appearance.font.size.small
             wrapMode: Text.Wrap
-            text: `Keybind di atas ditulis ke ${Keybinds.dir}/keybinds.${root.ext}. Untuk keybind buatanmu sendiri, pakai user.${root.ext} di folder yang sama; file itu tidak pernah ditimpa.`
+            text: I18n.tr("Keybind di atas ditulis ke %1/keybinds.%2. Untuk keybind buatanmu sendiri, pakai user.%3 di folder yang sama; file itu tidak pernah ditimpa.", Keybinds.dir, root.ext, root.ext)
         }
     }
 
@@ -133,7 +133,7 @@ ColumnLayout {
 
         TextButton {
             icon: "restart_alt"
-            text: "Reset ke default"
+            text: I18n.tr("Reset ke default")
             onClicked: Keybinds.resetAll()
         }
     }

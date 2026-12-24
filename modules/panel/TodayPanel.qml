@@ -15,7 +15,7 @@ Item {
 
     function dayName(date: string, index: int): string {
         if (index === 0)
-            return "Hari ini";
+            return I18n.tr("Hari ini");
         const [y, m, d] = date.split("-").map(Number);
         return new Date(y, m - 1, d).toLocaleDateString(Time.locale, "dddd");
     }
@@ -74,7 +74,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: Weather.available ? Weather.description : "Cuaca belum tersedia"
+                        text: Weather.available ? Weather.description : I18n.tr("Cuaca belum tersedia")
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
@@ -82,7 +82,7 @@ Item {
 
                     Caption {
                         Layout.fillWidth: true
-                        text: Weather.available ? Weather.location : "Butuh koneksi internet"
+                        text: Weather.available ? Weather.location : I18n.tr("Butuh koneksi internet")
                         elide: Text.ElideRight
                     }
                 }
@@ -97,7 +97,7 @@ Item {
             Caption {
                 Layout.fillWidth: true
                 visible: Weather.available
-                text: `Terasa ${Weather.feelsLike}°, kelembapan ${Weather.humidity}%, angin ${Weather.wind} km/jam`
+                text: I18n.tr("Terasa %1°, kelembapan %2%, angin %3 km/jam", Weather.feelsLike, Weather.humidity, Weather.wind)
                 wrapMode: Text.Wrap
             }
 
@@ -154,13 +154,13 @@ Item {
 
                 Heading {
                     Layout.fillWidth: true
-                    text: "Tugas"
+                    text: I18n.tr("Tugas")
                 }
 
                 TextButton {
                     Layout.rightMargin: -Appearance.padding.normal
                     type: "text"
-                    text: Todo.pending > 3 ? `Lihat semua (${Todo.pending})` : "Buka Fokus"
+                    text: Todo.pending > 3 ? I18n.tr("Lihat semua (%1)", Todo.pending) : I18n.tr("Buka Fokus")
                     onClicked: DrawerState.open("focus")
                 }
             }
@@ -179,7 +179,7 @@ Item {
 
             Caption {
                 visible: Todo.pending === 0
-                text: "Tidak ada tugas yang menunggu"
+                text: I18n.tr("Tidak ada tugas yang menunggu")
             }
         }
     }

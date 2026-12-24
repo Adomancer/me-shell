@@ -41,7 +41,7 @@ LockElement {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            text: Battery.charging ? `Mengisi ${root.percent}%` : Battery.plugged && Battery.available ? "Listrik tersambung" : root.variant === "dots" ? `${root.percent}%` : `Baterai ${root.percent}%`
+            text: Battery.charging ? I18n.tr("Mengisi %1%", root.percent) : Battery.plugged && Battery.available ? I18n.tr("Listrik tersambung") : root.variant === "dots" ? `${root.percent}%` : I18n.tr("Baterai %1%", root.percent)
             color: Battery.low ? Appearance.colors.error : Appearance.colors.text
         }
     }

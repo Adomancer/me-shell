@@ -14,8 +14,8 @@ LockElement {
     readonly property var latest: sample ? [
         {
             appName: "Discord",
-            summary: "Nama pengirim",
-            body: "Isi pesannya tampil di sini"
+            summary: I18n.tr("Nama pengirim"),
+            body: I18n.tr("Isi pesannya tampil di sini")
         }
     ] : [...Notifs.list].reverse().slice(0, 4)
 
@@ -35,7 +35,7 @@ LockElement {
         StyledText {
             height: root.lineHeight
             verticalAlignment: Text.AlignVCenter
-            text: `${root.sample ? 3 : root.count} notifikasi`
+            text: I18n.tr("%1 notifikasi", root.sample ? 3 : root.count)
         }
     }
 

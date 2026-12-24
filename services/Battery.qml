@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import QtQuick
 import qs.services
+import qs.utils
 
 Singleton {
     id: root
@@ -27,7 +28,7 @@ Singleton {
             return "";
         const h = Math.floor(s / 3600);
         const m = Math.floor(s % 3600 / 60);
-        return h > 0 ? `${h} j ${m} mnt` : `${m} mnt`;
+        return h > 0 ? I18n.tr("%1 j %2 mnt", h, m) : I18n.tr("%1 mnt", m);
     }
 
     // Power profile (power-profiles-daemon atau tuned-ppd)
@@ -43,7 +44,7 @@ Singleton {
     }
 
     function profileName(p: int): string {
-        return p === PowerProfile.PowerSaver ? "Hemat daya" : p === PowerProfile.Performance ? "Performa" : "Seimbang";
+        return p === PowerProfile.PowerSaver ? I18n.tr("Hemat daya") : p === PowerProfile.Performance ? I18n.tr("Performa") : I18n.tr("Seimbang");
     }
 
     // Peringatan lewat notifikasi sungguhan supaya ikut riwayat; 5% = kritis (tidak hilang sendiri)
@@ -53,10 +54,10 @@ Singleton {
         if (percentage <= 0.05 && !warnedCritical) {
             warnedCritical = true;
             warnedLow = true;
-            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "me-shell", "-i", "battery-caution", "Baterai hampir habis", `${Math.round(percentage * 100)}% tersisa. Colokkan charger sekarang.`]);
+            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "me-shell", "-i", "battery-caution", I18n.tr("Baterai hampir habis"), I18n.tr("%1% tersisa. Colokkan charger sekarang.", Math.round(percentage * 100))]);
         } else if (percentage <= 0.15 && !warnedLow) {
             warnedLow = true;
-            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "battery-low", "Baterai lemah", `${Math.round(percentage * 100)}% tersisa`]);
+            Quickshell.execDetached(["notify-send", "-a", "me-shell", "-i", "battery-low", I18n.tr("Baterai lemah"), I18n.tr("%1% tersisa", Math.round(percentage * 100))]);
         }
     }
 
@@ -66,7 +67,7 @@ Singleton {
             warnedCritical = false;
         }
         if (available)
-            Toaster.show(charging ? "power" : "power_off", charging ? "Charger tersambung" : "Charger dilepas", `${Math.round(percentage * 100)}%`, "");
+            Toaster.show(charging ? "power" : "power_off", charging ? I18n.tr("Charger tersambung") : I18n.tr("Charger dilepas"), `${Math.round(percentage * 100)}%`, "");
     }
 
     onProfileChanged: Toaster.show(profile === PowerProfile.PowerSaver ? "energy_savings_leaf" : profile === PowerProfile.Performance ? "bolt" : "balance", "Power profile", profileName(profile), "")

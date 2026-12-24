@@ -15,10 +15,9 @@ Item {
     property bool shown: false
     property real progress: shown ? 1 : 0
     // { shell: [{ keys, label }], hypr: [...] }
-    property var groups: ({
-            shell: [],
-            hypr: []
-        })
+    readonly property var groups: Labels.build(bindList, Keybinds.labels, I18n.tr)
+    // Keluaran `hyprctl binds -j`
+    property var bindList: []
     implicitWidth: 900
     implicitHeight: 580
     // Ukuran 0 saat tertutup supaya keluar dari mask input
@@ -49,7 +48,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.groups = Labels.build(JSON.parse(text), Keybinds.labels);
+                    root.bindList = JSON.parse(text);
                 } catch (e) {
                     console.warn("cheatsheet:", e);
                 }
@@ -142,7 +141,7 @@ Item {
         Keys.onEscapePressed: DrawerState.close()
 
         StyledText {
-            text: "Keybind"
+            text: I18n.tr("Keybind")
             font.pixelSize: Appearance.font.size.large
             font.weight: Font.Medium
         }
@@ -164,7 +163,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
-                title: "Window dan aplikasi"
+                title: I18n.tr("Window dan aplikasi")
                 rows: root.groups.hypr
             }
         }
