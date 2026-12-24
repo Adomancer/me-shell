@@ -1,56 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.components
+import qs.services
 import qs.utils
 
 ColumnLayout {
     spacing: 2
 
-    SettingSection {
-        Layout.topMargin: 0
-        title: "Jam"
-    }
-
     SettingRow {
-        label: "Jam desktop"
-        description: "Jam besar, tanggal, dan cuaca di atas wallpaper"
+        label: "Widget desktop"
+        description: "Jam, lirik, musik, kalender, dan lainnya di atas wallpaper"
 
         SettingToggle {
-            checked: Config.desktopClock
-            onToggled: v => Config.set("desktopClock", v)
+            checked: DesktopWidgets.enabled
+            onToggled: v => DesktopWidgets.setEnabled(v)
         }
     }
 
     SettingRow {
-        label: "Posisi jam"
+        label: "Isi dan tata letak"
+        description: "Pilih gaya siap pakai atau susun sendiri. Klik kanan pada widget juga membuka ini"
 
-        SettingCycle {
-            options: ["kiri bawah", "kanan bawah", "kiri atas", "tengah"]
-            value: Config.desktopClockPosition
-            onPicked: v => Config.set("desktopClockPosition", v)
-        }
-    }
-
-    SettingSection {
-        title: "Musik"
-    }
-
-    SettingRow {
-        label: "Visualizer desktop"
-        description: "Titik-titik di dasar layar, hanya saat lagu diputar"
-
-        SettingToggle {
-            checked: Config.desktopVisualizer
-            onToggled: v => Config.set("desktopVisualizer", v)
-        }
-    }
-
-    SettingRow {
-        label: "Lirik desktop"
-        description: "Baris yang sedang dinyanyikan, di atas wallpaper"
-
-        SettingToggle {
-            checked: Config.desktopLyrics
-            onToggled: v => Config.set("desktopLyrics", v)
+        TextButton {
+            type: "filled"
+            icon: "dashboard_customize"
+            text: "Atur"
+            onClicked: Session.editDesktop(0)
         }
     }
 }

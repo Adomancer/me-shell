@@ -13,12 +13,17 @@ Singleton {
     property bool locked: false
     // Editor tata letak lockscreen (modules/lock/LockEditor) sedang terbuka
     property bool editingLock: false
+    // Editor widget desktop (modules/desktop/DesktopEditor), dan widget yang langsung dipilih saat dibuka (0 = tidak ada)
+    property bool editingDesktop: false
+    property int editorWidget: 0
     // Monitor tempat editor dibuka; tidak ikut pindah saat mouse pindah monitor
     property string editorScreen: ""
 
     onLockedChanged: {
-        if (locked)
+        if (locked) {
             editingLock = false;
+            editingDesktop = false;
+        }
     }
 
     function editLock(): void {
@@ -26,7 +31,18 @@ Singleton {
             return;
         DrawerState.close();
         editorScreen = Hyprland.focusedMonitor?.name ?? "";
+        editingDesktop = false;
         editingLock = true;
+    }
+
+    function editDesktop(uid: int): void {
+        if (locked)
+            return;
+        DrawerState.close();
+        editorScreen = Hyprland.focusedMonitor?.name ?? "";
+        editorWidget = uid;
+        editingLock = false;
+        editingDesktop = true;
     }
 
     function lock(): void {

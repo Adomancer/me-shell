@@ -153,21 +153,23 @@ function place(it, w, h, sw, sh) {
     return { x: start(it.h, it.x, w, sw, c), y: start(it.v, it.y, h, sh, c) };
 }
 
-// Kebalikan start(): sisi tambatan dari sepertiga layar tempat titik tengahnya berada, lalu dibulatkan ke sel
-function anchor(pos, length, screen, c, names) {
+// Kebalikan start(): sisi tambatan dari sepertiga layar tempat titik tengahnya berada, lalu dibulatkan ke kelipatan
+// step sel
+function anchor(pos, length, screen, c, names, step, margin) {
     const mid = pos + length / 2;
+    const snap = v => Math.round(v / c / step) * step || 0;
     if (mid < screen / 3)
-        return [names[0], Math.max(MARGIN, Math.round(pos / c))];
+        return [names[0], Math.max(margin, snap(pos))];
     if (mid > screen * 2 / 3)
-        return [names[2], Math.max(MARGIN, Math.round((screen - pos - length) / c))];
-    return [names[1], Math.round((mid - screen / 2) / c) || 0];
+        return [names[2], Math.max(margin, snap(screen - pos - length))];
+    return [names[1], snap(mid - screen / 2)];
 }
 
-// Tambatan baru untuk item yang dilepas di (px, py)
-function drop(px, py, w, h, sw, sh) {
+// Tambatan baru untuk item yang dilepas di (px, py). Lockscreen memakai sel penuh; desktop lebih rapat.
+function drop(px, py, w, h, sw, sh, step = 1, margin = MARGIN) {
     const c = cell(sh);
-    const [ah, x] = anchor(clamp(px, 0, Math.max(0, sw - w)), w, sw, c, ["left", "center", "right"]);
-    const [av, y] = anchor(clamp(py, 0, Math.max(0, sh - h)), h, sh, c, ["top", "center", "bottom"]);
+    const [ah, x] = anchor(clamp(px, 0, Math.max(0, sw - w)), w, sw, c, ["left", "center", "right"], step, margin);
+    const [av, y] = anchor(clamp(py, 0, Math.max(0, sh - h)), h, sh, c, ["top", "center", "bottom"], step, margin);
     return { h: ah, v: av, x, y };
 }
 

@@ -123,7 +123,9 @@ Singleton {
     }
 
     // Ada yang sedang menampilkan posisi lagu (panel Musik, popout media, lockscreen, lirik)
-    readonly property bool watched: DrawerState.active === "music" || DrawerState.popout === "media" || Session.locked || Session.editingLock || Lyrics.users > 0
+    readonly property bool watched: DrawerState.active === "music" || DrawerState.popout === "media" || Session.locked || Session.editingLock || users > 0 || Lyrics.users > 0
+    // Ditambah/dikurangi oleh widget yang menampilkan progres lagu
+    property int users: 0
 
     // Jam lagu hanya berdetak selama ada yang melihat. Lirik punya pewaktu sendiri (services/Lyrics.qml).
     Timer {

@@ -1,6 +1,7 @@
 import QtQuick
 
-// Dasar semua elemen lockscreen. Ukurannya dalam piksel layar 1080p; LockScene yang menskalakan.
+// Dasar semua elemen lockscreen dan widget desktop. Ukurannya dalam piksel layar 1080p; LockScene dan DesktopScene
+// yang menskalakan.
 Item {
     // Scope Lock (password, busy, failed, ...), atau tiruannya di editor
     property var lock
@@ -10,6 +11,10 @@ Item {
     property string align: "center"
     // Di editor elemen yang sedang kosong tetap terlihat, supaya bisa ditata
     property bool editing: false
+    // Boleh mengubah data, misalnya mencentang tugas. Hanya di desktop; lockscreen harus dibuka dulu.
+    property bool interactive: false
+    // Lebar layar dalam satuan elemen ini, untuk yang membentang dari tepi ke tepi
+    property real stageWidth: 1920
 
     // Tinggi elemen satu baris: sama dengan tombol ikon, jadi yang berjajar di satu baris kisi ikut sejajar
     readonly property int lineHeight: 32

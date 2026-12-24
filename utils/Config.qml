@@ -43,6 +43,8 @@ Singleton {
     readonly property string recordingDir: Paths.expand(adapter.recordingDir)
     readonly property bool recordAudio: adapter.recordAudio
     readonly property bool clipboardHistory: adapter.clipboardHistory
+    readonly property bool desktopWidgets: adapter.desktopWidgets
+    readonly property var desktopLayout: adapter.desktopLayout
     readonly property bool desktopClock: adapter.desktopClock
     readonly property string desktopClockPosition: adapter.desktopClockPosition
     readonly property bool desktopVisualizer: adapter.desktopVisualizer
@@ -142,9 +144,11 @@ Singleton {
             property bool recordAudio: false
             // Riwayat clipboard lewat cliphist
             property bool clipboardHistory: true
-            // Widget di atas wallpaper
+            // Widget di atas wallpaper; bentuk daftarnya dijelaskan di utils/DesktopLayout.js
+            property bool desktopWidgets: false
+            property var desktopLayout: []
+            // Setting lama, hanya dibaca untuk dipindahkan ke desktopLayout (services/DesktopWidgets.qml)
             property bool desktopClock: false
-            // "kiri bawah", "kanan bawah", "kiri atas", "tengah"
             property string desktopClockPosition: "kiri bawah"
             property bool desktopVisualizer: false
             property bool desktopLyrics: false

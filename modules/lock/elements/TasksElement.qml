@@ -3,7 +3,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Tugas yang belum selesai. Hanya dibaca: mencentang butuh membuka kunci dulu.
+// Tugas yang belum selesai. Di desktop bisa dicentang; di lockscreen hanya dibaca.
 LockElement {
     id: root
 
@@ -19,18 +19,36 @@ LockElement {
         spacing: Appearance.spacing.normal
 
         Repeater {
-            model: root.next.length > 0 ? root.next.map(t => t.text) : ["Tugas pertama", "Tugas kedua"]
+            model: root.next.length > 0 ? root.next : [
+                {
+                    text: "Tugas pertama"
+                },
+                {
+                    text: "Tugas kedua"
+                }
+            ]
 
             Row {
                 id: task
 
-                required property string modelData
+                required property var modelData
 
-                x: root.alignX(width)
+                // Kotak centang selalu berjajar lurus
+                x: root.interactive ? 0 : root.alignX(width)
                 spacing: Appearance.spacing.normal
+
+                IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.interactive
+                    icon: "radio_button_unchecked"
+                    padding: 2
+                    disabled: task.modelData.id === undefined
+                    onClicked: Todo.toggle(task.modelData.id)
+                }
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: !root.interactive
                     width: 7
                     height: 7
                     radius: 4
@@ -38,8 +56,9 @@ LockElement {
                 }
 
                 StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, 320)
-                    text: task.modelData
+                    text: task.modelData.text
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                 }

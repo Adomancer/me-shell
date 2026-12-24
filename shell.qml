@@ -38,6 +38,8 @@ ShellRoot {
 
     Desktop {}
 
+    DesktopEditor {}
+
     Lock {}
 
     LockEditor {}

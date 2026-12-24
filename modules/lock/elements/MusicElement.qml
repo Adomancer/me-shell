@@ -144,6 +144,8 @@ LockElement {
             Meter {
                 width: 260
                 value: Media.progress
+                Component.onCompleted: Media.users++
+                Component.onDestruction: Media.users--
             }
         }
     }
