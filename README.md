@@ -26,7 +26,7 @@ The one showy part is the clock. Its dots rearrange themselves into the volume, 
 Colors come from your wallpaper: warm neutrals and a single accent, which only marks what is active or clickable.
 
 > [!NOTE]
-> Tested on Fedora 44 with Hyprland 0.57 and a Lua config, Quickshell 0.3, and matugen 4. Arch, the older `hyprland.conf` format, and multi-monitor setups have had little testing, so expect rough edges. The interface text is in Indonesian for now.
+> Tested on Fedora 44 with Hyprland 0.57 and a Lua config, Quickshell 0.3, and matugen 4. Arch, the older `hyprland.conf` format, and multi-monitor setups have had little testing, so expect rough edges. Everything comes in English and Indonesian; the installer asks which one you want.
 
 ## Screenshots
 
@@ -114,6 +114,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 - Screenshots, recording, color picking, and OCR with an area picker: hover a window to pick it, or drag a region. Screenshots can open straight in [satty](https://github.com/gabm/satty) for drawing on
 - Wallpaper rendering, with colors generated from it by matugen for the shell, kitty, and the starship prompt
 - A settings window for everything, including keybinds
+- Indonesian and English, switched in settings without a restart
 - Off by default, in settings: a frame around the screen
 
 Resting on the clock opens Today. Turn hover off in settings if it gets in the way.
@@ -126,7 +127,7 @@ One line, on Arch or Fedora:
 curl -fsSL https://raw.githubusercontent.com/Adomancer/me-shell/main/scripts/install.sh | bash
 ```
 
-The installer opens with a checklist of what to install, then runs without further questions, apart from your sudo password. Full output goes to `~/.local/state/me-shell/setup.log`. Then log in to Hyprland and the shell starts by itself.
+The installer asks for your language (English or Indonesian), then opens with a checklist of what to install, then runs without further questions, apart from your sudo password. Full output goes to `~/.local/state/me-shell/setup.log`. Then log in to Hyprland and the shell starts by itself.
 
 <details>
 <summary>What the installer does</summary>
@@ -196,7 +197,7 @@ Hyprland files are split like this. With a Lua config the same files end in `.lu
 
 </details>
 
-Volume, mic, media, and brightness keys work out of the box. Every bind can be changed in Settings, Keybind page, then "Terapkan keybind" (apply). While me-shell is active its binds replace yours on the same keys; `me-shell off` gives them back.
+Volume, mic, media, and brightness keys work out of the box. Every bind can be changed in Settings, Keybind page, then "Apply keybinds". While me-shell is active its binds replace yours on the same keys; `me-shell off` gives them back.
 
 Screenshots go to `~/Pictures/Screenshots` and are copied to the clipboard; recordings go to `~/Videos/Recordings`.
 
@@ -209,6 +210,7 @@ The easiest way is the settings window (`SUPER + H`). Changes are saved to `~/.c
 
 ```json
 {
+  "language": "en",
   "clockFormat": "hh:mm",
   "workspaces": 5,
   "wallpaperDir": "~/Pictures/Wallpapers",
@@ -221,8 +223,9 @@ The easiest way is the settings window (`SUPER + H`). Changes are saved to `~/.c
 
 Every option is listed in [`utils/Config.qml`](utils/Config.qml).
 
-- To arrange the lockscreen, open Settings, Lockscreen page, then "Atur" (arrange), or run `qs -c me-shell ipc call lock edit`. Changes save as you go and `Ctrl+Z` undoes them. The password field can be moved but not removed, and typing works even if the layout in the config is broken. The keys behind it are `lockLayout`, `lockBlur`, `lockDim`, and `lockWallpaper`.
-- To arrange the desktop widgets, open Settings, Desktop page, then "Atur", or run `qs -c me-shell ipc call widgets edit`. Arrow keys move the selected widget, `+` and `-` resize it, `Ctrl+D` duplicates it, `Delete` removes it, and `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo. The layout is the same on every monitor. The keys behind it are `desktopWidgets` and `desktopLayout`; the desktop clock, visualizer, and lyrics settings from 2.0 are converted on first start.
+- To change the language, open Settings (`SUPER + H`); it is the first option on the first page (**Umum**, or **General**). In the config file, `language` is `id` or `en`; without it, the shell is in Indonesian. The `me-shell` command follows the same setting. The names in this README are the English ones.
+- To arrange the lockscreen, open Settings, Lockscreen page, then "Edit", or run `qs -c me-shell ipc call lock edit`. Changes save as you go and `Ctrl+Z` undoes them. The password field can be moved but not removed, and typing works even if the layout in the config is broken. The keys behind it are `lockLayout`, `lockBlur`, `lockDim`, and `lockWallpaper`.
+- To arrange the desktop widgets, open Settings, Desktop page, then "Edit", or run `qs -c me-shell ipc call widgets edit`. Arrow keys move the selected widget, `+` and `-` resize it, `Ctrl+D` duplicates it, `Delete` removes it, and `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo. The layout is the same on every monitor. The keys behind it are `desktopWidgets` and `desktopLayout`; the desktop clock, visualizer, and lyrics settings from 2.0 are converted on first start.
 - Lyrics send the song title and artist to lrclib.net and NetEase (music.163.com). Lyrics in other scripts are spelled in Latin letters on your computer, by `mecab` with the ipadic dictionary (Japanese) and `uconv` from ICU (everything else); without them the original script is shown. Set `lyricsWords` to `false` to skip NetEase, `lyricsRomanize` to `false` to keep the original script, or `lyricsEnabled` to `false` to turn lyrics off.
 - The profile picture comes from `~/.face`.
 - Weather comes from wttr.in. If `weatherLocation` is empty, it guesses from your IP.
@@ -232,25 +235,25 @@ Every option is listed in [`utils/Config.qml`](utils/Config.qml).
 
 ### App usage
 
-Open Focus (`SUPER + T`) and choose **Riwayat**, or run:
+Open Focus (`SUPER + T`) and choose **History**, or run:
 
 ```sh
 qs -c me-shell ipc call drawers toggle usage
 ```
 
-Usage counts the globally focused application, not background processes or every visible window. The period selector offers today, this week, last week, this month (**Bulan ini**), and last month (**Bulan lalu**), with previous-period totals and ranked app/category lists. Today's chart covers the trailing seven days; weekly charts run Monday–Sunday. History begins when tracking first runs; missing days are shown as zero, not reconstructed.
+Usage counts the globally focused application, not background processes or every visible window. The period selector offers today, this week, last week, this month, and last month, with previous-period totals and ranked app/category lists. Today's chart covers the trailing seven days; weekly charts run Monday–Sunday. History begins when tracking first runs; missing days are shown as zero, not reconstructed.
 
 Monthly views show the month's total, average per calendar day (including zero-usage days), a bar for each date, and app/category totals. Hover a daily bar to see its date and duration; future dates are dimmed. This month includes today, so today's partial usage can still grow. Comparisons use the first N days of both months, where N is the smaller of elapsed days and the previous month's length. For example, March 31 compares March 1–28 with February 1–28 in a non-leap year, while the displayed March total still includes all 31 days. A zero previous total has no percentage baseline rather than an infinite increase. Last month compares against the month before it using the same rule.
 
 Monthly totals use retained history only. Empty days may mean no recorded activity, tracking was off, or history was not yet available; they are not proof the computer was unused. The view warns when retention excludes part of the selected/comparison month. The default 90-day retention covers these month ranges, but cannot recover activity before tracking began or after history was cleared. No CSV or other export is added.
 
-Switch between **Aplikasi** and **Kategori** to see apps or category totals. Categories are detected from installed desktop entries: development, entertainment, communication, productivity, browsing, and other. Each app row has a category selector; choose a category to override detection, or **Otomatis** to reset. Overrides are saved in configuration and immediately reclassify all retained history without changing recorded durations. Unknown/uninstalled apps fall back to other unless overridden. These are app-level categories, not website or document classifications.
+Switch between **Apps** and **Categories** to see apps or category totals. Categories are detected from installed desktop entries: development, entertainment, communication, productivity, browsing, and other. Each app row has a category selector; click it to cycle through the categories and override detection; the step after the last category goes back to detection. Overrides are saved in configuration and immediately reclassify all retained history without changing recorded durations. Unknown/uninstalled apps fall back to other unless overridden. These are app-level categories, not website or document classifications.
 
 Tracking is enabled by default while me-shell is running. It stops while locked, paused, idle (two minutes without input by default), or using a focus-taking shell panel. Existing configured idle thresholds are unchanged. The idle grace period is still counted as active, including the final minute before the system becomes idle, so reported usage can be slightly higher than actual active use. Hover panels do not interrupt tracking. Keep awake never overrides usage idle detection.
 
-**Media-aware tracking is optional and off by default.** Enable **Hitung media aktif** in Settings → Services → Waktu penggunaan to keep counting the focused app past the idle threshold while a matching MPRIS player is playing. Background music from another app does not keep the focused app active. Pausing/stopping playback, switching to a different app, locking, pausing tracking, disabling tracking, or exclusions still stop idle-time counting. A player must expose a matching desktop-entry ID; missing or unresolvable IDs fall back to normal idle handling. Matching is app-level, so this cannot distinguish browser tabs or separate windows of the same app. Even matching playback stops bypassing idle after 60 minutes without user input; new input resets that limit. No track metadata is stored.
+**Media-aware tracking is optional and off by default.** Enable **Count active media** in Settings → Services → Usage time to keep counting the focused app past the idle threshold while a matching MPRIS player is playing. Background music from another app does not keep the focused app active. Pausing/stopping playback, switching to a different app, locking, pausing tracking, disabling tracking, or exclusions still stop idle-time counting. A player must expose a matching desktop-entry ID; missing or unresolvable IDs fall back to normal idle handling. Matching is app-level, so this cannot distinguish browser tabs or separate windows of the same app. Even matching playback stops bypassing idle after 60 minutes without user input; new input resets that limit. No track metadata is stored.
 
-In **Settings → Services → Waktu penggunaan**, you can disable tracking, change the idle threshold, exclude comma-separated application IDs, set retention (21–365 days, default 90), or clear all history with confirmation. Exclusions affect future tracking, not existing history. The usage panel's pause lasts until resumed or the shell process restarts; it survives hot reloads.
+In **Settings → Services → Usage time**, you can disable tracking, change the idle threshold, exclude comma-separated application IDs, set retention (21–365 days, default 90), or clear all history with confirmation. Exclusions affect future tracking, not existing history. The usage panel's pause lasts until resumed or the shell process restarts; it survives hot reloads.
 
 Only app IDs, display names, icons, and daily accumulated durations are saved in `~/.local/state/me-shell/usage.json` (or the corresponding `XDG_STATE_HOME` directory). No window titles, URLs, document names, or event timeline are recorded or uploaded.
 
@@ -270,11 +273,13 @@ For example:
 }
 ```
 
-Supported category IDs: `development`, `entertainment`, `communication`, `productivity`, `browsing`, and `other`. Remove an override or select **Otomatis** to restore detection. Node is only needed to run the developer tests, not to use tracking.
+Supported category IDs: `development`, `entertainment`, `communication`, `productivity`, `browsing`, and `other`. Remove an override to restore detection. Node is only needed to run the developer tests, not to use tracking.
 
 ## Development
 
 Run straight from the repo with `qs -p ~/me-shell`. Every save reloads the shell and errors show up in the terminal. All colors, sizes, and animation timings live in [`utils/Appearance.qml`](utils/Appearance.qml).
+
+Interface text is written in Indonesian in the code and wrapped in `I18n.tr("...")`; the Indonesian text is the key for its translation in [`utils/translations/en.js`](utils/translations/en.js). To add a language, copy that file and register it in [`utils/I18n.qml`](utils/I18n.qml). The `me-shell` command works the same way, with its translations in [`scripts/en.sh`](scripts/en.sh). The tests fail when a text has no English translation.
 
 Usage accounting and tracker regression tests can run without Quickshell using Node.js:
 
@@ -283,7 +288,7 @@ node --test tests/*.test.cjs
 TZ=America/New_York node --test tests/*.test.cjs
 ```
 
-The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, focused-player media-aware idle handling, the dot-matrix font and its transitions, the lockscreen and desktop layout rules, and lyric matching, timing, and romanization. QML signals, compositor behavior, and rendering still need a live Hyprland session.
+The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, focused-player media-aware idle handling, the dot-matrix font and its transitions, the lockscreen and desktop layout rules, lyric matching, timing, and romanization, and the completeness of the English translation. QML signals, compositor behavior, and rendering still need a live Hyprland session.
 
 Testing in VirtualBox, Qt can crash on the virtual GPU driver. Add `env = LIBGL_ALWAYS_SOFTWARE,1` and `env = MESA_LOADER_DRIVER_OVERRIDE,llvmpipe` to `~/.config/me-shell/hypr/user.conf` (`hl.env(...)` in `user.lua`). Animations look choppier because the CPU draws them; real hardware is smooth.
 
