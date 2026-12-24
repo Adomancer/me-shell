@@ -382,7 +382,7 @@ const TEXT = {
     "Versi": "Version",
     "Lisensi": "License",
     "Terinspirasi dari": "Inspired by",
-    "Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)": "Caelestia (drawer structure, popouts, starship prompt, terminal style), end-4 (settings window), JaKooLit (keybinds and the Hyprland file split), Material Design 3 (color roles), Nothing and Teenage Engineering (visual style; not affiliated)",
+    "Caelestia (struktur drawer, popout, prompt starship, gaya terminal), end-4 (jendela settings), JaKooLit (keybind dan pembagian file Hyprland), serpantinum (keybind bawaan, ide lirik kata per kata), Material Design 3 (peran warna), Nothing dan Teenage Engineering (gaya visual; tidak berafiliasi)": "Caelestia (drawer structure, popouts, starship prompt, terminal style), end-4 (settings window), JaKooLit (keybinds and the Hyprland file split), serpantinum (default keybinds, the idea for word-by-word lyrics), Material Design 3 (color roles), Nothing and Teenage Engineering (visual style; not affiliated)",
     "Tema": "Theme",
     "Mode warna": "Color mode",
     "Warna dibuat ulang dari wallpaper aktif": "Colors are regenerated from the current wallpaper",
