@@ -439,14 +439,16 @@ dnf_repo() {
     sudo dnf config-manager addrepo --from-repofile="$1" 2>/dev/null || sudo dnf config-manager --add-repo "$1"
 }
 
-ARCH_PKGS=(hyprland xdg-desktop-portal-hyprland git curl brightnessctl networkmanager bluez-utils wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-data-eng tesseract-data-ind ddcutil ttf-jetbrains-mono noto-fonts-emoji qt6-svg qt6-imageformats qt6-shadertools kitty starship)
+ARCH_PKGS=(hyprland xdg-desktop-portal-hyprland git curl brightnessctl networkmanager bluez-utils wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-data-eng tesseract-data-ind ddcutil ttf-jetbrains-mono noto-fonts-emoji qt6-svg qt6-imageformats qt6-shadertools kitty starship icu)
 ARCH_AUR=(quickshell matugen-bin)
-FEDORA_PKGS=(hyprland xdg-desktop-portal-hyprland matugen git curl quickshell brightnessctl NetworkManager bluez wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-langpack-ind ddcutil jetbrains-mono-fonts google-noto-color-emoji-fonts qt6-qtsvg qt6-qtimageformats qt6-qtshadertools kitty)
+# Terpisah dari ARCH_AUR: kalau gagal di-build, shell tetap jalan, hanya lirik Jepang yang tidak dilatinkan
+ARCH_AUR_LYRICS=(mecab-git mecab-ipadic)
+FEDORA_PKGS=(hyprland xdg-desktop-portal-hyprland matugen git curl quickshell brightnessctl NetworkManager bluez wl-clipboard cliphist grim satty wf-recorder hyprpicker hyprsunset cava tesseract tesseract-langpack-ind ddcutil jetbrains-mono-fonts google-noto-color-emoji-fonts qt6-qtsvg qt6-qtimageformats qt6-qtshadertools kitty mecab mecab-ipadic icu)
 
 # Isi paket sistem, untuk ditampilkan sebelum dipasang
 deps_info() {
     case "$1" in
-    arch) echo "pacman: ${ARCH_PKGS[*]}. AUR: ${ARCH_AUR[*]}$(have paru || have yay || echo " (yay ikut dipasang)")." ;;
+    arch) echo "pacman: ${ARCH_PKGS[*]}. AUR: ${ARCH_AUR[*]} ${ARCH_AUR_LYRICS[*]}$(have paru || have yay || echo " (yay ikut dipasang)")." ;;
     fedora) echo "dnf: ${FEDORA_PKGS[*]} starship. COPR: errornointernet/quickshell, sdegler/hyprland (cadangan: lionheartp/Hyprland), atim/starship." ;;
     esac
 }
@@ -458,6 +460,7 @@ install_deps() {
     arch)
         sudo pacman -S --needed --noconfirm "${ARCH_PKGS[@]}"
         aur_install "${ARCH_AUR[@]}" || warn "Install manual dari AUR: ${ARCH_AUR[*]}"
+        aur_install "${ARCH_AUR_LYRICS[@]}" || warn "Lirik Jepang tetap memakai kanji; untuk huruf latin, pasang dari AUR: ${ARCH_AUR_LYRICS[*]}"
         ;;
     fedora)
         # Hyprland dan matugen tidak ada di repo resmi Fedora (cek: Fedora 44); diambil dari COPR.

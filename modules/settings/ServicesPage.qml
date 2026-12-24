@@ -99,6 +99,17 @@ ColumnLayout {
         }
     }
 
+    SettingRow {
+        label: "Lirik huruf latin"
+        description: "Lirik Jepang, Korea, dan aksara lain ditulis cara bacanya. Diproses di komputer ini dengan mecab (Jepang) dan uconv dari paket icu"
+
+        SettingToggle {
+            enabled: Config.lyricsEnabled
+            checked: Config.lyricsRomanize
+            onToggled: v => Config.set("lyricsRomanize", v)
+        }
+    }
+
     SettingSection {
         title: "Waktu penggunaan"
     }

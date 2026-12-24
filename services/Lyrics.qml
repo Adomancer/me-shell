@@ -6,6 +6,7 @@ import QtQuick
 import qs.services
 import qs.utils
 import "../utils/LyricsText.js" as LyricsText
+import "../utils/Romanize.js" as Romanize
 
 // Lirik tersinkron, di-cache di ~/.cache/me-shell/lyrics.
 //
@@ -13,6 +14,9 @@ import "../utils/LyricsText.js" as LyricsText
 //    yang diputar langsung ditampilkan. Judul dari YouTube dibersihkan dulu, lalu beberapa tebakan dicoba berurutan.
 // 2. NetEase (ide dari serpantinum) punya waktu per kata, tapi untuk rekaman albumnya. Waktunya disamakan dengan lirik
 //    dari langkah 1, jadi kata-katanya tetap pas di video klip. Kalau lrclib kosong, lirik NetEase dipakai langsung.
+//
+// 3. Aksara selain latin ditulis cara bacanya (MeCab dan ICU, utils/Romanize.js). Pencocokan di atas tetap memakai
+//    teks aslinya (source); lines dan plain adalah yang ditampilkan.
 //
 // Aturan pencocokannya di utils/LyricsText.js. Hanya diambil selama ada yang menampilkannya (users > 0).
 Singleton {
@@ -41,6 +45,19 @@ Singleton {
     property int index: -1
     readonly property real lead: 0.15
     readonly property string current: lines[index]?.text ?? ""
+
+    // Lirik asli { lines, plain }, dan bacaan latinnya { teks: bacaan }
+    property var source: ({
+            lines: [],
+            plain: []
+        })
+    readonly property bool timed: source.lines.length > 0
+    property var roman: ({})
+    // Permintaan yang belum dijawab, dan lagu yang sedang ditanyakan
+    property var chunks: []
+    property string romanSong: ""
+    // Argumen store() terakhir untuk lagu ini; null = belum disimpan
+    property var stored: null
 
     property var queue: []
     // Pencarian lrclib yang sedang berjalan, dan hasil yang cocok
@@ -92,15 +109,44 @@ Singleton {
 
     // { lines, plain }; keduanya kosong = tidak ada lirik
     function show(result: var): void {
-        lines = result.lines;
-        plain = lines.length > 0 ? [] : result.plain;
-        status = lines.length > 0 || plain.length > 0 ? "ok" : failed ? "error" : "none";
+        source = {
+            lines: result.lines,
+            plain: result.lines.length > 0 ? [] : result.plain
+        };
+        romanize();
+        status = timed || source.plain.length > 0 ? "ok" : failed ? "error" : "none";
         // Gagal karena jaringan: dicoba lagi saat dibuka berikutnya
         if (status === "error")
             loadedKey = "";
     }
 
+    // Selama bacaannya ditanyakan, yang sedang tampil dibiarkan. Kalau programnya tidak ada, teks aslinya yang tampil.
+    function romanize(): void {
+        if (romanizer.running)
+            return;
+        chunks = Config.lyricsRomanize ? Romanize.missing(source, roman) : [];
+        romanSong = song;
+        askNext();
+    }
+
+    function askNext(): void {
+        if (chunks.length > 0) {
+            romanizer.command = Romanize.command(chunks[0]);
+            romanizer.running = true;
+            return;
+        }
+        const shown = Config.lyricsRomanize ? Romanize.convert(source, roman) : source;
+        lines = shown.lines;
+        plain = shown.plain;
+    }
+
     function clear(): void {
+        source = {
+            lines: [],
+            plain: []
+        };
+        roman = {};
+        stored = null;
         lines = [];
         plain = [];
         status = "";
@@ -114,14 +160,16 @@ Singleton {
 
     // words = NetEase sudah ditanya, jadi tidak perlu dicari lagi saat cache ini dibaca
     function store(words: bool): void {
+        stored = words;
         const data = JSON.stringify({
             version: 2,
             words,
             length: match?.length ?? 0,
             artist: match?.artist ?? "",
             title: match?.title ?? "",
-            lines,
-            plain
+            lines: source.lines,
+            plain: source.plain,
+            roman
         });
         const file = `${Paths.cache}/lyrics/${Qt.md5(loadedKey)}.json`;
         Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf %s "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", file, data]);
@@ -148,6 +196,8 @@ Singleton {
                 return;
             }
             match = data;
+            stored = data.words;
+            roman = data.roman ?? {};
             show(data);
             if (!data.words)
                 searchWords();
@@ -185,7 +235,7 @@ Singleton {
     // Langkah 2. Yang sudah tampil tidak pernah hilang karena langkah ini gagal.
     function searchWords(): void {
         // Sudah punya waktu per kata dari lrclib
-        const done = lines.some(l => l.words);
+        const done = source.lines.some(l => l.words);
         // Judul di lrclib kadang judul videonya, jadi tebakan dari pemutar ikut dicoba
         const guesses = LyricsText.queries(track.artist, track.title).filter(q => !q.loose);
         if (match && !guesses.some(q => q.artist === match.artist && q.title === match.title))
@@ -208,7 +258,7 @@ Singleton {
     function findSong(guesses: var, seen: bool): void {
         const guess = guesses[0];
         netease("cloudsearch/pc", [`s=${guess.artist} ${guess.title}`, "type=1", "limit=10"], data => {
-            const song = LyricsText.pickSong(data?.result?.songs, guess.artist, guess.title, track.length || match?.length || 0, available);
+            const song = LyricsText.pickSong(data?.result?.songs, guess.artist, guess.title, track.length || match?.length || 0, timed);
             if (!song) {
                 guesses.length > 1 ? findSong(guesses.slice(1), seen) : finish(null, seen);
                 return;
@@ -216,11 +266,11 @@ Singleton {
             netease("song/lyric/v1", [`id=${song.id}`, "lv=0", "yv=0", "tv=0", "kv=0", "rv=0"], d => {
                 const words = LyricsText.parseYrc(d?.yrc?.lyric);
                 const theirs = song.dt / 1000;
-                if (available && words.length > 0) {
+                if (timed && words.length > 0) {
                     // Durasi NetEase sama cocoknya dengan rekaman yang diputar: waktunya lebih teliti daripada lrclib
                     const keep = track.length > 0 && Math.abs(theirs - track.length) <= Math.min(2, Math.abs((match.length || Infinity) - track.length) + 1);
-                    finish(LyricsText.align(words, lines, keep), seen);
-                } else if (!available) {
+                    finish(LyricsText.align(words, source.lines, keep), seen);
+                } else if (!timed) {
                     finish(words.length > 0 ? LyricsText.withBreaks(words) : LyricsText.parse(d?.lrc?.lyric).filter(l => !LyricsText.isCredit(l.text)), seen);
                 } else {
                     finish(null, seen);
@@ -271,6 +321,14 @@ Singleton {
         }
     }
 
+    Connections {
+        target: Config
+
+        function onLyricsRomanizeChanged(): void {
+            root.romanize();
+        }
+    }
+
     Timer {
         id: wake
 
@@ -305,6 +363,37 @@ Singleton {
             if (code !== 0 && command[0] === "curl")
                 root.failed = true;
             root.next(data);
+        }
+    }
+
+    Process {
+        id: romanizer
+
+        stdout: StdioCollector {
+            id: romanOut
+        }
+        onExited: () => {
+            // Lagunya sudah ganti selama bertanya
+            if (root.romanSong !== root.song) {
+                root.romanize();
+                return;
+            }
+            const chunk = root.chunks[0];
+            const found = Romanize.answer(chunk, romanOut.text);
+            root.chunks = root.chunks.slice(1);
+            if (found)
+                root.roman = Object.assign({}, root.roman, found);
+            if (root.chunks.length > 0) {
+                root.askNext();
+                return;
+            }
+            // Sementara bertanya, liriknya bisa sudah diganti dengan yang punya waktu per kata
+            const left = found && Config.lyricsRomanize ? Romanize.missing(root.source, root.roman) : [];
+            if (left.length > 0 && left.every(c => c.items.every(i => !chunk.items.includes(i))))
+                root.chunks = left;
+            root.askNext();
+            if (found && root.stored !== null && root.loadedKey !== "")
+                root.store(root.stored);
         }
     }
 

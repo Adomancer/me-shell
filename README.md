@@ -84,7 +84,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 **Panels**
 
 - Today: calendar, weather, and your next tasks
-- Music: cover, controls, synced lyrics, and a cava visualizer that doubles as the song position. Words light up as they are sung when the song has word timing. Lyrics come from [lrclib.net](https://lrclib.net), and YouTube titles like "Artist - Song (Official Video)" are cleaned up before searching. Word timing comes from NetEase, shifted to match the recording you are playing, so it also fits music videos with a long intro. Many songs, Indonesian ones included, only have line timing The song position is measured to a fraction of a second, because Firefox only reports whole seconds. Click a line to jump to it; hover the lyrics to shift them when a video starts late
+- Music: cover, controls, synced lyrics, and a cava visualizer that doubles as the song position. Words light up as they are sung when the song has word timing. Lyrics come from [lrclib.net](https://lrclib.net), and YouTube titles like "Artist - Song (Official Video)" are cleaned up before searching. Word timing comes from NetEase, shifted to match the recording you are playing, so it also fits music videos with a long intro. Many songs, Indonesian ones included, only have line timing. Lyrics in Japanese, Korean, Chinese, Cyrillic, and other scripts are shown in Latin letters. The song position is measured to a fraction of a second, because Firefox only reports whole seconds. Click a line to jump to it; hover the lyrics to shift them when a video starts late
 - System: volume, brightness, toggles (mic, do not disturb, night light, keep awake, game mode, VPN), CPU, memory, disk, power profiles, and processes
 - Notifications: grouped by app
 - Focus: pomodoro timer, stopwatch, to-do list, and app usage for today, with the full history one click away
@@ -131,7 +131,7 @@ The installer opens with a checklist of what to install, then runs without furth
 <details>
 <summary>What the installer does</summary>
 
-- Installs Hyprland (if missing), Quickshell, matugen, kitty, starship, and the rest: grim, satty, wf-recorder, cliphist, hyprpicker, hyprsunset, cava, and friends. On Fedora, Hyprland, Quickshell, and starship come from COPR.
+- Installs Hyprland (if missing), Quickshell, matugen, kitty, starship, and the rest: grim, satty, wf-recorder, cliphist, hyprpicker, hyprsunset, cava, MeCab and ICU (lyrics in Latin letters), and friends. On Fedora, Hyprland, Quickshell, and starship come from COPR.
 - Downloads Material Symbols, Space Grotesk, and Space Mono to `~/.local/share/fonts/me-shell`.
 - Clones the repo to `~/.local/share/me-shell` and adds the `me-shell` command to `~/.local/bin`.
 - Creates `~/.config/me-shell/hypr/` and adds one line to your `hyprland.lua` or `hyprland.conf`, with a backup. If you have neither, it writes a minimal one.
@@ -223,7 +223,7 @@ Every option is listed in [`utils/Config.qml`](utils/Config.qml).
 
 - To arrange the lockscreen, open Settings, Lockscreen page, then "Atur" (arrange), or run `qs -c me-shell ipc call lock edit`. Changes save as you go and `Ctrl+Z` undoes them. The password field can be moved but not removed, and typing works even if the layout in the config is broken. The keys behind it are `lockLayout`, `lockBlur`, `lockDim`, and `lockWallpaper`.
 - To arrange the desktop widgets, open Settings, Desktop page, then "Atur", or run `qs -c me-shell ipc call widgets edit`. Arrow keys move the selected widget, `+` and `-` resize it, `Ctrl+D` duplicates it, `Delete` removes it, and `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo. The layout is the same on every monitor. The keys behind it are `desktopWidgets` and `desktopLayout`; the desktop clock, visualizer, and lyrics settings from 2.0 are converted on first start.
-- Lyrics send the song title and artist to lrclib.net and NetEase (music.163.com). Set `lyricsWords` to `false` to skip NetEase, or `lyricsEnabled` to `false` to turn lyrics off.
+- Lyrics send the song title and artist to lrclib.net and NetEase (music.163.com). Lyrics in other scripts are spelled in Latin letters on your computer, by `mecab` with the ipadic dictionary (Japanese) and `uconv` from ICU (everything else); without them the original script is shown. Set `lyricsWords` to `false` to skip NetEase, `lyricsRomanize` to `false` to keep the original script, or `lyricsEnabled` to `false` to turn lyrics off.
 - The profile picture comes from `~/.face`.
 - Weather comes from wttr.in. If `weatherLocation` is empty, it guesses from your IP.
 - If swww or hyprpaper already draws your wallpaper, set `renderWallpaper` to `false`.
@@ -283,7 +283,7 @@ node --test tests/*.test.cjs
 TZ=America/New_York node --test tests/*.test.cjs
 ```
 
-The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, focused-player media-aware idle handling, the dot-matrix font and its transitions, the lockscreen and desktop layout rules, and lyric matching and timing. QML signals, compositor behavior, and rendering still need a live Hyprland session.
+The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, focused-player media-aware idle handling, the dot-matrix font and its transitions, the lockscreen and desktop layout rules, and lyric matching, timing, and romanization. QML signals, compositor behavior, and rendering still need a live Hyprland session.
 
 Testing in VirtualBox, Qt can crash on the virtual GPU driver. Add `env = LIBGL_ALWAYS_SOFTWARE,1` and `env = MESA_LOADER_DRIVER_OVERRIDE,llvmpipe` to `~/.config/me-shell/hypr/user.conf` (`hl.env(...)` in `user.lua`). Animations look choppier because the CPU draws them; real hardware is smooth.
 

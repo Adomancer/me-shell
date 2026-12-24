@@ -60,6 +60,7 @@ Singleton {
     readonly property int breakMinutes: adapter.breakMinutes
     readonly property bool lyricsEnabled: adapter.lyricsEnabled
     readonly property bool lyricsWords: adapter.lyricsWords
+    readonly property bool lyricsRomanize: adapter.lyricsRomanize
     readonly property bool usageEnabled: adapter.usageEnabled
     readonly property int usageIdleMinutes: adapter.usageIdleMinutes
     readonly property int usageRetentionDays: adapter.usageRetentionDays
@@ -172,6 +173,8 @@ Singleton {
             property bool lyricsEnabled: true
             // Waktu per kata dari NetEase (music.163.com)
             property bool lyricsWords: true
+            // Lirik beraksara lain ditulis dengan huruf latin (mecab untuk Jepang, uconv untuk yang lain)
+            property bool lyricsRomanize: true
             // Hanya aplikasi yang fokus; tidak menyimpan judul jendela atau URL.
             property bool usageEnabled: true
             property int usageIdleMinutes: 2
