@@ -7,6 +7,15 @@ set -euo pipefail
 
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/me-shell"
 
+# Bahasa sistem, kecuali me-shell sudah punya setting (aturan lengkapnya di scripts/me-shell)
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/me-shell/config.json"
+if [ -f "$settings" ]; then
+    if grep -q '"language": *"en"' "$settings"; then ui=en; else ui=id; fi
+else
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in id* | in_*) ui=id ;; *) ui=en ;; esac
+fi
+say() { if [ "$ui" = en ]; then echo "  $2"; else echo "  $1"; fi; }
+
 # Dijalankan dari dalam repo: langsung pakai repo itu
 here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
 if [ -n "$here" ] && [ -f "$here/me-shell" ] && [ -f "$here/../shell.qml" ]; then
@@ -15,18 +24,18 @@ fi
 
 # Lewat curl: clone dulu (butuh git)
 if ! command -v git >/dev/null; then
-    echo "  Memasang git dulu..."
+    say "Memasang git dulu..." "Installing git first..."
     if command -v pacman >/dev/null; then
         sudo pacman -S --needed --noconfirm git
     elif command -v dnf >/dev/null; then
         sudo dnf install -y git
     else
-        echo "  Pasang git dulu, lalu jalankan ulang." >&2
+        say "Pasang git dulu, lalu jalankan ulang." "Install git first, then run this again." >&2
         exit 1
     fi
 fi
 
-echo "  Mengambil me-shell..."
+say "Mengambil me-shell..." "Getting me-shell..."
 if [ -d "$DATA/.git" ]; then
     git -C "$DATA" pull -q --ff-only
 else

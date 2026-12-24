@@ -25,6 +25,40 @@ CLASH="waybar|swaync|mako|dunst|hyprpanel|ags|hypridle|hyprpolkitagent|polkit-gn
 YES=0
 VERBOSE=0
 
+# --- Bahasa -------------------------------------------------------------------
+# Teks di skrip ini berbahasa Indonesia dan menjadi kunci terjemahannya di en.sh. Fungsi pesan di bawah (ok, note,
+# warn, die, ask, run, menu_add, ...) menerjemahkan sendiri; nilai disisipkan lewat %s: ok "Dikembalikan: %s" "$f"
+
+SETTINGS="$CONF/me-shell/config.json"
+declare -A EN=()
+
+# Ikut setting shell. Sebelum pernah dipasang belum ada setting, jadi ikut bahasa sistem.
+detect_language() {
+    local lang
+    if [ -f "$SETTINGS" ] || [ -e "$QS_LINK" ]; then
+        lang="$(sed -n 's/.*"language": *"\([a-z]*\)".*/\1/p' "$SETTINGS" 2>/dev/null | head -n 1 || true)"
+        if [ "$lang" = en ]; then echo en; else echo id; fi
+        return
+    fi
+    case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    id* | in_*) echo id ;;
+    *) echo en ;;
+    esac
+}
+
+UI="$(detect_language)"
+# shellcheck source=en.sh
+. "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/en.sh" 2>/dev/null || true
+
+# Teks dalam bahasa yang dipakai. Tanpa nilai tambahan teksnya tidak diformat, jadi keluaran program lain aman lewat sini.
+t() {
+    local text="$1"
+    shift
+    if [ "$UI" = en ] && [ -n "$text" ]; then text="${EN[$text]:-$text}"; fi
+    # shellcheck disable=SC2059
+    if [ $# = 0 ]; then printf '%s' "$text"; else printf "$text" "$@"; fi
+}
+
 # --- Tampilan -----------------------------------------------------------------
 # Aturannya sama dengan shell (utils/Appearance.qml): kelompokkan dengan jarak, tanpa garis dan kotak,
 # aksen hanya untuk yang aktif. Bash murni, karena installer jalan di sistem yang masih kosong.
@@ -75,18 +109,18 @@ else
     WORDMARK=("me-shell")
 fi
 
-step() { printf '\n  %s%s%s\n' "$B" "$*" "$N"; }
+step() { printf '\n  %s%s%s\n' "$B" "$(t "$@")" "$N"; }
 ok() {
-    if [ "$IN_TASK" = 1 ]; then printf '%s\n' "$*"; else printf '  %s%s%s %s\n' "$A" "$S_OK" "$N" "$*"; fi
+    if [ "$IN_TASK" = 1 ]; then printf '%s\n' "$(t "$@")"; else printf '  %s%s%s %s\n' "$A" "$S_OK" "$N" "$(t "$@")"; fi
 }
 note() {
-    if [ "$IN_TASK" = 1 ]; then printf 'n%s\n' "$*" >>"$NOTES"; else printf '    %s%s%s\n' "$D" "$*" "$N"; fi
+    if [ "$IN_TASK" = 1 ]; then printf 'n%s\n' "$(t "$@")" >>"$NOTES"; else printf '    %s%s%s\n' "$D" "$(t "$@")" "$N"; fi
 }
 warn() {
-    if [ "$IN_TASK" = 1 ]; then printf 'w%s\n' "$*" >>"$NOTES"; else printf '  %s!%s %s\n' "$A" "$N" "$*"; fi
+    if [ "$IN_TASK" = 1 ]; then printf 'w%s\n' "$(t "$@")" >>"$NOTES"; else printf '  %s!%s %s\n' "$A" "$N" "$(t "$@")"; fi
 }
 die() {
-    if [ "$IN_TASK" = 1 ]; then printf 'e%s\n' "$*" >>"$NOTES"; else printf '  %s%s%s %s\n' "$R" "$S_ERR" "$N" "$*" >&2; fi
+    if [ "$IN_TASK" = 1 ]; then printf 'e%s\n' "$(t "$@")" >>"$NOTES"; else printf '  %s%s%s %s\n' "$R" "$S_ERR" "$N" "$(t "$@")" >&2; fi
     exit 1
 }
 
@@ -94,7 +128,7 @@ die() {
 ask() {
     [ "$YES" = 1 ] && return 0
     local ans
-    printf '  %s [Y/n] ' "$1"
+    printf '  %s [Y/n] ' "$(t "$@")"
     { read -r ans </dev/tty; } 2>/dev/null || { ans=n; printf '\n'; }
     [[ -z $ans || $ans == [yY]* ]]
 }
@@ -102,7 +136,7 @@ ask() {
 # Seperti ask, tapi default "tidak"
 ask_no() {
     local ans
-    printf '  %s [y/N] ' "$1"
+    printf '  %s [y/N] ' "$(t "$@")"
     { read -r ans </dev/tty; } 2>/dev/null || { ans=n; printf '\n'; }
     [[ $ans == [yY]* ]]
 }
@@ -127,11 +161,11 @@ cleanup() {
     true
 }
 trap cleanup EXIT
-trap 'printf "\r\e[K  Dibatalkan.\n"; exit 130' INT
+trap 'printf "\r\e[K  %s\n" "$(t "Dibatalkan.")"; exit 130' INT
 trap 'exit 143' TERM
 
 elapsed() {
-    if [ "$1" -ge 60 ]; then printf '%d mnt %d dtk' $(($1 / 60)) $(($1 % 60)); else printf '%d dtk' "$1"; fi
+    if [ "$1" -ge 60 ]; then t "%s mnt %s dtk" $(($1 / 60)) $(($1 % 60)); else t "%s dtk" "$1"; fi
 }
 
 # Baris terakhir log, tanpa kode warna, untuk ditampilkan di samping spinner
@@ -164,7 +198,8 @@ spinner() {
 # ada di $RC, dan run sendiri selalu berhasil: jangan dipanggil di dalam `if` atau `||`, karena di sana bash
 # mengabaikan set -e dan langkah yang gagal di tengah tercatat berhasil.
 run() {
-    local label="$1" start=$SECONDS time="" line
+    local label start=$SECONDS time="" line
+    label="$(t "$1")"
     shift
     mkdir -p "$STATE"
     [ -n "$NOTES" ] || { NOTES="$(mktemp)"; : >"$LOG"; }
@@ -208,7 +243,7 @@ run() {
         tail -n 200 "$LOG" | tr '\r' '\n' | sed $'s/\e\\[[0-9;?]*[a-zA-Z]//g; /^ *$/d' | tail -n 8 |
             while IFS= read -r line; do note "$line"; done
         printf '\n'
-        note "Log lengkap: ${LOG/#$HOME/\~}"
+        note "Log lengkap: %s" "${LOG/#$HOME/\~}"
     fi
 }
 
@@ -225,7 +260,7 @@ prime_sudo() {
     [ -n "$SUDO_PID" ] && return
     if ! sudo -n true 2>/dev/null; then
         note "Memasang paket butuh hak admin."
-        sudo -v -p "    Password sudo: " || die "Tanpa sudo, paket tidak bisa dipasang."
+        sudo -v -p "    $(t "Password sudo:") " || die "Tanpa sudo, paket tidak bisa dipasang."
     fi
     # Sebagian sistem tidak menyimpan password sama sekali; tampilkan output apa adanya supaya prompt terlihat
     sudo -n true 2>/dev/null || { VERBOSE=1; return 0; }
@@ -247,7 +282,7 @@ M_KEY=() M_LABEL=() M_DETAIL=() M_ON=()
 
 menu_reset() { M_KEY=() M_LABEL=() M_DETAIL=() M_ON=(); }
 # menu_add kunci judul keterangan [1 = tercentang]
-menu_add() { M_KEY+=("$1"); M_LABEL+=("$2"); M_DETAIL+=("$3"); M_ON+=("${4:-0}"); }
+menu_add() { M_KEY+=("$1"); M_LABEL+=("$(t "$2")"); M_DETAIL+=("$(t "$3")"); M_ON+=("${4:-0}"); }
 # Apakah item dicentang?
 picked() {
     local i
@@ -262,7 +297,8 @@ picked() {
 #   many  daftar centang, hasilnya di M_ON (baca lewat picked)
 # Status 1 kalau dibatalkan. Keterangan item yang disorot tampil di bawah daftar.
 menu() {
-    local mode="$1" title="$2" enter="$3"
+    local mode="$1" title enter
+    title="$(t "$2")" enter="$(t "$3")"
     local cur=0 top=0 n=${#M_KEY[@]} size="" old="" rows cols wide=0 i k rest mark text all
     local view detail_max frame lines=()
     CHOICE=""
@@ -316,9 +352,9 @@ menu() {
         done
         frame+=$'\e[J'
         if [ "$mode" = many ]; then
-            text="$S_KEYS pindah   spasi centang   a semua   enter $enter   q batal"
+            text="$(t "%s pindah   spasi centang   a semua   enter %s   q batal" "$(t "$S_KEYS")" "$enter")"
         else
-            text="$S_KEYS pindah   enter $enter   q keluar"
+            text="$(t "%s pindah   enter %s   q keluar" "$(t "$S_KEYS")" "$enter")"
         fi
         frame+=$'\e['"$rows;1H    $D${text:0:cols > 5 ? cols - 5 : 0}$N"
         printf '%s' "$frame"
@@ -448,8 +484,8 @@ FEDORA_PKGS=(hyprland xdg-desktop-portal-hyprland matugen git curl quickshell br
 # Isi paket sistem, untuk ditampilkan sebelum dipasang
 deps_info() {
     case "$1" in
-    arch) echo "pacman: ${ARCH_PKGS[*]}. AUR: ${ARCH_AUR[*]} ${ARCH_AUR_LYRICS[*]}$(have paru || have yay || echo " (yay ikut dipasang)")." ;;
-    fedora) echo "dnf: ${FEDORA_PKGS[*]} starship. COPR: errornointernet/quickshell, sdegler/hyprland (cadangan: lionheartp/Hyprland), atim/starship." ;;
+    arch) echo "pacman: ${ARCH_PKGS[*]}. AUR: ${ARCH_AUR[*]} ${ARCH_AUR_LYRICS[*]}$(have paru || have yay || t " (yay ikut dipasang)")." ;;
+    fedora) t "dnf: %s starship. COPR: errornointernet/quickshell, sdegler/hyprland (cadangan: lionheartp/Hyprland), atim/starship." "${FEDORA_PKGS[*]}" ;;
     esac
 }
 
@@ -459,8 +495,8 @@ install_deps() {
     case "$d" in
     arch)
         sudo pacman -S --needed --noconfirm "${ARCH_PKGS[@]}"
-        aur_install "${ARCH_AUR[@]}" || warn "Install manual dari AUR: ${ARCH_AUR[*]}"
-        aur_install "${ARCH_AUR_LYRICS[@]}" || warn "Lirik Jepang tetap memakai kanji; untuk huruf latin, pasang dari AUR: ${ARCH_AUR_LYRICS[*]}"
+        aur_install "${ARCH_AUR[@]}" || warn "Install manual dari AUR: %s" "${ARCH_AUR[*]}"
+        aur_install "${ARCH_AUR_LYRICS[@]}" || warn "Lirik Jepang tetap memakai kanji; untuk huruf latin, pasang dari AUR: %s" "${ARCH_AUR_LYRICS[*]}"
         ;;
     fedora)
         # Hyprland dan matugen tidak ada di repo resmi Fedora (cek: Fedora 44); diambil dari COPR.
@@ -475,7 +511,7 @@ install_deps() {
                 copr="$c"
                 break
             fi
-            warn "COPR $c tidak punya build untuk Fedora ini, coba yang lain"
+            warn "COPR %s tidak punya build untuk Fedora ini, coba yang lain" "$c"
         done
         [ -n "$copr" ] || die "Tidak ada COPR Hyprland untuk Fedora ini."
         # lionheartp tidak punya matugen; jangan sampai seluruh transaksi gagal karenanya
@@ -558,11 +594,11 @@ install_fonts() {
     for entry in "${FONTS[@]}"; do
         IFS="|" read -r name file url <<<"$entry"
         if fc-list : family | tr ',' '\n' | grep -qxF "$name"; then
-            ok "$name sudah ada"
+            ok "%s sudah ada" "$name"
         elif curl -fsSL -o "$FONT_DIR/$file" "$url"; then
-            ok "$name diunduh"
+            ok "%s diunduh" "$name"
         else
-            warn "Gagal mengunduh $name; ikon/teks akan memakai font cadangan"
+            warn "Gagal mengunduh %s; ikon/teks akan memakai font cadangan" "$name"
         fi
     done
     fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
@@ -724,7 +760,7 @@ dev_run() {
         run "${M_LABEL[i]}" "dev_${M_KEY[i]}" "$d"
         [ "$RC" = 0 ] || failed+=("${M_LABEL[i]}")
     done
-    [ ${#failed[@]} = 0 ] || warn "Gagal dipasang: $(IFS=,; echo "${failed[*]}" | sed 's/,/, /g'). Coba lagi: me-shell dev"
+    [ ${#failed[@]} = 0 ] || warn "Gagal dipasang: %s. Coba lagi: me-shell dev" "$(IFS=,; echo "${failed[*]}" | sed 's/,/, /g')"
 }
 
 cmd_dev() {
@@ -745,7 +781,7 @@ link() {
     mkdir -p "$(dirname "$path")"
     if [ -e "$path" ] && [ ! -L "$path" ]; then
         mv "$path" "$path.bak.$(date +%Y%m%d%H%M%S)"
-        warn "$path sudah ada, dipindah ke .bak"
+        warn "%s sudah ada, dipindah ke .bak" "$path"
     fi
     ln -sfn "$target" "$path"
     ok "$path -> $target"
@@ -805,10 +841,10 @@ EOF
     fi
     [ -f "$HYPR_DIR/keybinds.lua" ] || echo "-- Diisi otomatis oleh me-shell saat start" >"$HYPR_DIR/keybinds.lua"
     if [ ! -f "$HYPR_DIR/user.lua" ]; then
-        cat >"$HYPR_DIR/user.lua" <<'EOF'
--- Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini.
--- Skala/resolusi monitor diatur di hyprland.lua (baris hl.monitor). Cek skala sekarang: hyprctl monitors
-EOF
+        {
+            echo "-- $(t "Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini.")"
+            echo "-- $(t "Skala/resolusi monitor diatur di hyprland.lua (baris hl.monitor). Cek skala sekarang: hyprctl monitors")"
+        } >"$HYPR_DIR/user.lua"
     fi
     ok "me-shell.lua, keybinds.lua, user.lua"
 }
@@ -839,7 +875,7 @@ source = $HYPR_DIR/user.conf
 EOF
     fi
     [ -f "$HYPR_DIR/keybinds.conf" ] || echo "# Diisi otomatis oleh me-shell saat start" >"$HYPR_DIR/keybinds.conf"
-    [ -f "$HYPR_DIR/user.conf" ] || echo "# Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini." >"$HYPR_DIR/user.conf"
+    [ -f "$HYPR_DIR/user.conf" ] || echo "# $(t "Keybind dan setting Hyprland milikmu sendiri. me-shell tidak pernah menimpa file ini.")" >"$HYPR_DIR/user.conf"
     ok "me-shell.conf, keybinds.conf, user.conf"
 }
 
@@ -850,7 +886,7 @@ minimal_hyprland_conf() {
         command -v "$t" >/dev/null && { term="$t"; break; }
     done
     cat <<EOF
-# Config Hyprland minimal dari me-shell. Bebas diubah.
+# $(t "Config Hyprland minimal dari me-shell. Bebas diubah.")
 monitor = , preferred, auto, 1
 
 \$terminal = $term
@@ -910,7 +946,7 @@ clash_menu() {
     hits="$(clash_hits)"
     [ -n "$hits" ] || return 0
     names="$(grep -oE "\b($CLASH)\b" <<<"$hits" | sort -u | paste -sd, | sed 's/,/, /g')"
-    menu_add clash "Matikan shell lama" "$names dijalankan dari config Hyprland dan bentrok dengan me-shell. Barisnya hanya dinonaktifkan, 'me-shell off' mengembalikannya." 1
+    menu_add clash "Matikan shell lama" "$(t "%s dijalankan dari config Hyprland dan bentrok dengan me-shell. Barisnya hanya dinonaktifkan, 'me-shell off' mengembalikannya." "$names")" 1
 }
 
 disable_clash() {
@@ -920,7 +956,7 @@ disable_clash() {
         else
             sed -i -E "s/^([[:space:]]*exec(-once)?[[:space:]]*=.*\b($CLASH)\b.*)$/$MARK \1/" "$f"
         fi
-        ok "Dinonaktifkan di $f"
+        ok "Dinonaktifkan di %s" "$f"
     done
 }
 
@@ -997,11 +1033,11 @@ setup_terminal() {
     *) return 0 ;;
     esac
     if grep -qF "starship init" "$rc" 2>/dev/null; then
-        ok "starship sudah aktif di $rc"
+        ok "starship sudah aktif di %s" "$rc"
     else
         mkdir -p "$(dirname "$rc")"
         printf '\n# me-shell\n%s\n' "$line" >>"$rc"
-        note "starship ditambahkan ke ${rc/#$HOME/\~}"
+        note "starship ditambahkan ke %s" "${rc/#$HOME/\~}"
     fi
 }
 
@@ -1094,9 +1130,9 @@ setup_hypr() {
 finish() {
     printf '\n'
     if in_hyprland; then
-        printf '  %sme-shell siap dipakai.%s\n' "$B" "$N"
+        printf '  %s%s%s\n' "$B" "$(t "me-shell siap dipakai.")" "$N"
     else
-        printf '  %sme-shell terpasang.%s Login ke sesi Hyprland, nanti jalan sendiri.\n' "$B" "$N"
+        printf '  %s%s%s %s\n' "$B" "$(t "me-shell terpasang.")" "$N" "$(t "Login ke sesi Hyprland, nanti jalan sendiri.")"
     fi
     case ":$PATH:" in
     *":$HOME/.local/bin:"*) note "Ketik me-shell untuk update, restart, dan lainnya." ;;
@@ -1108,15 +1144,39 @@ finish() {
     printf '\n'
 }
 
+# Pemasangan pertama: tanya bahasanya dulu, dengan bahasa sistem di urutan atas
+choose_language() {
+    local l
+    [ ! -f "$SETTINGS" ] && [ "$TTY" = 1 ] && [ "$YES" = 0 ] || return 0
+    menu_reset
+    for l in "$UI" id en; do
+        [[ " ${M_KEY[*]} " == *" $l "* ]] && continue
+        case "$l" in
+        id) menu_add id "Indonesia" "Untuk installer ini dan me-shell. Bisa diganti nanti di Pengaturan." ;;
+        en) menu_add en "English" "For this installer and me-shell. You can change it later in Settings." ;;
+        esac
+    done
+    menu one "Bahasa / Language" "pilih" || return 1
+    UI="$CHOICE"
+}
+
+# Shell memakai bahasa yang sama. Setting yang sudah ada tidak disentuh.
+save_language() {
+    [ -f "$SETTINGS" ] && return 0
+    mkdir -p "$(dirname "$SETTINGS")"
+    printf '{\n    "language": "%s"\n}\n' "$UI" >"$SETTINGS"
+}
+
 cmd_install() {
     local root d deps=0 fonts=0 term=0 clash=0 dev=0 pkgs=()
     root="$(repo_root)"
     d="$(distro)"
 
     # Semua pertanyaan di depan; setelah ini tidak ada yang perlu ditunggui
+    choose_language || { note "Batal, tidak ada yang diubah."; return 0; }
     menu_reset
     [ "$d" = unknown ] || menu_add deps "Paket sistem" "$(deps_info "$d")" 1
-    menu_add fonts "Font" "Material Symbols, Space Grotesk, dan Space Mono, diunduh ke ${FONT_DIR/#$HOME/\~}." 1
+    menu_add fonts "Font" "$(t "Material Symbols, Space Grotesk, dan Space Mono, diunduh ke %s." "${FONT_DIR/#$HOME/\~}")" 1
     menu_add term "Gaya terminal" "Tampilan kitty dan prompt starship yang warnanya ikut wallpaper. Mengubah kitty.conf dan config shell-mu." 1
     clash_menu
     [ "$d" = unknown ] || menu_add dev "Alat developer" "VS Code, bahasa pemrograman, container, database, Brave, dan Discord. Dipilih di layar berikutnya." 0
@@ -1133,6 +1193,7 @@ cmd_install() {
     fi
 
     header
+    save_language
     if [ "$d" = unknown ]; then
         warn "Distro tidak dikenal, jadi paket harus dipasang sendiri: hyprland, quickshell, git, curl,"
         note "brightnessctl, ddcutil, NetworkManager, bluez, wl-clipboard, cliphist, cava, matugen, grim, satty,"
@@ -1176,7 +1237,7 @@ pull_update() {
     if [ "$before" = "$after" ]; then
         note "Sudah versi terbaru"
     else
-        note "$(git -C "$1" rev-list --count "$before..$after") commit baru"
+        note "%s commit baru" "$(git -C "$1" rev-list --count "$before..$after")"
     fi
 }
 
@@ -1197,9 +1258,9 @@ cmd_after_update() {
     mapfile -t pkgs < <(new_pkgs)
     if [ "${#pkgs[@]}" -gt 0 ]; then
         if [ "$TTY" = 0 ] && [ "$YES" = 0 ]; then
-            warn "Ada paket baru yang belum terpasang: ${pkgs[*]}"
+            warn "Ada paket baru yang belum terpasang: %s" "${pkgs[*]}"
             note "Jalankan me-shell update di terminal untuk memasangnya."
-        elif ask "Versi ini memakai paket baru: ${pkgs[*]}. Pasang?"; then
+        elif ask "Versi ini memakai paket baru: %s. Pasang?" "${pkgs[*]}"; then
             prime_sudo
             run "Paket baru" install_new_pkgs "${pkgs[@]}"
             if [ "$RC" = 0 ]; then remember_pkgs "${pkgs[@]}"; fi
@@ -1227,13 +1288,13 @@ cmd_log() {
     log="$STATE/log-$(date +%Y%m%d-%H%M%S).txt"
     stop_shell
     step "Menjalankan me-shell di sini, Ctrl+C untuk berhenti"
-    note "Log: ${log/#$HOME/\~}"
+    note "Log: %s" "${log/#$HOME/\~}"
     printf '\n'
     # Ctrl+C menghentikan shell-nya saja, script ini lanjut ke petunjuk di bawah
     trap : INT
     qs -c me-shell 2>&1 | tee "$log" || true
     printf '\n'
-    ok "Log disimpan di ${log/#$HOME/\~}"
+    ok "Log disimpan di %s" "${log/#$HOME/\~}"
     note "Nyalakan lagi: me-shell restart"
 }
 
@@ -1246,7 +1307,7 @@ detach_hyprland() {
     # grep keluar dengan status 1 kalau tidak ada yang cocok; tanpa "|| true" set -e menghentikan script
     { grep -rlF --include='*.conf' "$MARK" "$CONF/hypr" 2>/dev/null || true; } | while read -r f; do
         sed -i "s/^$MARK //" "$f"
-        ok "Dikembalikan: $f"
+        ok "Dikembalikan: %s" "$f"
     done
     if [ -f "$HYPR_LUA" ]; then
         # Persis kebalikan dari yang ditambahkan setup_hyprland_lua, termasuk baris kosongnya; lalu sisa baris
@@ -1257,7 +1318,7 @@ detach_hyprland() {
     fi
     { grep -rlF --include='*.lua' -e "$MARK_LUA" "$CONF/hypr" 2>/dev/null || true; } | while read -r f; do
         sed -i "s/^$MARK_LUA//" "$f"
-        ok "Dikembalikan: $f"
+        ok "Dikembalikan: %s" "$f"
     done
 }
 
@@ -1290,7 +1351,7 @@ remove_shell() {
     for rc in "$HOME/.bashrc" "${ZDOTDIR:-$HOME}/.zshrc" "$CONF/fish/config.fish"; do
         [ -f "$rc" ] && grep -qx "# me-shell" "$rc" || continue
         sed -i '/^# me-shell$/{N;/starship init/d}' "$rc"
-        ok "starship dilepas dari $rc"
+        ok "starship dilepas dari %s" "$rc"
     done
     rm -f "$QS_LINK" "$BIN"
     if in_hyprland; then hyprctl reload >/dev/null || true; fi
@@ -1300,8 +1361,8 @@ cmd_uninstall() {
     local conf=0 repo=0
     menu_reset
     menu_add shell "Lepas me-shell" "Hentikan me-shell, kembalikan config Hyprland, kitty, dan prompt, lalu hapus perintahnya. Paket yang sudah terpasang tidak dihapus." 1
-    menu_add conf "Hapus setting" "Menghapus ${CONF/#$HOME/\~}/me-shell, termasuk keybind dan susunan lockscreen. Tidak bisa dikembalikan." "$YES"
-    [ -d "$DATA" ] && menu_add repo "Hapus repo" "Menghapus ${DATA/#$HOME/\~}." "$YES"
+    menu_add conf "Hapus setting" "$(t "Menghapus %s, termasuk keybind dan susunan lockscreen. Tidak bisa dikembalikan." "${CONF/#$HOME/\~}/me-shell")" "$YES"
+    [ -d "$DATA" ] && menu_add repo "Hapus repo" "$(t "Menghapus %s." "${DATA/#$HOME/\~}")" "$YES"
     pick "Uninstall me-shell" "uninstall" || { note "Batal, tidak ada yang diubah."; return 0; }
     picked shell || { note "Tidak ada yang diubah."; return 0; }
     picked conf && conf=1
@@ -1349,11 +1410,31 @@ cmd_home() {
             menu_add off "Kembali ke shell lama" "Lepas me-shell dari Hyprland tanpa menghapusnya."
         menu_add uninstall "Uninstall" "Lepas me-shell dan pilih apa saja yang ikut dihapus."
     fi
-    menu one "${version:+Versi $version, }$status" "pilih" || return 0
+    menu one "${version:+$(t "Versi %s" "$version"), }$(t "$status")" "pilih" || return 0
     "cmd_$CHOICE"
 }
 
 usage() {
+    if [ "$UI" = en ]; then
+        cat <<EOF
+Usage: me-shell [command] [-y] [-v]
+
+  Without a command, me-shell opens a menu.
+
+  install     choose and install packages, fonts, and config
+  update      get the latest version, install new packages if any, then restart
+  restart     stop it and start it again
+  log         run in the terminal and save a log (for bug reports)
+  dev         install developer tools
+  hypr        set up only the Hyprland part (autostart, keybinds, config)
+  off         go back to the shell you had before, without removing me-shell
+  uninstall   detach me-shell and remove it
+
+  -y          no questions, use the default choices
+  -v          show the full output
+EOF
+        return
+    fi
     cat <<EOF
 Pemakaian: me-shell [perintah] [-y] [-v]
 
