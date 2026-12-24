@@ -15,21 +15,22 @@ fi
 
 # Lewat curl: clone dulu (butuh git)
 if ! command -v git >/dev/null; then
-    echo ">> git belum ada, meng-install..."
+    echo "  Memasang git dulu..."
     if command -v pacman >/dev/null; then
         sudo pacman -S --needed --noconfirm git
     elif command -v dnf >/dev/null; then
         sudo dnf install -y git
     else
-        echo "Install git dulu, lalu jalankan ulang." >&2
+        echo "  Pasang git dulu, lalu jalankan ulang." >&2
         exit 1
     fi
 fi
 
+echo "  Mengambil me-shell..."
 if [ -d "$DATA/.git" ]; then
-    git -C "$DATA" pull --ff-only
+    git -C "$DATA" pull -q --ff-only
 else
-    git clone --depth 1 https://github.com/Adomancer/me-shell "$DATA"
+    git clone -q --depth 1 https://github.com/Adomancer/me-shell "$DATA"
 fi
 
 exec bash "$DATA/scripts/me-shell" install "$@"
