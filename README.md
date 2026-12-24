@@ -146,7 +146,7 @@ If you install from a live USB, run `passwd` first. The live user has no passwor
 Run `me-shell` on its own for a menu, or use a command directly:
 
 ```
-me-shell update      pull the latest version and restart
+me-shell update      pull the latest version, install packages it newly needs, and restart
 me-shell restart     restart the shell
 me-shell log         run in the terminal and save a log (for bug reports)
 me-shell off         go back to the shell you had before, keep me-shell installed

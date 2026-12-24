@@ -512,6 +512,46 @@ FONTS=(
     "Space Mono Bold|SpaceMono-Bold.ttf|https://github.com/google/fonts/raw/main/ofl/spacemono/SpaceMono-Bold.ttf"
 )
 
+# Paket yang sudah pernah dipasang atau ditolak, supaya update tidak menanyakannya terus
+SEEN_PKGS="$STATE/packages"
+
+remember_pkgs() {
+    mkdir -p "$STATE"
+    printf '%s\n' "$@" >>"$SEEN_PKGS"
+    sort -u -o "$SEEN_PKGS" "$SEEN_PKGS"
+}
+
+all_pkgs() {
+    case "$(distro)" in
+    arch) printf '%s\n' "${ARCH_PKGS[@]}" "${ARCH_AUR_LYRICS[@]}" ;;
+    fedora) printf '%s\n' "${FEDORA_PKGS[@]}" ;;
+    esac
+}
+
+# Paket yang dibutuhkan versi ini, belum terpasang, dan belum pernah ditanyakan
+new_pkgs() {
+    local p d
+    d="$(distro)"
+    all_pkgs | while IFS= read -r p; do
+        grep -qxF "$p" "$SEEN_PKGS" 2>/dev/null && continue
+        case "$d" in
+        arch) pacman -T "$p" >/dev/null 2>&1 || echo "$p" ;;
+        fedora) rpm -q --whatprovides "$p" >/dev/null 2>&1 || echo "$p" ;;
+        esac
+    done
+}
+
+install_new_pkgs() {
+    local p repo=() aur=()
+    for p in "$@"; do
+        if [[ " ${ARCH_AUR_LYRICS[*]} " == *" $p "* ]]; then aur+=("$p"); else repo+=("$p"); fi
+    done
+    # Di Fedora semuanya dari repo biasa
+    if [ "$(distro)" = fedora ]; then repo=("$@") aur=(); fi
+    if [ "${#repo[@]}" -gt 0 ]; then pkg_install "${repo[@]}"; fi
+    if [ "${#aur[@]}" -gt 0 ]; then aur_install "${aur[@]}"; fi
+}
+
 install_fonts() {
     mkdir -p "$FONT_DIR"
     local entry name file url
@@ -1069,7 +1109,7 @@ finish() {
 }
 
 cmd_install() {
-    local root d deps=0 fonts=0 term=0 clash=0 dev=0
+    local root d deps=0 fonts=0 term=0 clash=0 dev=0 pkgs=()
     root="$(repo_root)"
     d="$(distro)"
 
@@ -1099,7 +1139,7 @@ cmd_install() {
         note "wf-recorder, hyprpicker, hyprsunset, tesseract, kitty, starship, dan font JetBrains Mono."
     fi
     if [ "$deps" = 1 ] || [[ " ${M_ON[*]} " == *" 1 "* ]]; then prime_sudo; fi
-    if [ "$deps" = 1 ]; then must "Paket sistem" install_deps; fi
+    if [ "$deps" = 1 ]; then must "Paket sistem" install_deps; mapfile -t pkgs < <(all_pkgs); remember_pkgs "${pkgs[@]}"; fi
     if [ "$fonts" = 1 ]; then run "Font" install_fonts; fi
     if [ "$root" = "$DATA" ]; then must "Mengambil me-shell" fetch_repo; fi
     must "Perintah me-shell" link_files "$root"
@@ -1142,7 +1182,32 @@ pull_update() {
 
 cmd_update() {
     header
-    must "Mengambil versi terbaru" pull_update "$(repo_root)"
+    local root flags=()
+    root="$(repo_root)"
+    must "Mengambil versi terbaru" pull_update "$root"
+    if [ "$YES" = 1 ]; then flags+=(-y); fi
+    if [ "$VERBOSE" = 1 ]; then flags+=(-v); fi
+    # Daftar paketnya bisa baru saja berubah, jadi sisanya dikerjakan oleh skrip yang baru diambil
+    bash "$root/scripts/me-shell" after-update "${flags[@]}"
+}
+
+# Bagian kedua dari update
+cmd_after_update() {
+    local pkgs=()
+    mapfile -t pkgs < <(new_pkgs)
+    if [ "${#pkgs[@]}" -gt 0 ]; then
+        if [ "$TTY" = 0 ] && [ "$YES" = 0 ]; then
+            warn "Ada paket baru yang belum terpasang: ${pkgs[*]}"
+            note "Jalankan me-shell update di terminal untuk memasangnya."
+        elif ask "Versi ini memakai paket baru: ${pkgs[*]}. Pasang?"; then
+            prime_sudo
+            run "Paket baru" install_new_pkgs "${pkgs[@]}"
+            if [ "$RC" = 0 ]; then remember_pkgs "${pkgs[@]}"; fi
+        else
+            remember_pkgs "${pkgs[@]}"
+            note "Dilewati. Bisa dipasang nanti lewat me-shell install."
+        fi
+    fi
     run "Restart me-shell" restart_shell
     printf '\n'
 }
@@ -1274,7 +1339,7 @@ cmd_home() {
         elif [ "$status" = "sedang jalan" ]; then
             menu_add restart "Restart" "Matikan lalu nyalakan lagi me-shell."
         fi
-        menu_add update "Update" "Ambil versi terbaru, lalu restart."
+        menu_add update "Update" "Ambil versi terbaru dan paket baru kalau ada, lalu restart."
         menu_add log "Lihat log" "Jalankan me-shell di terminal ini dan simpan lognya, untuk melapor error."
         menu_add install "Pasang ulang" "Pasang lagi paket, font, atau gaya terminal. Setting-mu tidak berubah."
     fi
@@ -1295,7 +1360,7 @@ Pemakaian: me-shell [perintah] [-y] [-v]
   Tanpa perintah, me-shell membuka menu.
 
   install     pilih dan pasang paket, font, dan config
-  update      ambil versi terbaru lalu restart
+  update      ambil versi terbaru, pasang paket baru kalau ada, lalu restart
   restart     matikan lalu nyalakan lagi
   log         jalankan di terminal dan simpan log (untuk melapor error)
   dev         pasang alat developer
@@ -1321,6 +1386,7 @@ main() {
     "") cmd_home ;;
     install) cmd_install ;;
     update) cmd_update ;;
+    after-update) cmd_after_update ;;
     restart) cmd_restart ;;
     log) cmd_log ;;
     uninstall) cmd_uninstall ;;
