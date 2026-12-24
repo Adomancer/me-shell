@@ -24,6 +24,13 @@ test('Japanese channels put the song in corner brackets', () => {
     assert.deepEqual(first('Ado', '『唱』'), ['Ado', '唱']);
 });
 
+test('Japanese titles with members, collaborations, and a channel suffix', () => {
+    const q = plain(L.queries('THE FIRST TAKE', 'KANA-BOON（谷口鮪）×  ネクライトーキー（もっさ） -  ないものねだり / THE FIRST TAKE'));
+    assert.deepEqual(q.slice(0, 2), [{ q: 'KANA-BOON ないものねだり THE FIRST TAKE', title: 'ないものねだり', loose: true }, { artist: 'KANA-BOON', title: 'ないものねだり' }]);
+    assert.deepEqual(first('Ayase / YOASOBI', '夜に駆ける / YOASOBI'), ['YOASOBI', '夜に駆ける']);
+    assert.deepEqual(first('(G)I-DLE', 'Queencard'), ['(G)I-DLE', 'Queencard']);
+});
+
 test('titles from regular players stay as they are', () => {
     assert.deepEqual(first('YOASOBI', '夜に駆ける'), ['YOASOBI', '夜に駆ける']);
     assert.deepEqual(first('Queen', 'Bohemian Rhapsody - Remastered 2011'), ['Queen', 'Bohemian Rhapsody']);

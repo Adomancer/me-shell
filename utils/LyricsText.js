@@ -20,7 +20,7 @@ function squash(s) {
 }
 
 function cleanTitle(title) {
-    let s = String(title || "");
+    let s = String(title || "").replace(/（/g, "(").replace(/）/g, ")");
     // Tanda kurung yang isinya embel-embel atau penyanyi tamu
     s = s.replace(/[(\[【「『][^()\[\]【】「」『』]*[)\]】」』]/g, m => NOISE.test(m) || /\b(feat|ft|featuring|prod)\b/i.test(m) ? " " : m);
     s = s.replace(/\s(feat|ft|featuring)\.?\s.*?(?=\s[-–—]\s|$)/i, " ");
@@ -40,15 +40,22 @@ function cleanTitle(title) {
 }
 
 function cleanArtist(artist) {
-    const s = String(artist || "").replace(/\s[-–—]\sTopic$/i, "").replace(/\s*VEVO$/i, "").replace(/\s+(official|channel|music|tv)(\s+(channel|music|tv))?$/i, "");
+    // Nama anggota dalam kurung ikut dibuang; "(G)I-DLE" yang diawali kurung tidak
+    const s = String(artist || "").replace(/（/g, "(").replace(/）/g, ")").replace(/(\S)\s*\([^()]*\)/g, "$1 ").replace(/\s[-–—]\sTopic$/i, "").replace(/\s*VEVO$/i, "").replace(/\s+(official|channel|music|tv)(\s+(channel|music|tv))?$/i, "");
     // "A, B & C": lrclib biasanya hanya memakai yang pertama
-    return squash(s.split(/\s*(?:,|;|\sfeat\.?\s|\sft\.?\s)\s*/i)[0]) || squash(String(artist || ""));
+    return squash(s.split(/\s*(?:,|;|×|\sfeat\.?\s|\sft\.?\s)\s*/i)[0]) || squash(String(artist || ""));
 }
 
 // Urutan pencarian, dari yang paling mungkin: { artist, title } atau { q, title, loose: true }
 function queries(artist, title) {
-    const t = cleanTitle(title);
+    let t = cleanTitle(title);
     const a = cleanArtist(artist);
+    // "Judul / X": X nama kanalnya sendiri (THE FIRST TAKE) atau penyanyinya, kebiasaan judul Jepang
+    const slash = t.match(/^(.+?)\s+\/\s+([^\/]+)$/);
+    const tail = slash ? slash[2].trim() : "";
+    const channel = tail !== "" && key(tail) === key(artist);
+    if (channel)
+        t = slash[1].trim();
     const out = [];
     const add = (x, y) => {
         if (x && y && !out.some(o => o.artist === x && o.title === y))
@@ -64,10 +71,16 @@ function queries(artist, title) {
         const right = cleanTitle(t.slice(cut + 3));
         // Judul yang diawali nama penyanyinya sendiri tidak perlu dicoba terbalik
         const own = key(left) === key(a);
+        // Kanal seperti THE FIRST TAKE merekam ulang lagunya: rekaman itu dicari lebih dulu. Pencarian bebas, karena
+        // nama lagunya di lrclib bermacam-macam ("Judul - Revenge THE FIRST TAKE"); durasinya harus pas.
+        if (channel)
+            out.push({ q: `${cleanArtist(left)} ${right} ${tail}`, title: right, loose: true });
         add(cleanArtist(left), right);
         if (!own)
             add(cleanArtist(right), left);
     } else {
+        if (tail && !channel)
+            add(cleanArtist(tail), slash[1].trim());
         add(a, t);
     }
     if (t)
