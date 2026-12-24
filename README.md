@@ -120,7 +120,7 @@ One line, on Arch or Fedora:
 curl -fsSL https://raw.githubusercontent.com/Adomancer/me-shell/main/scripts/install.sh | bash
 ```
 
-The script asks once before installing packages. Then log in to Hyprland and the shell starts by itself.
+The installer opens with a checklist of what to install, then runs without further questions, apart from your sudo password. Full output goes to `~/.local/state/me-shell/setup.log`. Then log in to Hyprland and the shell starts by itself.
 
 <details>
 <summary>What the installer does</summary>
@@ -136,6 +136,8 @@ The script asks once before installing packages. Then log in to Hyprland and the
 </details>
 
 If you install from a live USB, run `passwd` first. The live user has no password, so the lockscreen cannot be unlocked otherwise.
+
+Run `me-shell` on its own for a menu, or use a command directly:
 
 ```
 me-shell update      pull the latest version and restart
