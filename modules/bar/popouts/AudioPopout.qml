@@ -21,34 +21,24 @@ ColumnLayout {
 
     spacing: 2
 
-    PopoutHeader {
-        icon: Audio.muted ? "volume_off" : "volume_up"
-        title: "Suara"
-    }
-
     RowLayout {
         Layout.fillWidth: true
-        spacing: Appearance.spacing.small
+        spacing: Appearance.spacing.normal
 
         StyledSlider {
             Layout.fillWidth: true
             icon: Audio.muted ? "volume_off" : "volume_up"
-            value: Audio.muted ? 0 : Audio.volume
+            muted: Audio.muted
+            showValue: true
+            value: Audio.volume
             onMoved: v => Audio.setVolume(v)
-        }
-
-        StyledText {
-            Layout.preferredWidth: 36
-            horizontalAlignment: Text.AlignRight
-            text: Math.round(Audio.volume * 100)
-            font.family: Appearance.font.family.mono
-            color: Appearance.colors.textDim
+            onIconClicked: Audio.toggleMute()
         }
 
         IconButton {
             icon: Audio.micMuted ? "mic_off" : "mic"
             type: "tonal"
-            toggled: !Audio.micMuted
+            toggled: Audio.micUsers.length > 0
             onClicked: Audio.toggleMic()
         }
     }
@@ -90,7 +80,7 @@ ColumnLayout {
 
     SectionLabel {
         visible: Audio.streams.length > 0
-        text: "Aplikasi"
+        text: I18n.tr("Aplikasi")
     }
 
     Repeater {

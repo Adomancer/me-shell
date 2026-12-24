@@ -17,14 +17,17 @@ Singleton {
     property bool pickerOpen: false
     // Argumen grim untuk tangkapan berikutnya
     property var pending: []
+    // Buka hasilnya di satty untuk digambari
+    property bool edit: false
 
     function stamp(): string {
         return Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss");
     }
 
     // Layar penuh monitor yang sedang fokus. Ditunda sedikit supaya drawer sempat tertutup.
-    function full(): void {
+    function full(thenEdit: bool): void {
         DrawerState.close();
+        edit = thenEdit;
         pending = ["-o", Hyprland.focusedMonitor?.name ?? ""];
         delay.restart();
     }
@@ -44,9 +47,11 @@ Singleton {
         colorDelay.restart();
     }
 
+    // mode "edit" = screenshot yang langsung dibuka di satty
     function openPicker(mode: string): void {
         DrawerState.close();
-        pickerMode = mode;
+        edit = mode === "edit";
+        pickerMode = edit ? "screenshot" : mode;
         pickerOpen = true;
     }
 
@@ -81,12 +86,12 @@ Singleton {
             onStreamFinished: {
                 const t = text.trim();
                 if (t === "#no-tesseract") {
-                    Toaster.show("error", "OCR gagal", "tesseract belum terinstall", "");
+                    Toaster.show("error", I18n.tr("OCR gagal"), I18n.tr("tesseract belum terinstall"), "");
                 } else if (!t) {
-                    Toaster.show("document_scanner", "Tidak ada teks", "Coba area yang lebih besar atau lebih jelas", "");
+                    Toaster.show("document_scanner", I18n.tr("Tidak ada teks"), I18n.tr("Coba area yang lebih besar atau lebih jelas"), "");
                 } else {
                     Quickshell.execDetached(["wl-copy", t]);
-                    Toaster.show("document_scanner", "Teks disalin", t.replace(/\s+/g, " ").slice(0, 80), "");
+                    Toaster.show("document_scanner", I18n.tr("Teks disalin"), t.replace(/\s+/g, " ").slice(0, 80), "");
                 }
             }
         }
@@ -107,7 +112,7 @@ Singleton {
             onStreamFinished: {
                 const c = text.trim();
                 if (c)
-                    Toaster.show("colorize", "Warna disalin", c, "");
+                    Toaster.show("colorize", I18n.tr("Warna disalin"), c, "");
             }
         }
     }
@@ -118,10 +123,21 @@ Singleton {
         property string file
 
         onExited: code => {
-            if (code === 0)
-                Toaster.show("screenshot_region", "Screenshot disimpan", "Sudah disalin ke clipboard", file);
+            if (code === 0 && root.edit)
+                editor.exec(["sh", "-c", 'command -v satty >/dev/null || exit 127; exec satty --filename "$1" --output-filename "$1" --copy-command wl-copy --early-exit', "sh", file]);
+            else if (code === 0)
+                Toaster.show("screenshot_region", I18n.tr("Screenshot disimpan"), I18n.tr("Sudah disalin ke clipboard"), file);
             else
-                Toaster.show("error", "Screenshot gagal", "Pastikan grim dan wl-clipboard terinstall", "");
+                Toaster.show("error", I18n.tr("Screenshot gagal"), I18n.tr("Pastikan grim dan wl-clipboard terinstall"), "");
+        }
+    }
+
+    Process {
+        id: editor
+
+        onExited: code => {
+            if (code === 127)
+                Toaster.show("error", I18n.tr("Editor tidak ada"), I18n.tr("Install satty untuk menggambari screenshot"), "");
         }
     }
 
@@ -132,12 +148,20 @@ Singleton {
             root.openPicker("screenshot");
         }
 
+        function edit(): void {
+            root.openPicker("edit");
+        }
+
+        function screenEdit(): void {
+            root.full(true);
+        }
+
         function record(): void {
             root.openPicker("record");
         }
 
         function screen(): void {
-            root.full();
+            root.full(false);
         }
 
         function color(): void {

@@ -35,8 +35,8 @@ ShapePath {
         y: root.barHeight
         width: root.screenWidth - root.t * 2
         height: root.screenHeight - root.barHeight - root.t
-        topLeftRadius: root.r
-        topRightRadius: root.r
+        topLeftRadius: Math.min(root.r, root.barHeight)
+        topRightRadius: Math.min(root.r, root.barHeight)
         bottomLeftRadius: root.rb
         bottomRightRadius: root.rb
     }

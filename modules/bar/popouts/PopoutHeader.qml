@@ -22,13 +22,12 @@ RowLayout {
     MaterialIcon {
         text: root.icon
         fill: 1
-        color: Appearance.colors.primary
+        color: Appearance.colors.text
     }
 
     StyledText {
         Layout.fillWidth: true
         text: root.title
-        font.family: Appearance.font.family.title
         font.pixelSize: Appearance.font.size.larger
         font.weight: Font.Medium
     }

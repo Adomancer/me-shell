@@ -28,7 +28,7 @@ Singleton {
                 text: t,
                 done: false
             }]);
-        Toaster.show("checklist", "Tugas ditambahkan", t, "");
+        Toaster.show("checklist", I18n.tr("Tugas ditambahkan"), t, "");
     }
 
     function toggle(id: real): void {

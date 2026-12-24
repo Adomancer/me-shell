@@ -5,17 +5,25 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 
-// Drawer mana yang terbuka ("panel", "launcher", "session", "utilities", "settings", "cheatsheet", "overview",
-// "popout") dan di monitor mana.
+// Drawer mana yang terbuka dan di monitor mana: salah satu dari `panels`, atau "launcher", "session", "settings",
+// "cheatsheet", "overview", "popout".
 Singleton {
     id: root
 
     property string active: ""
     property string screen: ""
-    // Tab control panel yang aktif ("dash", "media", "perf", "weather", "notif", "focus", "usage")
-    property string panelTab: "dash"
+    // Panel di bawah jam, dan panel yang menempel di pojok kanan atas
+    readonly property var centerPanels: ["today", "music", "focus", "usage"]
+    readonly property var sidePanels: ["system", "notifs"]
+    readonly property var panels: [...centerPanels, ...sidePanels]
     // Teks awal launcher saat dibuka, misalnya ":" untuk mode wallpaper
     property string launcherQuery: ""
+
+    onActiveChanged: {
+        if (active !== "launcher")
+            launcherQuery = "";
+    }
+
     // true = drawer dibuka dengan hover tepi layar; tertutup lagi saat kursor pergi
     property bool hoverOpened: false
 
@@ -26,25 +34,9 @@ Singleton {
     property string popoutScreen: ""
     readonly property bool popoutPinned: active === "popout"
 
-    // Buka panel di tab tertentu; tutup kalau tab itu sedang terbuka
-    function togglePanel(tab: string): void {
-        // Panel yang terbuka karena hover: klik = sematkan, bukan tutup
-        if (active === "panel" && hoverOpened) {
-            hoverOpened = false;
-            panelTab = tab;
-            return;
-        }
-        if (active === "panel" && panelTab === tab) {
-            close();
-            return;
-        }
-        panelTab = tab;
-        if (active !== "panel")
-            open("panel");
-    }
-
     function toggleLauncher(query: string): void {
-        if (active === "launcher") {
+        // Tombol yang sama menutup; tombol mode lain (clipboard, emoji, ...) langsung pindah mode
+        if (active === "launcher" && launcherQuery === query) {
             close();
             return;
         }
@@ -66,7 +58,10 @@ Singleton {
     }
 
     function toggle(name: string): void {
-        if (active === name)
+        // Terbuka karena hover: sematkan, bukan tutup
+        if (active === name && hoverOpened)
+            hoverOpened = false;
+        else if (active === name)
             close();
         else
             open(name);
@@ -110,6 +105,24 @@ Singleton {
             popoutClose.restart();
     }
 
+    // Pemicu popout yang ada di bar (PopoutTrigger mendaftar sendiri), supaya keybind bisa membukanya di
+    // bawah ikon yang benar
+    property var triggers: []
+
+    function register(trigger: var): void {
+        triggers.push(trigger);
+    }
+
+    function unregister(trigger: var): void {
+        triggers = triggers.filter(t => t !== trigger);
+    }
+
+    function togglePopout(name: string): void {
+        const monitor = Hyprland.focusedMonitor?.name ?? "";
+        const found = triggers.filter(t => t.popout === name && t.visible);
+        (found.find(t => t.screenName() === monitor) ?? found[0])?.pin();
+    }
+
     function holdPopout(): void {
         popoutClose.stop();
     }
@@ -149,6 +162,17 @@ Singleton {
         }
     }
 
+    // Bar disembunyikan pengguna; drawer tetap bisa dibuka lewat keybind
+    property bool barHidden: false
+
+    IpcHandler {
+        target: "bar"
+
+        function toggle(): void {
+            root.barHidden = !root.barHidden;
+        }
+    }
+
     IpcHandler {
         target: "drawers"
 
@@ -164,8 +188,9 @@ Singleton {
             root.close();
         }
 
-        function panel(tab: string): void {
-            root.togglePanel(tab);
+        // Popout bar: "network", "bluetooth", "audio", "battery", "media"
+        function popout(name: string): void {
+            root.togglePopout(name);
         }
 
         function launcher(query: string): void {

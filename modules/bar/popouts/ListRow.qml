@@ -3,8 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.utils
 
-// Satu baris daftar di popout (jaringan, perangkat, output audio). Tanpa latar; baris aktif ditandai
-// batang aksen di kiri dan teks aksen, hover = fill tipis.
+// Satu baris daftar di popout (jaringan, perangkat, output audio). Baris aktif berwarna aksen.
 StyledRect {
     id: root
 
@@ -24,22 +23,6 @@ StyledRect {
     Layout.fillWidth: true
     implicitHeight: Math.max(44, texts.implicitHeight + Appearance.padding.small * 2)
     radius: Appearance.radius.normal
-
-    Rectangle {
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        width: 3
-        height: root.active ? parent.height * 0.5 : 0
-        radius: 1.5
-        color: Appearance.colors.primary
-
-        Behavior on height {
-            Anim {
-                duration: Appearance.anim.durations.expressiveFast
-                easing.bezierCurve: Appearance.anim.curves.expressiveFast
-            }
-        }
-    }
 
     RowLayout {
         anchors.fill: parent

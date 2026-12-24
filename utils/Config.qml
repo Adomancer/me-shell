@@ -13,14 +13,12 @@ Singleton {
     // Usage must not track or prune history before persisted privacy settings are loaded.
     property bool ready: false
 
+    readonly property string language: adapter.language
     readonly property int barHeight: adapter.barHeight
-    readonly property bool barShowTitle: adapter.barShowTitle
     readonly property bool barShowTray: adapter.barShowTray
     readonly property string clockFormat: adapter.clockFormat
-    readonly property string dateFormat: adapter.dateFormat
     readonly property string fontFamily: adapter.fontFamily
     readonly property string fontSans: adapter.fontSans
-    readonly property string fontDisplay: adapter.fontDisplay
     readonly property bool frameEnabled: adapter.frameEnabled
     readonly property int frameThickness: adapter.frameThickness
     readonly property int workspaces: adapter.workspaces
@@ -46,15 +44,24 @@ Singleton {
     readonly property string recordingDir: Paths.expand(adapter.recordingDir)
     readonly property bool recordAudio: adapter.recordAudio
     readonly property bool clipboardHistory: adapter.clipboardHistory
+    readonly property bool desktopWidgets: adapter.desktopWidgets
+    readonly property var desktopLayout: adapter.desktopLayout
     readonly property bool desktopClock: adapter.desktopClock
     readonly property string desktopClockPosition: adapter.desktopClockPosition
     readonly property bool desktopVisualizer: adapter.desktopVisualizer
+    readonly property bool desktopLyrics: adapter.desktopLyrics
+    readonly property var lockLayout: adapter.lockLayout
+    readonly property real lockBlur: adapter.lockBlur
+    readonly property real lockDim: adapter.lockDim
+    readonly property string lockWallpaper: adapter.lockWallpaper ? Paths.expand(adapter.lockWallpaper) : ""
     readonly property bool notifsInFullscreen: adapter.notifsInFullscreen
     readonly property bool idleInhibitMedia: adapter.idleInhibitMedia
     readonly property bool updateCheck: adapter.updateCheck
     readonly property int focusMinutes: adapter.focusMinutes
     readonly property int breakMinutes: adapter.breakMinutes
     readonly property bool lyricsEnabled: adapter.lyricsEnabled
+    readonly property bool lyricsWords: adapter.lyricsWords
+    readonly property bool lyricsRomanize: adapter.lyricsRomanize
     readonly property bool usageEnabled: adapter.usageEnabled
     readonly property int usageIdleMinutes: adapter.usageIdleMinutes
     readonly property int usageRetentionDays: adapter.usageRetentionDays
@@ -96,17 +103,16 @@ Singleton {
         JsonAdapter {
             id: adapter
 
-            property int barHeight: 40
-            property bool barShowTitle: true
+            // "id" atau "en"; daftarnya di utils/I18n.qml
+            property string language: "id"
+            property int barHeight: 36
             property bool barShowTray: true
             property string clockFormat: "hh:mm"
-            property string dateFormat: "ddd, dd MMM"
-            // Font mono untuk label dan angka kecil; sans untuk teks lain; display (dot-matrix) untuk angka besar
+            // Font untuk kode (perintah, path); teks biasa memakai fontSans
             property string fontFamily: "Space Mono"
             property string fontSans: "Space Grotesk"
-            property string fontDisplay: "Doto"
             // Bingkai di sekeliling layar tempat drawer menempel
-            property bool frameEnabled: true
+            property bool frameEnabled: false
             property int frameThickness: 8
             property int workspaces: 5
             property string wallpaperDir: "~/Pictures/Wallpapers"
@@ -123,7 +129,7 @@ Singleton {
             // Detik sebelum popup notifikasi hilang
             property int notifTimeout: 5
             property bool cavaEnabled: true
-            // Lagu yang diputar di bar (kiri jam)
+            // Cover lagu yang diputar di sebelah jam
             property bool barShowMedia: true
             // Popout saat kursor di atas ikon bar
             property bool barPopouts: true
@@ -142,11 +148,21 @@ Singleton {
             property bool recordAudio: false
             // Riwayat clipboard lewat cliphist
             property bool clipboardHistory: true
-            // Widget di atas wallpaper
-            property bool desktopClock: true
-            // "kiri bawah", "kanan bawah", "kiri atas", "tengah"
+            // Widget di atas wallpaper; bentuk daftarnya dijelaskan di utils/DesktopLayout.js
+            property bool desktopWidgets: false
+            property var desktopLayout: []
+            // Setting lama, hanya dibaca untuk dipindahkan ke desktopLayout (services/DesktopWidgets.qml)
+            property bool desktopClock: false
             property string desktopClockPosition: "kiri bawah"
-            property bool desktopVisualizer: true
+            property bool desktopVisualizer: false
+            property bool desktopLyrics: false
+            // Elemen lockscreen; kosong = gaya "Tenang". Bentuknya dijelaskan di utils/LockLayout.js
+            property var lockLayout: []
+            // 0..1
+            property real lockBlur: 1
+            property real lockDim: 0.5
+            // Kosong = ikut wallpaper desktop
+            property string lockWallpaper: ""
             // Popup notifikasi tetap muncul di atas window fullscreen (kritis selalu muncul)
             property bool notifsInFullscreen: false
             // Jangan kunci/matikan layar selama ada lagu atau video yang diputar
@@ -156,8 +172,12 @@ Singleton {
             // Pomodoro: menit fokus dan istirahat
             property int focusMinutes: 25
             property int breakMinutes: 5
-            // Lirik tersinkron dari lrclib.net di tab Media
+            // Lirik tersinkron dari lrclib.net di panel Musik
             property bool lyricsEnabled: true
+            // Waktu per kata dari NetEase (music.163.com)
+            property bool lyricsWords: true
+            // Lirik beraksara lain ditulis dengan huruf latin (mecab untuk Jepang, uconv untuk yang lain)
+            property bool lyricsRomanize: true
             // Hanya aplikasi yang fokus; tidak menyimpan judul jendela atau URL.
             property bool usageEnabled: true
             property int usageIdleMinutes: 2

@@ -4,7 +4,7 @@ import qs.components
 import qs.utils
 
 // Judul grup setting
-Caption {
+Heading {
     property string title: ""
 
     Layout.fillWidth: true

@@ -5,37 +5,36 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Tiga tombol power profile; yang aktif melebar, terisi netral, dengan ikon dan label aksen.
-ColumnLayout {
+// Pilihan power profile dalam satu baris; yang aktif diberi latar.
+StyledRect {
     id: root
 
     readonly property var profiles: [
         {
             value: PowerProfile.PowerSaver,
             icon: "energy_savings_leaf",
-            label: "Hemat"
+            label: I18n.tr("Hemat")
         },
         {
             value: PowerProfile.Balanced,
             icon: "balance",
-            label: "Seimbang"
+            label: I18n.tr("Seimbang")
         },
         {
             value: PowerProfile.Performance,
             icon: "bolt",
-            label: "Performa"
+            label: I18n.tr("Performa")
         }
     ]
 
-    spacing: Appearance.spacing.small
-
-    Caption {
-        text: "Power profile"
-    }
+    implicitHeight: 40
+    radius: height / 2
+    color: Appearance.colors.surfaceContainer
 
     RowLayout {
-        Layout.fillWidth: true
-        spacing: 4
+        anchors.fill: parent
+        anchors.margins: 3
+        spacing: 0
 
         Repeater {
             model: root.profiles
@@ -46,23 +45,13 @@ ColumnLayout {
                 required property var modelData
                 readonly property bool isActive: Battery.profile === modelData.value
                 readonly property bool usable: modelData.value !== PowerProfile.Performance || Battery.hasPerformance
-                readonly property color ink: isActive ? Appearance.colors.secondaryContainerText : Appearance.colors.text
 
                 Layout.fillWidth: true
-                Layout.preferredWidth: isActive ? 140 : 90
-                implicitHeight: 40
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
                 radius: height / 2
-                color: isActive ? Appearance.colors.secondaryContainer : "transparent"
-                border.width: isActive ? 0 : 1
-                border.color: Appearance.colors.hairline
+                color: isActive ? Appearance.colors.surfaceContainerHighest : "transparent"
                 opacity: usable ? 1 : 0.38
-
-                Behavior on Layout.preferredWidth {
-                    Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                    }
-                }
 
                 Row {
                     anchors.centerIn: parent
@@ -72,21 +61,20 @@ ColumnLayout {
                         anchors.verticalCenter: parent.verticalCenter
                         text: btn.modelData.icon
                         fill: btn.isActive ? 1 : 0
-                        color: btn.ink
+                        font.pixelSize: Appearance.font.size.larger
+                        color: btn.isActive ? Appearance.colors.primary : Appearance.colors.textDim
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: btn.isActive
                         text: btn.modelData.label
-                        color: btn.ink
-                        font.weight: Font.Medium
+                        color: btn.isActive ? Appearance.colors.text : Appearance.colors.textDim
+                        font.pixelSize: Appearance.font.size.smaller
                     }
                 }
 
                 StateLayer {
                     disabled: !btn.usable
-                    color: btn.ink
                     onClicked: Battery.setProfile(btn.modelData.value)
                 }
             }

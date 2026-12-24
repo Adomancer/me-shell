@@ -15,11 +15,11 @@ Singleton {
 
     function toggle(): void {
         if (!available) {
-            Toaster.show("error", "hyprsunset tidak ada", "Install hyprsunset untuk lampu malam", "");
+            Toaster.show("error", I18n.tr("hyprsunset tidak ada"), I18n.tr("Install hyprsunset untuk lampu malam"), "");
             return;
         }
         enabled = !enabled;
-        Toaster.show(enabled ? "nightlight" : "light_mode", enabled ? "Lampu malam menyala" : "Lampu malam mati", enabled ? `${Config.nightLightTemp} K` : "", "");
+        Toaster.show(enabled ? "nightlight" : "light_mode", enabled ? I18n.tr("Lampu malam menyala") : I18n.tr("Lampu malam mati"), enabled ? `${Config.nightLightTemp} K` : "", "");
     }
 
     Process {

@@ -38,10 +38,10 @@ ColumnLayout {
             title: modelData.name || modelData.address
             subtitle: {
                 if (modelData.pairing)
-                    return "Memasangkan...";
+                    return I18n.tr("Memasangkan...");
                 if (modelData.connected)
-                    return modelData.batteryAvailable ? `Tersambung · ${Math.round(modelData.battery * 100)}%` : "Tersambung";
-                return modelData.paired ? "Dipasangkan" : "Tersedia";
+                    return modelData.batteryAvailable ? I18n.tr("Tersambung, baterai %1%", Math.round(modelData.battery * 100)) : I18n.tr("Tersambung");
+                return modelData.paired ? I18n.tr("Dipasangkan") : I18n.tr("Tersedia");
             }
             active: modelData.connected
             busy: connecting || modelData.pairing
@@ -54,7 +54,7 @@ ColumnLayout {
         Layout.topMargin: Appearance.spacing.small
         visible: !BluetoothService.enabled || BluetoothService.all.length === 0
         horizontalAlignment: Text.AlignHCenter
-        text: !BluetoothService.available ? "Tidak ada adapter Bluetooth" : !BluetoothService.enabled ? "Bluetooth mati" : "Belum ada perangkat"
+        text: !BluetoothService.available ? I18n.tr("Tidak ada adapter Bluetooth") : !BluetoothService.enabled ? I18n.tr("Bluetooth mati") : I18n.tr("Belum ada perangkat")
         color: Appearance.colors.textDim
     }
 
@@ -65,7 +65,7 @@ ColumnLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: BluetoothService.discovering ? "Mencari perangkat..." : `${BluetoothService.devices.length} tersambung`
+            text: BluetoothService.discovering ? I18n.tr("Mencari perangkat...") : I18n.tr("%1 tersambung", BluetoothService.devices.length)
             color: Appearance.colors.textDim
             font.pixelSize: Appearance.font.size.small
         }
@@ -73,7 +73,7 @@ ColumnLayout {
         TextButton {
             type: "text"
             icon: BluetoothService.discovering ? "stop" : "search"
-            text: BluetoothService.discovering ? "Berhenti" : "Cari"
+            text: BluetoothService.discovering ? I18n.tr("Berhenti") : I18n.tr("Cari")
             onClicked: BluetoothService.setDiscovering(!BluetoothService.discovering)
         }
     }

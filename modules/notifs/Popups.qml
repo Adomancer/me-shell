@@ -23,7 +23,7 @@ Item {
         width: 380
         height: contentHeight
         interactive: false
-        spacing: Appearance.spacing.normal
+        spacing: Appearance.spacing.small
 
         model: ScriptModel {
             values: root.active ? Notifs.popups : []
@@ -33,35 +33,16 @@ Item {
             id: card
 
             required property var modelData
-            required property int index
 
             width: ListView.view.width
             notif: modelData
-            // Sudah di atas permukaan pojok; tanpa kotak kedua
-            background: "transparent"
-            progress: critical ? -1 : 1
+            background: Appearance.colors.surfaceContainer
 
-            // Hitung mundur; berhenti selama kursor di atas kartu
-            NumberAnimation on progress {
-                running: !card.critical
-                paused: card.hovered
-                from: 1
-                to: 0
-                duration: Config.notifTimeout * 1000
-                onFinished: Notifs.dismissPopup(card.modelData)
-            }
-
-            // Pemisah antar popup
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: Appearance.padding.normal
-                anchors.rightMargin: Appearance.padding.normal
-                anchors.top: parent.bottom
-                anchors.topMargin: list.spacing / 2
-                visible: card.index < list.count - 1
-                height: 1
-                color: Appearance.colors.hairline
+            // Ditahan selama kursor di atas kartu; yang penting tidak hilang sendiri
+            Timer {
+                running: !card.critical && !card.hovered
+                interval: Config.notifTimeout * 1000
+                onTriggered: Notifs.dismissPopup(card.modelData)
             }
         }
 
@@ -70,8 +51,8 @@ Item {
                 property: "x"
                 from: list.width
                 to: 0
-                duration: Appearance.anim.durations.expressiveDefault
-                easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                duration: Appearance.anim.durations.normal
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
             }
             Anim {
                 property: "opacity"
@@ -97,8 +78,8 @@ Item {
         displaced: Transition {
             Anim {
                 property: "y"
-                duration: Appearance.anim.durations.expressiveDefault
-                easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                duration: Appearance.anim.durations.normal
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
             }
             // Item yang tergeser di tengah animasi masuk langsung dirapikan
             Anim {

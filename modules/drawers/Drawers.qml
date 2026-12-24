@@ -14,10 +14,9 @@ import qs.modules.panel
 import qs.modules.launcher
 import qs.modules.session
 import qs.modules.notifs
-import qs.modules.osd
 import qs.modules.overview
 import qs.modules.settings
-import qs.modules.utilities
+import qs.modules.toasts
 
 // Satu window transparan per monitor. Bar, bingkai layar, dan semua drawer digambar sebagai satu
 // bentuk menyatu; drawer tumbuh dari tepi bingkai. Input hanya ditangkap di area yang terlihat (mask).
@@ -33,20 +32,19 @@ Scope {
     readonly property bool grabbing: active !== "" && !DrawerState.hoverOpened
     readonly property bool focused: (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
     readonly property int frame: Appearance.frame.thickness
+    // Tepi bawah bar; 0 saat bar disembunyikan
+    property real barHeight: DrawerState.barHidden ? 0 : Config.barHeight
+
+    Behavior on barHeight {
+        Anim {}
+    }
     // Kursor masih di pemicu atau di drawer yang dibuka dengan hover. Satu nilai gabungan supaya
     // pindah dari pemicu ke drawer tidak sempat dianggap "keluar".
-    readonly property bool hoverInside: bar.clockHovered || cornerZone.containsMouse || dash.hovered || utilities.hovered
+    readonly property bool hoverInside: bar.clockHovered || center.hovered
 
     onHoverInsideChanged: {
         if (DrawerState.hoverOpened && root.here)
             hoverInside ? DrawerState.hoverHold() : DrawerState.hoverLeave();
-    }
-
-    // Zona hover di bingkai (ikut mask input). Nonaktif kalau hoverOpen dimatikan.
-    component HotZone: MouseArea {
-        enabled: Config.hoverOpen
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
     }
 
     // Window kosong yang hanya memesan ruang (exclusive zone) untuk bar dan bingkai
@@ -60,7 +58,7 @@ Scope {
     }
 
     Exclusion {
-        exclusiveZone: Config.barHeight
+        exclusiveZone: DrawerState.barHidden ? root.frame : Config.barHeight
         anchors.top: true
         anchors.left: true
         anchors.right: true
@@ -107,16 +105,16 @@ Scope {
                     item: bar
                 },
                 Region {
-                    item: dash
+                    item: center
+                },
+                Region {
+                    item: side
                 },
                 Region {
                     item: launcher
                 },
                 Region {
                     item: session
-                },
-                Region {
-                    item: osd
                 },
                 Region {
                     item: popups
@@ -131,33 +129,20 @@ Scope {
                     item: popout
                 },
                 Region {
-                    item: utilities
+                    item: toasts
                 },
                 Region {
                     item: overview
-                },
-                Region {
-                    item: cornerZone
-                },
-                Region {
-                    item: edgeZone
                 }
             ]
         }
 
-        // Hover jam sebentar = dashboard; pojok kanan bawah = utilitas; tepi kanan = slider OSD
+        // Kursor diam sebentar di jam = panel Hari ini
         Timer {
-            id: dashHover
+            id: clockHover
 
             interval: 250
-            onTriggered: DrawerState.hoverOpen("panel", root.modelData.name)
-        }
-
-        Timer {
-            id: cornerHover
-
-            interval: 150
-            onTriggered: DrawerState.hoverOpen("utilities", root.modelData.name)
+            onTriggered: DrawerState.hoverOpen("today", root.modelData.name)
         }
 
         Connections {
@@ -165,33 +150,13 @@ Scope {
 
             function onClockHoveredChanged(): void {
                 if (bar.clockHovered && Config.hoverOpen && DrawerState.active === "")
-                    dashHover.restart();
+                    clockHover.restart();
                 else
-                    dashHover.stop();
+                    clockHover.stop();
             }
         }
 
-        HotZone {
-            id: cornerZone
-
-            x: win.width - width
-            y: win.height - height
-            width: 160
-            height: Math.max(root.frame, 2)
-            onContainsMouseChanged: containsMouse && DrawerState.active === "" ? cornerHover.restart() : cornerHover.stop()
-        }
-
-        HotZone {
-            id: edgeZone
-
-            x: win.width - width
-            y: Math.round(win.height / 3)
-            width: Math.max(root.frame, 2)
-            height: Math.round(win.height / 3)
-            onContainsMouseChanged: containsMouse ? OsdState.peek() : OsdState.release()
-        }
-
-        // Kafein atau media yang diputar: tahan idle (juga untuk hypridle kalau dipakai)
+        // Mode Tetap menyala atau media yang diputar: tahan idle (juga untuk hypridle kalau dipakai)
         IdleInhibitor {
             window: win
             enabled: Idle.holding
@@ -223,15 +188,18 @@ Scope {
                 Frame {
                     screenWidth: win.width
                     screenHeight: win.height
-                    barHeight: Config.barHeight
+                    barHeight: root.barHeight
                 }
                 PanelShape {
-                    wrapper: dash
+                    wrapper: center
                     edge: "top"
+                }
+                CornerShape {
+                    wrapper: side
                 }
                 PanelShape {
                     wrapper: launcher
-                    edge: "bottom"
+                    edge: "top"
                 }
                 PanelShape {
                     wrapper: overview
@@ -241,44 +209,111 @@ Scope {
                     wrapper: session
                     edge: "right"
                 }
-                PanelShape {
-                    wrapper: osd
-                    edge: "right"
-                }
                 CornerShape {
                     wrapper: popups
                 }
                 PanelShape {
-                    wrapper: popout
+                    wrapper: popout.cornered ? nowhere : popout
                     edge: "top"
                 }
                 CornerShape {
-                    wrapper: utilities
+                    wrapper: popout.cornered ? popout : nowhere
+                }
+                CornerShape {
+                    wrapper: toasts
                     edge: "bottom"
                 }
             }
         }
 
+        // Pasangan kosong untuk bentuk popout yang sedang tidak dipakai
+        Item {
+            id: nowhere
+
+            x: -100
+        }
+
         Bar {
             id: bar
 
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
+            y: root.barHeight - height
+            width: parent.width
             window: win
+            focused: root.focused
         }
 
+        Component {
+            id: todayPanel
+
+            TodayPanel {}
+        }
+        Component {
+            id: musicPanel
+
+            MusicPanel {}
+        }
+        Component {
+            id: focusPanel
+
+            FocusPanel {}
+        }
+        Component {
+            id: usagePanel
+
+            UsagePanel {}
+        }
+        Component {
+            id: systemPanel
+
+            SystemPanel {}
+        }
+        Component {
+            id: notifsPanel
+
+            NotifsPanel {}
+        }
+
+        // Panel di bawah jam
         Wrapper {
-            id: dash
+            id: center
 
             edge: "top"
-            shown: root.active === "panel"
+            shown: DrawerState.centerPanels.includes(root.active)
             x: Math.round((parent.width - width) / 2)
-            y: Config.barHeight
+            y: root.barHeight
 
             LazyContent {
-                wrapper: dash
-                sourceComponent: ControlPanel {}
+                wrapper: center
+                sourceComponent: PanelHost {
+                    maxHeight: win.height - root.barHeight - root.frame - Appearance.spacing.huge
+                    pages: ({
+                            today: todayPanel,
+                            music: musicPanel,
+                            focus: focusPanel,
+                            usage: usagePanel
+                        })
+                }
+            }
+        }
+
+        // Panel di pojok kanan atas
+        Wrapper {
+            id: side
+
+            edge: "top"
+            shown: DrawerState.sidePanels.includes(root.active)
+            x: parent.width - root.frame - width
+            y: root.barHeight
+
+            LazyContent {
+                wrapper: side
+                sourceComponent: PanelHost {
+                    maxHeight: win.height - root.barHeight - root.frame - Appearance.spacing.huge
+                    pages: ({
+                            system: systemPanel,
+                            notifs: notifsPanel
+                        })
+                }
             }
         }
 
@@ -288,7 +323,7 @@ Scope {
             edge: "top"
             shown: root.active === "overview"
             x: Math.round((parent.width - width) / 2)
-            y: Config.barHeight
+            y: root.barHeight
 
             LazyContent {
                 wrapper: overview
@@ -302,10 +337,11 @@ Scope {
         Wrapper {
             id: launcher
 
-            edge: "bottom"
+            edge: "top"
+            instant: true
             shown: root.active === "launcher"
             x: Math.round((parent.width - width) / 2)
-            y: parent.height - root.frame - height
+            y: root.barHeight
 
             LazyContent {
                 wrapper: launcher
@@ -328,23 +364,13 @@ Scope {
         }
 
         Wrapper {
-            id: osd
-
-            edge: "right"
-            shown: OsdState.shown && root.focused && root.active !== "session"
-            x: parent.width - root.frame - width
-            y: Math.round((parent.height - height) / 2)
-
-            Osd {}
-        }
-
-        Wrapper {
             id: popups
 
             edge: "top"
-            shown: list.count > 0
+            // Panel di pojok yang sama menggantikannya
+            shown: list.count > 0 && !side.shown
             x: parent.width - root.frame - width
-            y: Config.barHeight
+            y: root.barHeight
 
             Popups {
                 id: list
@@ -353,7 +379,7 @@ Scope {
             }
         }
 
-        // Popout bar: turun dari bar di bawah ikon yang di-hover. Titik tengahnya meluncur dengan pegas
+        // Popout bar: turun dari bar di bawah ikon yang di-hover. Titik tengahnya meluncur
         // saat kursor pindah ikon, ukurannya ikut halaman yang tampil.
         Wrapper {
             id: popout
@@ -362,33 +388,34 @@ Scope {
 
             edge: "top"
             shown: Config.barPopouts && DrawerState.popout !== "" && DrawerState.popoutScreen === root.modelData.name
-            x: Math.round(Math.max(root.frame + Appearance.frame.rounding, Math.min(win.width - root.frame - Appearance.frame.rounding - width, cx - width / 2)))
-            y: Config.barHeight
+            // Dekat tepi kanan popout menempel ke pojok, tidak menyisakan celah sempit
+            readonly property bool cornered: cx + width / 2 > win.width - root.frame - Appearance.frame.rounding * 2
+
+            x: cornered ? win.width - root.frame - width : Math.round(Math.max(root.frame + Appearance.frame.rounding, cx - width / 2))
+            y: root.barHeight
 
             Behavior on cx {
                 enabled: popout.visible
 
                 Anim {
-                    duration: Appearance.anim.durations.expressiveDefault
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.normal
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
 
             Popouts {}
         }
 
-        // Pojok kanan bawah: toast dari shell, plus panel utilitas saat dibuka
+        // Pojok kanan bawah: kabar singkat dari shell
         Wrapper {
-            id: utilities
+            id: toasts
 
             edge: "bottom"
-            shown: root.active === "utilities" || (Toaster.toasts.length > 0 && root.focused)
+            shown: Toaster.toasts.length > 0 && root.focused
             x: parent.width - root.frame - width
             y: parent.height - root.frame - height
 
-            UtilitiesDrawer {
-                open: root.active === "utilities"
-            }
+            ToastList {}
         }
 
         SettingsWindow {

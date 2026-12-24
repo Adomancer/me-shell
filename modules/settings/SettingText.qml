@@ -2,7 +2,7 @@ import QtQuick
 import qs.components
 import qs.utils
 
-// Kolom teks; disimpan saat Enter atau fokus pindah. Garis bawah menebal saat aktif.
+// Kolom teks; disimpan saat Enter atau fokus pindah. 
 StyledRect {
     id: root
 
@@ -12,7 +12,9 @@ StyledRect {
     signal committed(string value)
 
     implicitWidth: 260
-    implicitHeight: 40
+    implicitHeight: 36
+    radius: height / 2
+    color: input.activeFocus ? Appearance.colors.surfaceContainerHigh : Appearance.colors.surfaceContainer
 
     TextInput {
         id: input
@@ -23,7 +25,7 @@ StyledRect {
         verticalAlignment: TextInput.AlignVCenter
         text: root.value
         color: Appearance.colors.text
-        font.family: Appearance.font.family.mono
+        font.family: Appearance.font.family.sans
         font.pixelSize: Appearance.font.size.normal
         selectByMouse: true
         selectionColor: Appearance.colors.primary
@@ -32,6 +34,7 @@ StyledRect {
         onEditingFinished: root.committed(text)
         cursorDelegate: Rectangle {
             width: 2
+            visible: input.activeFocus
             color: Appearance.colors.primary
         }
     }
@@ -43,19 +46,5 @@ StyledRect {
         visible: input.text === "" && !input.activeFocus
         text: root.placeholder
         color: Appearance.colors.textDim
-    }
-
-    StyledRect {
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: input.activeFocus ? parent.width : parent.width - 2
-        height: input.activeFocus ? 2 : 1
-        color: input.activeFocus ? Appearance.colors.primary : Appearance.colors.outline
-
-        Behavior on height {
-            Anim {
-                duration: Appearance.anim.durations.small
-            }
-        }
     }
 }

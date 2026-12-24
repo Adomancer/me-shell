@@ -5,7 +5,7 @@
 
 # me-shell
 
-A Hyprland desktop shell written in [Quickshell](https://quickshell.org), dressed in the monochrome look of Nothing and Teenage Engineering.
+A calm Hyprland desktop shell written in [Quickshell](https://quickshell.org): one quiet bar, one panel per task, and a dot-matrix clock that turns into whatever just changed.
 
 [![Stars](https://img.shields.io/github/stars/Adomancer/me-shell?style=for-the-badge&labelColor=18120c&color=f8bb71)](https://github.com/Adomancer/me-shell/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Adomancer/me-shell?style=for-the-badge&labelColor=18120c&color=f8bb71)](https://github.com/Adomancer/me-shell/commits/main)
@@ -14,7 +14,7 @@ A Hyprland desktop shell written in [Quickshell](https://quickshell.org), dresse
 
 [Screenshots](#screenshots) · [Features](#features) · [Install](#install) · [Keybinds](#keybinds) · [Configuration](#configuration) · [Credits](#credits) · [License](#license)
 
-![Dashboard](.github/screenshots/hero.webp)
+![Today panel](.github/screenshots/hero.webp)
 
 </div>
 
@@ -22,15 +22,14 @@ A Hyprland desktop shell written in [Quickshell](https://quickshell.org), dresse
 
 me-shell replaces the bar, notification daemon, launcher, lockscreen, idle daemon, and polkit agent of a Hyprland setup with one Quickshell config.
 
-The structure and motion come from [Caelestia](https://github.com/caelestia-dots/shell): the bar and every panel are drawn as one shape with the screen frame, and panels grow out of the screen edge on springs. The look is my own take on Nothing and Teenage Engineering:
+The bar stays almost empty: workspaces, the clock, and status icons. Everything else is one key away, in a panel that does one job and grows out of the bar as part of the same shape. That structure comes from [Caelestia](https://github.com/caelestia-dots/shell).
 
-- no boxes, just spacing and thin dividers
-- big numbers in a dot-matrix font (Doto)
-- segmented sliders and dot rings instead of plain bars
-- one accent color, picked from your wallpaper
+The one showy part is the clock. Its dots rearrange themselves into the volume, the brightness, a timer, a recording, or the title of the next song, then go back to being a clock. There is no separate OSD.
+
+Colors come from your wallpaper: warm neutrals and a single accent, which only marks what is active or clickable.
 
 > [!NOTE]
-> Tested on Fedora 44 (Hyprland 0.56, Quickshell 0.3) in a VM. Real laptops, multi-monitor, and Arch have not been tested yet, so expect rough edges. The interface text is in Indonesian for now.
+> Tested on Fedora 44 with Hyprland 0.57 and a Lua config, Quickshell 0.3, and matugen 4. Arch, the older `hyprland.conf` format, and multi-monitor setups have had little testing, so expect rough edges. Everything comes in English and Indonesian; the installer asks which one you want.
 
 ## Screenshots
 
@@ -40,71 +39,88 @@ The structure and motion come from [Caelestia](https://github.com/caelestia-dots
     <td><img src=".github/screenshots/lockscreen.webp" alt="Lockscreen"></td>
   </tr>
   <tr>
-    <td align="center">Launcher with mode tabs and a grid of your most used apps</td>
-    <td align="center">Bento lockscreen</td>
+    <td align="center">Launcher</td>
+    <td align="center">Lockscreen</td>
   </tr>
   <tr>
-    <td><img src=".github/screenshots/terminal.webp" alt="Terminal"></td>
-    <td><img src=".github/screenshots/wallpapers.webp" alt="Wallpaper picker"></td>
-  </tr>
-  <tr>
-    <td align="center">kitty and starship, themed from the wallpaper</td>
-    <td align="center">Wallpaper picker</td>
-  </tr>
-  <tr>
-    <td><img src=".github/screenshots/media.webp" alt="Media"></td>
-    <td><img src=".github/screenshots/utilities.webp" alt="Notifications and utilities"></td>
-  </tr>
-  <tr>
-    <td align="center">Media tab with a dot-matrix visualizer</td>
-    <td align="center">Notifications and the utilities panel</td>
-  </tr>
-  <tr>
+    <td><img src=".github/screenshots/lock-editor.webp" alt="Lockscreen editor with a live preview and a list of elements"></td>
     <td><img src=".github/screenshots/session.webp" alt="Power menu"></td>
-    <td><img src=".github/screenshots/settings.webp" alt="Settings"></td>
   </tr>
   <tr>
-    <td align="center">Power menu with hold-to-confirm</td>
-    <td align="center">Settings</td>
+    <td align="center">Lockscreen editor</td>
+    <td align="center">Power menu</td>
+  </tr>
+  <tr>
+    <td><img src=".github/screenshots/media.webp" alt="Music with synced lyrics"></td>
+    <td><img src=".github/screenshots/focus.webp" alt="Focus timer, tasks, and app usage"></td>
+  </tr>
+  <tr>
+    <td align="center">Music with synced lyrics</td>
+    <td align="center">Focus timer, tasks, and app usage</td>
+  </tr>
+  <tr>
+    <td><img src=".github/screenshots/system.webp" alt="System panel"></td>
+    <td><img src=".github/screenshots/notifs.webp" alt="Notifications"></td>
+  </tr>
+  <tr>
+    <td align="center">System panel</td>
+    <td align="center">Notifications</td>
+  </tr>
+  <tr>
+    <td><img src=".github/screenshots/wallpapers.webp" alt="Wallpaper picker"></td>
+    <td><img src=".github/screenshots/terminal.webp" alt="kitty and starship, themed from the wallpaper"></td>
+  </tr>
+  <tr>
+    <td align="center">Wallpaper picker</td>
+    <td align="center">kitty and starship, themed from the wallpaper</td>
   </tr>
 </table>
 
 ## Features
 
-**Bar and panels**
+**Bar**
 
-- Bar with workspaces, the active window, now playing, clock, tray, and status icons
-- Hover popouts under the bar icons: Wi-Fi (with a password field), Bluetooth pairing, audio output and per-app volume, battery and power profiles, a live window preview, and media controls
-- Control panel that drops from the clock, with five tabs: dashboard, media with a cava visualizer, performance, weather, and notifications grouped by app
-- Utilities panel in the bottom right corner: caffeine, game mode, do not disturb, night light, screenshot, screen recording, color picker, mic, and power profiles
+- Workspaces, clock, tray, and status icons. The cover of the current song, a running timer, or a recording shows up next to the clock only while there is one
+- Popouts under the icons, on hover or by keybind: Wi-Fi (with a password field), Bluetooth pairing, audio output and per-app volume, battery and power profiles, media controls
+- `SUPER + A` hides the bar; panels still open
+
+**Panels**
+
+- Today: calendar, weather, and your next tasks
+- Music: cover, controls, synced lyrics, and a cava visualizer that doubles as the song position. Words light up as they are sung when the song has word timing. Lyrics come from [lrclib.net](https://lrclib.net), and YouTube titles like "Artist - Song (Official Video)" are cleaned up before searching. Word timing comes from NetEase, shifted to match the recording you are playing, so it also fits music videos with a long intro. Many songs, Indonesian ones included, only have line timing. Lyrics in Japanese, Korean, Chinese, Cyrillic, and other scripts are shown in Latin letters. The song position is measured to a fraction of a second, because Firefox only reports whole seconds. Click a line to jump to it; hover the lyrics to shift them when a video starts late
+- System: volume, brightness, toggles (mic, do not disturb, night light, keep awake, game mode, VPN), CPU, memory, disk, power profiles, and processes
+- Notifications: grouped by app
+- Focus: pomodoro timer, stopwatch, to-do list, and app usage for today, with the full history one click away
 - Workspace overview with live window previews; drag a window onto another workspace to move it
 
 **Launcher**
 
 - Opens on a grid of your most used apps; start typing to search
-- `Tab` or a prefix switches modes: `/` shell actions, `;` clipboard history, `.` emoji, `:` wallpapers, `=` calculator, `>` run a command
-- Typing a formula in app mode shows the answer right away; calculator results are drawn in big dot-matrix digits
+- Type `?` to list the other modes: `/` shell actions, `;` clipboard history, `.` emoji, `:` wallpapers, `=` calculator, `>` run a command. `Tab` cycles through them
 - App icons are monochrome until selected (can be turned off)
 
 **Lockscreen and session**
 
-- Bento grid lockscreen: clock with a seconds dot row, weather, calendar, media, system info, resources, and notifications
-- Tiles pop in one by one and fly out when you unlock; optional CRT shader
-- Power menu on the right edge: log out, restart, and power off only run after you hold the button until its dot ring fills
+- A lockscreen you arrange yourself. Pick from 15 elements (clock, date, password, greeting, music, visualizer, notifications, weather, calendar, tasks, focus timer, system, battery, power buttons, and a note), drag them onto a dot grid, and change their style and size. Four ready-made layouts to start from; optional CRT shader
+- Power menu: log out, restart, and power off only run after you hold them
 - Built-in idle handling (lock, screen off, suspend), so hypridle is not needed
 - Built-in polkit agent, so hyprpolkitagent or polkit-gnome are not needed
 
+**Desktop widgets**
+
+- Off by default. 14 kinds: clock, date, lyrics, music, visualizer, weather, calendar, tasks, focus timer, system, battery, greeting, picture, and note. Place any of them more than once
+- Drag to move, pull the corner to resize, and set the style, opacity, and background of each. Four ready-made layouts to start from
+- Buttons, lyric lines, and tasks can be clicked on the desktop. Right-click a widget to edit it
+
 **Everything else**
 
-- Notifications you can swipe away, with a dot countdown that pauses on hover
-- Volume and brightness OSD on the right edge that you can drag directly
-- Dot-matrix clock and audio visualizer on the desktop
-- Screenshot and screen recording with an area picker: hover a window to pick it, or drag a region
+- Screenshots, recording, color picking, and OCR with an area picker: hover a window to pick it, or drag a region. Screenshots can open straight in [satty](https://github.com/gabm/satty) for drawing on
 - Wallpaper rendering, with colors generated from it by matugen for the shell, kitty, and the starship prompt
-- App usage with daily totals, Monday–Sunday weekly summaries, a seven-day chart, and most-used apps
 - A settings window for everything, including keybinds
+- Indonesian and English, switched in settings without a restart
+- Off by default, in settings: a frame around the screen
 
-Some panels also open on hover: rest on the clock for the dashboard, the bottom right corner for utilities, and the right edge for the volume slider. Turn this off in settings if it gets in the way.
+Resting on the clock opens Today. Turn hover off in settings if it gets in the way.
 
 ## Install
 
@@ -114,32 +130,36 @@ One line, on Arch or Fedora:
 curl -fsSL https://raw.githubusercontent.com/Adomancer/me-shell/main/scripts/install.sh | bash
 ```
 
-The script asks once before installing packages. Then log in to Hyprland and the shell starts by itself.
+The installer asks for your language (English or Indonesian), then opens with a checklist of what to install, then runs without further questions, apart from your sudo password. Full output goes to `~/.local/state/me-shell/setup.log`. Then log in to Hyprland and the shell starts by itself.
 
 <details>
 <summary>What the installer does</summary>
 
-- Installs Hyprland (if missing), Quickshell, matugen, kitty, starship, and the rest: grim, wf-recorder, cliphist, hyprpicker, hyprsunset, cava, and friends. On Fedora, Hyprland, Quickshell, and starship come from COPR.
-- Downloads Material Symbols, Rubik, Doto, Space Grotesk, and Space Mono to `~/.local/share/fonts/me-shell`.
+- Installs Hyprland (if missing), Quickshell, matugen, kitty, starship, and the rest: grim, satty, wf-recorder, cliphist, hyprpicker, hyprsunset, cava, MeCab and ICU (lyrics in Latin letters), and friends. On Fedora, Hyprland, Quickshell, and starship come from COPR.
+- Downloads Material Symbols, Space Grotesk, and Space Mono to `~/.local/share/fonts/me-shell`.
 - Clones the repo to `~/.local/share/me-shell` and adds the `me-shell` command to `~/.local/bin`.
-- Creates `~/.config/me-shell/hypr/` and adds one `source` line to your `hyprland.conf`, with a backup. If you have no `hyprland.conf`, it writes a minimal one.
+- Creates `~/.config/me-shell/hypr/` and adds one line to your `hyprland.lua` or `hyprland.conf`, with a backup. If you have neither, it writes a minimal one.
 - Adds the me-shell style to `kitty.conf` and turns on starship in your `.bashrc`, `.zshrc`, or `config.fish`, with backups.
-- Offers to disable Waybar, swaync, mako, dunst, hypridle, and other polkit agents if it finds them in your config, since they clash.
+- Offers to disable Waybar, swaync, mako, dunst, hypridle, serpantinum, and other polkit agents if it finds them in your config, since they clash.
+- Starts the shell and reports any error Hyprland has with the new config.
 
 </details>
 
 If you install from a live USB, run `passwd` first. The live user has no password, so the lockscreen cannot be unlocked otherwise.
 
+Run `me-shell` on its own for a menu, or use a command directly:
+
 ```
-me-shell update      pull the latest version and restart
+me-shell update      pull the latest version, install packages it newly needs, and restart
 me-shell restart     restart the shell
 me-shell log         run in the terminal and save a log (for bug reports)
+me-shell off         go back to the shell you had before, keep me-shell installed
 me-shell uninstall   detach from Hyprland and restore what was disabled
 ```
 
 ## Keybinds
 
-The defaults follow [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots). Hyprland files are split like this:
+Hyprland files are split like this. With a Lua config the same files end in `.lua`:
 
 ```
 ~/.config/me-shell/hypr/
@@ -154,24 +174,33 @@ The defaults follow [JaKooLit](https://github.com/JaKooLit/Hyprland-Dots). Hyprl
 | Keys | Action |
 |---|---|
 | `SUPER + D` | Launcher |
+| `SUPER + C` | Clipboard history |
 | `SUPER + W` | Wallpapers |
-| `SUPER + V` | Clipboard history |
 | `SUPER + .` | Emoji |
-| `SUPER + SHIFT + E` | Control panel |
+| `SUPER + S` | Today: calendar, weather, tasks |
+| `SUPER + M` | Music |
+| `SUPER + B` | System and quick toggles |
+| `SUPER + T` | Focus: timer, tasks, app usage |
 | `SUPER + SHIFT + N` | Notifications |
-| `SUPER + A` | Utilities |
+| `SUPER + N` | Network |
+| `SUPER + V` | Audio |
+| `SUPER + A` | Hide or show the bar |
 | `SUPER + Tab` | Workspace overview |
-| `SUPER + I` | Settings |
-| `SUPER + SHIFT + S` | Screenshot a window or area |
-| `Print` | Screenshot the whole screen |
+| `SUPER + H` | Settings |
+| `SUPER + /` | List of keybinds |
+| `Print` | Screenshot a window or area; add `SHIFT` to edit it |
+| `SUPER + Print` | Screenshot the whole screen; add `SHIFT` to edit it |
 | `SUPER + SHIFT + R` | Start or stop recording |
 | `SUPER + SHIFT + C` | Pick a color from the screen |
+| `SUPER + SHIFT + T` | Copy text from the screen (OCR) |
 | `CTRL + ALT + P` | Power menu |
-| `CTRL + ALT + L` | Lock |
+| `SUPER + L` | Lock |
+| `SUPER + R` | Restart the shell |
+| `SUPER + 1` to `0` | Go to a workspace; add `SHIFT` to move the window there |
 
 </details>
 
-Volume, mic, media, and brightness keys work out of the box. Every bind can be changed in Settings, Keybind page, then "Terapkan keybind" (apply). Coming from JaKooLit, remove the old binds that call rofi, wlogout, swaync, and the volume, media, screenshot, and clipboard scripts so nothing fires twice.
+Volume, mic, media, and brightness keys work out of the box. Every bind can be changed in Settings, Keybind page, then "Apply keybinds". While me-shell is active its binds replace yours on the same keys; `me-shell off` gives them back.
 
 Screenshots go to `~/Pictures/Screenshots` and are copied to the clipboard; recordings go to `~/Videos/Recordings`.
 
@@ -180,15 +209,16 @@ Screenshots go to `~/Pictures/Screenshots` and are copied to the clipboard; reco
 
 ## Configuration
 
-The easiest way is the settings window (`SUPER + I`). Changes are saved to `~/.config/me-shell/config.json` and apply right away. You can also edit the file by hand:
+The easiest way is the settings window (`SUPER + H`). Changes are saved to `~/.config/me-shell/config.json` and apply right away. You can also edit the file by hand:
 
 ```json
 {
+  "language": "en",
   "clockFormat": "hh:mm",
   "workspaces": 5,
   "wallpaperDir": "~/Pictures/Wallpapers",
   "renderWallpaper": true,
-  "launcherMonoIcons": true,
+  "monoIcons": true,
   "crtShader": false,
   "weatherLocation": "Jakarta"
 }
@@ -196,6 +226,10 @@ The easiest way is the settings window (`SUPER + I`). Changes are saved to `~/.c
 
 Every option is listed in [`utils/Config.qml`](utils/Config.qml).
 
+- To change the language, open Settings (`SUPER + H`); it is the first option on the first page (**Umum**, or **General**). In the config file, `language` is `id` or `en`; without it, the shell is in Indonesian. The `me-shell` command follows the same setting. The names in this README are the English ones.
+- To arrange the lockscreen, open Settings, Lockscreen page, then "Edit", or run `qs -c me-shell ipc call lock edit`. Changes save as you go and `Ctrl+Z` undoes them. The password field can be moved but not removed, and typing works even if the layout in the config is broken. The keys behind it are `lockLayout`, `lockBlur`, `lockDim`, and `lockWallpaper`.
+- To arrange the desktop widgets, open Settings, Desktop page, then "Edit", or run `qs -c me-shell ipc call widgets edit`. Arrow keys move the selected widget, `+` and `-` resize it, `Ctrl+D` duplicates it, `Delete` removes it, and `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo. The layout is the same on every monitor. The keys behind it are `desktopWidgets` and `desktopLayout`; the desktop clock, visualizer, and lyrics settings from 2.0 are converted on first start.
+- Lyrics send the song title and artist to lrclib.net and NetEase (music.163.com). Lyrics in other scripts are spelled in Latin letters on your computer, by `mecab` with the ipadic dictionary (Japanese) and `uconv` from ICU (everything else); without them the original script is shown. Set `lyricsWords` to `false` to skip NetEase, `lyricsRomanize` to `false` to keep the original script, or `lyricsEnabled` to `false` to turn lyrics off.
 - The profile picture comes from `~/.face`.
 - Weather comes from wttr.in. If `weatherLocation` is empty, it guesses from your IP.
 - If swww or hyprpaper already draws your wallpaper, set `renderWallpaper` to `false`.
@@ -204,25 +238,25 @@ Every option is listed in [`utils/Config.qml`](utils/Config.qml).
 
 ### App usage
 
-Open the control panel (`SUPER + SHIFT + E`) and select **Waktu**, or run:
+Open Focus (`SUPER + T`) and choose **History**, or run:
 
 ```sh
-qs -c me-shell ipc call drawers panel usage
+qs -c me-shell ipc call drawers toggle usage
 ```
 
-Usage counts the globally focused application, not background processes or every visible window. The period selector offers today, this week, last week, this month (**Bulan ini**), and last month (**Bulan lalu**), with previous-period totals and ranked app/category lists. Today's chart covers the trailing seven days; weekly charts run Monday–Sunday. History begins when tracking first runs; missing days are shown as zero, not reconstructed.
+Usage counts the globally focused application, not background processes or every visible window. The period selector offers today, this week, last week, this month, and last month, with previous-period totals and ranked app/category lists. Today's chart covers the trailing seven days; weekly charts run Monday–Sunday. History begins when tracking first runs; missing days are shown as zero, not reconstructed.
 
 Monthly views show the month's total, average per calendar day (including zero-usage days), a bar for each date, and app/category totals. Hover a daily bar to see its date and duration; future dates are dimmed. This month includes today, so today's partial usage can still grow. Comparisons use the first N days of both months, where N is the smaller of elapsed days and the previous month's length. For example, March 31 compares March 1–28 with February 1–28 in a non-leap year, while the displayed March total still includes all 31 days. A zero previous total has no percentage baseline rather than an infinite increase. Last month compares against the month before it using the same rule.
 
 Monthly totals use retained history only. Empty days may mean no recorded activity, tracking was off, or history was not yet available; they are not proof the computer was unused. The view warns when retention excludes part of the selected/comparison month. The default 90-day retention covers these month ranges, but cannot recover activity before tracking began or after history was cleared. No CSV or other export is added.
 
-Switch between **Aplikasi** and **Kategori** to see apps or category totals. Categories are detected from installed desktop entries: development, entertainment, communication, productivity, browsing, and other. Each app row has a category selector; choose a category to override detection, or **Otomatis** to reset. Overrides are saved in configuration and immediately reclassify all retained history without changing recorded durations. Unknown/uninstalled apps fall back to other unless overridden. These are app-level categories, not website or document classifications.
+Switch between **Apps** and **Categories** to see apps or category totals. Categories are detected from installed desktop entries: development, entertainment, communication, productivity, browsing, and other. Each app row has a category selector; click it to cycle through the categories and override detection; the step after the last category goes back to detection. Overrides are saved in configuration and immediately reclassify all retained history without changing recorded durations. Unknown/uninstalled apps fall back to other unless overridden. These are app-level categories, not website or document classifications.
 
-Tracking is enabled by default while me-shell is running. It stops while locked, paused, idle (two minutes without input by default), or using a focus-taking shell panel. Existing configured idle thresholds are unchanged. The idle grace period is still counted as active, including the final minute before the system becomes idle, so reported usage can be slightly higher than actual active use. Hover panels do not interrupt tracking. Caffeine never overrides usage idle detection.
+Tracking is enabled by default while me-shell is running. It stops while locked, paused, idle (two minutes without input by default), or using a focus-taking shell panel. Existing configured idle thresholds are unchanged. The idle grace period is still counted as active, including the final minute before the system becomes idle, so reported usage can be slightly higher than actual active use. Hover panels do not interrupt tracking. Keep awake never overrides usage idle detection.
 
-**Media-aware tracking is optional and off by default.** Enable **Hitung media aktif** in Settings → Services → Waktu penggunaan to keep counting the focused app past the idle threshold while a matching MPRIS player is playing. Background music from another app does not keep the focused app active. Pausing/stopping playback, switching to a different app, locking, pausing tracking, disabling tracking, or exclusions still stop idle-time counting. A player must expose a matching desktop-entry ID; missing or unresolvable IDs fall back to normal idle handling. Matching is app-level, so this cannot distinguish browser tabs or separate windows of the same app. Even matching playback stops bypassing idle after 60 minutes without user input; new input resets that limit. No track metadata is stored.
+**Media-aware tracking is optional and off by default.** Enable **Count active media** in Settings → Services → Usage time to keep counting the focused app past the idle threshold while a matching MPRIS player is playing. Background music from another app does not keep the focused app active. Pausing/stopping playback, switching to a different app, locking, pausing tracking, disabling tracking, or exclusions still stop idle-time counting. A player must expose a matching desktop-entry ID; missing or unresolvable IDs fall back to normal idle handling. Matching is app-level, so this cannot distinguish browser tabs or separate windows of the same app. Even matching playback stops bypassing idle after 60 minutes without user input; new input resets that limit. No track metadata is stored.
 
-In **Settings → Services → Waktu penggunaan**, you can disable tracking, change the idle threshold, exclude comma-separated application IDs, set retention (21–365 days, default 90), or clear all history with confirmation. Exclusions affect future tracking, not existing history. The Usage tab's pause lasts until resumed or the shell process restarts; it survives hot reloads.
+In **Settings → Services → Usage time**, you can disable tracking, change the idle threshold, exclude comma-separated application IDs, set retention (21–365 days, default 90), or clear all history with confirmation. Exclusions affect future tracking, not existing history. The usage panel's pause lasts until resumed or the shell process restarts; it survives hot reloads.
 
 Only app IDs, display names, icons, and daily accumulated durations are saved in `~/.local/state/me-shell/usage.json` (or the corresponding `XDG_STATE_HOME` directory). No window titles, URLs, document names, or event timeline are recorded or uploaded.
 
@@ -242,11 +276,13 @@ For example:
 }
 ```
 
-Supported category IDs: `development`, `entertainment`, `communication`, `productivity`, `browsing`, and `other`. Remove an override or select **Otomatis** to restore detection. Node is only needed to run the developer tests, not to use tracking.
+Supported category IDs: `development`, `entertainment`, `communication`, `productivity`, `browsing`, and `other`. Remove an override to restore detection. Node is only needed to run the developer tests, not to use tracking.
 
 ## Development
 
 Run straight from the repo with `qs -p ~/me-shell`. Every save reloads the shell and errors show up in the terminal. All colors, sizes, and animation timings live in [`utils/Appearance.qml`](utils/Appearance.qml).
+
+Interface text is written in Indonesian in the code and wrapped in `I18n.tr("...")`; the Indonesian text is the key for its translation in [`utils/translations/en.js`](utils/translations/en.js). To add a language, copy that file and register it in [`utils/I18n.qml`](utils/I18n.qml). The `me-shell` command works the same way, with its translations in [`scripts/en.sh`](scripts/en.sh). The tests fail when a text has no English translation.
 
 Usage accounting and tracker regression tests can run without Quickshell using Node.js:
 
@@ -255,9 +291,9 @@ node --test tests/*.test.cjs
 TZ=America/New_York node --test tests/*.test.cjs
 ```
 
-The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, and focused-player media-aware idle handling. QML signals, compositor behavior, and rendering still need a live Hyprland session.
+The tests cover calendar boundaries, DST, retention, summaries (including leap years and matched monthly comparisons), state transitions, persistence, category detection/overrides, focused-player media-aware idle handling, the dot-matrix font and its transitions, the lockscreen and desktop layout rules, lyric matching, timing, and romanization, and the completeness of the English translation. QML signals, compositor behavior, and rendering still need a live Hyprland session.
 
-Testing in VirtualBox, Qt can crash on the virtual GPU driver. Add `env = LIBGL_ALWAYS_SOFTWARE,1` and `env = MESA_LOADER_DRIVER_OVERRIDE,llvmpipe` to `~/.config/me-shell/hypr/user.conf`. Animations look choppier because the CPU draws them; real hardware is smooth.
+Testing in VirtualBox, Qt can crash on the virtual GPU driver. Add `env = LIBGL_ALWAYS_SOFTWARE,1` and `env = MESA_LOADER_DRIVER_OVERRIDE,llvmpipe` to `~/.config/me-shell/hypr/user.conf` (`hl.env(...)` in `user.lua`). Animations look choppier because the CPU draws them; real hardware is smooth.
 
 ## Credits
 
@@ -265,12 +301,12 @@ me-shell is written from scratch, but a lot of it is borrowed from people who di
 
 **Projects this is based on**
 
-- [caelestia-dots/shell](https://github.com/caelestia-dots/shell): the drawer structure (bar, panels, and screen frame drawn as one shape), the spring animations, the hover popouts under the bar, and the bento lockscreen layout
+- [caelestia-dots/shell](https://github.com/caelestia-dots/shell): the drawer structure (bar, panels, and screen frame drawn as one shape), and the hover popouts under the bar
 - [caelestia-dots/caelestia](https://github.com/caelestia-dots/caelestia): the starship prompt is adapted from its `starship.toml`, and the kitty look (padding, translucency, thin beam cursor) follows its foot config
 - [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland): the floating settings window with a category sidebar, and proof of how far a Quickshell setup can go
-- [JaKooLit/Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots): the default keybinds and the split `me-shell.conf` / `keybinds.conf` / `user.conf` layout
-- [Material Design 3](https://m3.material.io): the easing curves and the color roles behind `Appearance.qml`
-- Nothing and Teenage Engineering: the visual language (dot-matrix numbers, numbered labels, segmented controls). me-shell is not affiliated with either company.
+- [JaKooLit/Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots): the split `me-shell.conf` / `keybinds.conf` / `user.conf` layout
+- [Material Design 3](https://m3.material.io): the color roles behind `Appearance.qml`
+- Nothing and Teenage Engineering: the dot-matrix numbers. me-shell is not affiliated with either company.
 
 **Built with**
 
@@ -283,7 +319,7 @@ me-shell is written from scratch, but a lot of it is borrowed from people who di
 
 **Fonts**
 
-- [Doto](https://fonts.google.com/specimen/Doto), [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Space Mono](https://fonts.google.com/specimen/Space+Mono), [Rubik](https://fonts.google.com/specimen/Rubik), and [JetBrains Mono](https://www.jetbrains.com/lp/mono), all under the SIL Open Font License
+- [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Space Mono](https://fonts.google.com/specimen/Space+Mono), and [JetBrains Mono](https://www.jetbrains.com/lp/mono), all under the SIL Open Font License
 - [Material Symbols](https://fonts.google.com/icons) under the Apache License 2.0
 
 ## License

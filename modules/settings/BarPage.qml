@@ -6,8 +6,8 @@ ColumnLayout {
     spacing: 2
 
     SettingRow {
-        label: "Tinggi bar"
-        description: "Exclusive zone ikut menyesuaikan"
+        label: I18n.tr("Tinggi bar")
+        description: ""
 
         SettingStepper {
             from: 24
@@ -20,8 +20,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Ikon aplikasi di workspace"
-        description: "Workspace yang berisi window menampilkan ikon aplikasinya, bukan nomor"
+        label: I18n.tr("Ikon aplikasi di workspace")
+        description: I18n.tr("Workspace yang berisi window menampilkan ikon aplikasinya, bukan titik")
 
         SettingToggle {
             checked: Config.barWorkspaceIcons
@@ -30,18 +30,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Judul window aktif"
-        description: "Di sebelah workspace"
-
-        SettingToggle {
-            checked: Config.barShowTitle
-            onToggled: v => Config.set("barShowTitle", v)
-        }
-    }
-
-    SettingRow {
-        label: "Lagu yang diputar"
-        description: "Judul lagu di kanan; klik untuk putar/jeda"
+        label: I18n.tr("Lagu yang diputar")
+        description: I18n.tr("Cover kecil di sebelah jam; klik untuk panel Musik, klik tengah untuk putar atau jeda")
 
         SettingToggle {
             checked: Config.barShowMedia
@@ -50,8 +40,8 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: "Popout saat hover"
-        description: "Wi-Fi, Bluetooth, suara, baterai, dan pratinjau window"
+        label: I18n.tr("Popout saat hover")
+        description: I18n.tr("Jaringan, Bluetooth, suara, baterai, dan lagu")
 
         SettingToggle {
             checked: Config.barPopouts
@@ -61,7 +51,7 @@ ColumnLayout {
 
     SettingRow {
         label: "System tray"
-        description: "Ikon aplikasi di kanan"
+        description: I18n.tr("Ikon aplikasi di kanan")
 
         SettingToggle {
             checked: Config.barShowTray

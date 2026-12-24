@@ -17,12 +17,11 @@ ColumnLayout {
         visible: Battery.available
         spacing: Appearance.spacing.large
 
-        CircularProgress {
-            size: 72
-            thickness: 7
-            value: Battery.percentage
-            label: Battery.charging ? "isi" : ""
-            color: !Battery.charging && Battery.percentage < 0.15 ? Appearance.colors.error : Appearance.colors.primary
+        StyledText {
+            text: `${Math.round(Battery.percentage * 100)}%`
+            color: Battery.low ? Appearance.colors.error : Appearance.colors.text
+            font.pixelSize: Appearance.font.size.extraLarge
+            font.weight: Font.Medium
         }
 
         ColumnLayout {
@@ -30,14 +29,13 @@ ColumnLayout {
             spacing: 2
 
             StyledText {
-                text: Battery.charging ? "Mengisi daya" : "Memakai baterai"
-                font.pixelSize: Appearance.font.size.larger
+                text: Battery.charging ? I18n.tr("Mengisi daya") : Battery.plugged ? I18n.tr("Listrik tersambung") : I18n.tr("Memakai baterai")
                 font.weight: Font.Medium
             }
 
             StyledText {
                 Layout.fillWidth: true
-                text: Battery.timeLeftText ? (Battery.charging ? `Penuh dalam ${Battery.timeLeftText}` : `Sisa ${Battery.timeLeftText}`) : "Menghitung sisa waktu..."
+                text: Battery.timeLeftText ? (Battery.charging ? I18n.tr("Penuh dalam %1", Battery.timeLeftText) : I18n.tr("Sisa %1", Battery.timeLeftText)) : Battery.plugged ? I18n.tr("Baterai sedang tidak diisi") : I18n.tr("Sisa waktu belum diketahui")
                 color: Appearance.colors.textDim
                 font.pixelSize: Appearance.font.size.small
                 elide: Text.ElideRight

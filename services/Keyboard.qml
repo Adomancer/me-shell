@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import qs.services
+import qs.utils
 
 // Layout keyboard dan status Caps/Num Lock, dengan toast saat berubah (ide dari toast Caelestia).
 // Layout datang dari event Hyprland; tombol lock dipicu bindn di keybinds.conf lalu dibaca dari hyprctl.
@@ -31,7 +32,7 @@ Singleton {
             const name = event.data.split(",").slice(1).join(",");
             if (name && name !== root.layout) {
                 if (root.layout !== "")
-                    Toaster.show("keyboard", "Layout keyboard", name, "");
+                    Toaster.show("keyboard", I18n.tr("Layout keyboard"), name, "");
                 root.layout = name;
             }
         }
@@ -54,9 +55,9 @@ Singleton {
                 if (!kb)
                     return;
                 if (root.known && kb.capsLock !== root.capsLock)
-                    Toaster.show("keyboard_capslock", kb.capsLock ? "Caps Lock nyala" : "Caps Lock mati", "", "");
+                    Toaster.show("keyboard_capslock", kb.capsLock ? I18n.tr("Caps Lock nyala") : I18n.tr("Caps Lock mati"), "", "");
                 if (root.known && kb.numLock !== root.numLock)
-                    Toaster.show("dialpad", kb.numLock ? "Num Lock nyala" : "Num Lock mati", "", "");
+                    Toaster.show("dialpad", kb.numLock ? I18n.tr("Num Lock nyala") : I18n.tr("Num Lock mati"), "", "");
                 root.capsLock = kb.capsLock;
                 root.numLock = kb.numLock;
                 root.known = true;

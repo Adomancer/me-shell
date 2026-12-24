@@ -23,7 +23,7 @@ Singleton {
     readonly property var groups: {
         const g = {};
         for (const n of [...list].reverse()) {
-            const k = n.appName || "Lainnya";
+            const k = n.appName || I18n.tr("Lainnya");
             (g[k] = g[k] || []).push(n);
         }
         return g;
@@ -38,7 +38,7 @@ Singleton {
         if (!t)
             return "";
         const m = Math.floor((now - t) / 60000);
-        return m < 1 ? "baru saja" : m < 60 ? `${m} mnt` : `${Math.floor(m / 60)} jam`;
+        return m < 1 ? I18n.tr("baru saja") : m < 60 ? I18n.tr("%1 mnt", m) : I18n.tr("%1 jam", Math.floor(m / 60));
     }
 
     function dismissPopup(notif): void {
@@ -47,7 +47,7 @@ Singleton {
 
     function toggleDnd(): void {
         dnd = !dnd;
-        Toaster.show(dnd ? "notifications_off" : "notifications_active", dnd ? "Jangan ganggu aktif" : "Jangan ganggu mati", dnd ? "Popup notifikasi disembunyikan" : "", "");
+        Toaster.show(dnd ? "notifications_off" : "notifications_active", dnd ? I18n.tr("Jangan ganggu aktif") : I18n.tr("Jangan ganggu mati"), dnd ? I18n.tr("Popup notifikasi disembunyikan") : "", "");
     }
 
     function clearAll(): void {

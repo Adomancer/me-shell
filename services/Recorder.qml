@@ -36,7 +36,7 @@ Singleton {
         if (recording)
             return;
         if (!available) {
-            Toaster.show("error", "wf-recorder tidak ada", "Install wf-recorder untuk merekam layar", "");
+            Toaster.show("error", I18n.tr("wf-recorder tidak ada"), I18n.tr("Install wf-recorder untuk merekam layar"), "");
             return;
         }
         DrawerState.close();
@@ -73,15 +73,15 @@ Singleton {
         onRunningChanged: {
             if (running) {
                 root.elapsed = 0;
-                Toaster.show("screen_record", "Merekam layar", "Klik indikator di bar untuk berhenti", "");
+                Toaster.show("screen_record", I18n.tr("Merekam layar"), I18n.tr("Klik indikator di bar untuk berhenti"), "");
             }
         }
         onExited: code => {
             // SIGINT membuat wf-recorder keluar dengan 0 setelah menutup file
             if (code === 0 || root.elapsed > 0)
-                Toaster.show("video_file", "Rekaman disimpan", file.split("/").pop(), "");
+                Toaster.show("video_file", I18n.tr("Rekaman disimpan"), file.split("/").pop(), "");
             else
-                Toaster.show("error", "Rekaman gagal", `wf-recorder keluar dengan kode ${code}`, "");
+                Toaster.show("error", I18n.tr("Rekaman gagal"), I18n.tr("wf-recorder keluar dengan kode %1", code), "");
         }
     }
 

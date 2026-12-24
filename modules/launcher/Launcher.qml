@@ -7,11 +7,11 @@ import qs.services
 import qs.utils
 import "../../utils/Calc.js" as Calc
 import "../../utils/Fuzzy.js" as Fuzzy
+import "../../utils/Matrix.js" as Matrix
 
-// Launcher dari tepi bawah. Atas ke bawah: tab mode + penghitung, kolom cari, isi, petunjuk tombol.
-// Mode lewat prefix (atau Tab / klik tab):
+// Launcher di bawah jam: kolom cari dan hasilnya. Ketik awalan untuk mode lain, atau "?" untuk melihat daftarnya:
 //   (kosong) aplikasi   / aksi shell   ; clipboard   . emoji   : wallpaper   = kalkulator   > perintah shell
-// Isi tampil sebagai daftar bernomor, grid (aplikasi favorit, emoji, wallpaper), atau angka besar (kalkulator).
+// Tab pindah ke mode berikutnya.
 Item {
     id: root
 
@@ -21,51 +21,50 @@ Item {
         {
             key: "apps",
             prefix: "",
-            label: "Apps",
             icon: "search",
-            hint: "Cari aplikasi"
+            hint: I18n.tr("Cari aplikasi, atau ? untuk mode lain")
         },
         {
             key: "action",
             prefix: "/",
-            label: "Aksi",
             icon: "bolt",
-            hint: "Cari aksi shell"
+            hint: I18n.tr("Cari aksi, misalnya kunci atau rekam")
         },
         {
             key: "clip",
             prefix: ";",
-            label: "Clip",
             icon: "content_paste",
-            hint: "Cari di clipboard"
+            hint: I18n.tr("Cari di clipboard")
         },
         {
             key: "emoji",
             prefix: ".",
-            label: "Emoji",
             icon: "mood",
-            hint: "Cari emoji (inggris)"
+            hint: I18n.tr("Cari emoji dalam bahasa Inggris")
         },
         {
             key: "wall",
             prefix: ":",
-            label: "Wall",
             icon: "wallpaper",
-            hint: "Cari wallpaper"
+            hint: I18n.tr("Cari wallpaper")
         },
         {
             key: "calc",
             prefix: "=",
-            label: "Hitung",
             icon: "calculate",
-            hint: "Tulis hitungan, misalnya 12*(3+4)"
+            hint: I18n.tr("Tulis hitungan, misalnya 12*(3+4)")
         },
         {
             key: "run",
             prefix: ">",
-            label: "Run",
             icon: "terminal",
-            hint: "Perintah shell"
+            hint: I18n.tr("Perintah shell")
+        },
+        {
+            key: "help",
+            prefix: "?",
+            icon: "help",
+            hint: I18n.tr("Pilih mode")
         }
     ]
 
@@ -78,7 +77,7 @@ Item {
     readonly property bool showEmpty: results.length === 0 && view !== "calc" && (query !== "" || mode === "clip")
 
     readonly property int pad: Appearance.padding.large
-    readonly property int rowHeight: 52
+    readonly property int rowHeight: 48
     readonly property int maxRows: Config.launcherMaxResults
     readonly property int gridCols: mode === "wall" ? 4 : mode === "emoji" ? 10 : 6
     readonly property int gridRows: mode === "emoji" ? 4 : 2
@@ -89,53 +88,53 @@ Item {
     readonly property var actions: [
         {
             icon: "screenshot_region",
-            title: "Screenshot area",
-            subtitle: "Klik window atau seret area",
+            title: I18n.tr("Screenshot area"),
+            subtitle: I18n.tr("Klik window atau seret area"),
             run: () => Screenshot.openPicker("screenshot")
         },
         {
             icon: "screenshot_monitor",
-            title: "Screenshot layar penuh",
-            run: () => Screenshot.full()
+            title: I18n.tr("Screenshot layar penuh"),
+            run: () => Screenshot.full(false)
         },
         {
             icon: "screen_record",
-            title: Recorder.recording ? "Hentikan rekaman" : "Rekam layar",
+            title: Recorder.recording ? I18n.tr("Hentikan rekaman") : I18n.tr("Rekam layar"),
             run: () => Recorder.recording ? Recorder.stop() : Screenshot.openPicker("record")
         },
         {
             icon: "colorize",
-            title: "Ambil warna dari layar",
+            title: I18n.tr("Ambil warna dari layar"),
             run: () => Screenshot.pickColor()
         },
         {
             icon: "document_scanner",
-            title: "Salin teks dari layar (OCR)",
+            title: I18n.tr("Salin teks dari layar (OCR)"),
             run: () => Screenshot.openPicker("ocr")
         },
         {
             icon: "coffee",
-            title: Idle.inhibited ? "Matikan kafein" : "Kafein (tahan layar menyala)",
+            title: Idle.inhibited ? I18n.tr("Biarkan layar mati lagi") : I18n.tr("Tahan layar tetap menyala"),
             run: () => Idle.toggleInhibit()
         },
         {
             icon: "sports_esports",
-            title: GameMode.enabled ? "Matikan mode game" : "Mode game",
+            title: GameMode.enabled ? I18n.tr("Matikan mode game") : I18n.tr("Mode game"),
             run: () => GameMode.toggle()
         },
         {
             icon: "nightlight",
-            title: NightLight.enabled ? "Matikan lampu malam" : "Lampu malam",
+            title: NightLight.enabled ? I18n.tr("Matikan lampu malam") : I18n.tr("Lampu malam"),
             run: () => NightLight.toggle()
         },
         {
             icon: "do_not_disturb_on",
-            title: Notifs.dnd ? "Matikan jangan ganggu" : "Jangan ganggu",
+            title: Notifs.dnd ? I18n.tr("Matikan jangan ganggu") : I18n.tr("Jangan ganggu"),
             run: () => Notifs.toggleDnd()
         },
         {
             icon: Config.colorMode === "dark" ? "light_mode" : "dark_mode",
-            title: Config.colorMode === "dark" ? "Tema terang" : "Tema gelap",
+            title: Config.colorMode === "dark" ? I18n.tr("Tema terang") : I18n.tr("Tema gelap"),
             run: () => {
                 Config.set("colorMode", Config.colorMode === "dark" ? "light" : "dark");
                 if (Wallpaper.current)
@@ -143,8 +142,14 @@ Item {
             }
         },
         {
+            icon: "dashboard_customize",
+            title: I18n.tr("Atur lockscreen"),
+            subtitle: I18n.tr("Pilih isinya dan geser ke mana saja"),
+            run: () => Session.editLock()
+        },
+        {
             icon: "shuffle",
-            title: "Wallpaper acak",
+            title: I18n.tr("Wallpaper acak"),
             run: () => {
                 if (walls.count > 0)
                     Wallpaper.set(walls.get(Math.floor(Math.random() * walls.count), "filePath"));
@@ -152,34 +157,56 @@ Item {
         },
         {
             icon: "wallpaper",
-            title: "Pilih wallpaper",
+            title: I18n.tr("Pilih wallpaper"),
             keep: true,
             run: () => root.setQuery(":")
         },
         {
             icon: "content_paste",
-            title: "Riwayat clipboard",
+            title: I18n.tr("Riwayat clipboard"),
             keep: true,
             run: () => root.setQuery(";")
         },
         {
             icon: "grid_view",
-            title: "Overview workspace",
+            title: I18n.tr("Overview workspace"),
             run: () => DrawerState.open("overview")
         },
         {
-            icon: "widgets",
-            title: "Utilitas",
-            run: () => DrawerState.open("utilities")
+            icon: "today",
+            title: I18n.tr("Hari ini"),
+            subtitle: I18n.tr("Kalender, cuaca, dan tugas berikutnya"),
+            run: () => DrawerState.open("today")
+        },
+        {
+            icon: "music_note",
+            title: I18n.tr("Musik"),
+            run: () => DrawerState.open("music")
+        },
+        {
+            icon: "tune",
+            title: I18n.tr("Sistem"),
+            subtitle: I18n.tr("Suara, kecerahan, toggle, dan pemakaian mesin"),
+            run: () => DrawerState.open("system")
+        },
+        {
+            icon: "notifications",
+            title: I18n.tr("Notifikasi"),
+            run: () => DrawerState.open("notifs")
+        },
+        {
+            icon: "monitoring",
+            title: I18n.tr("Riwayat pemakaian aplikasi"),
+            run: () => DrawerState.open("usage")
         },
         {
             icon: "settings",
-            title: "Pengaturan",
+            title: I18n.tr("Pengaturan"),
             run: () => DrawerState.open("settings")
         },
         {
             icon: "timer",
-            title: Focus.mode === "idle" ? `Mulai fokus ${Config.focusMinutes} menit` : `${Focus.label} ${Focus.text}, jeda/lanjut`,
+            title: Focus.mode === "idle" ? I18n.tr("Mulai fokus %1 menit", Config.focusMinutes) : I18n.tr("%1 %2, jeda/lanjut", Focus.label, Focus.text),
             run: () => Focus.toggle()
         },
         {
@@ -189,29 +216,29 @@ Item {
         },
         {
             icon: "checklist",
-            title: "Tugas dan timer",
-            subtitle: "Ketik /todo teks untuk langsung menambah tugas",
-            run: () => DrawerState.togglePanel("focus")
+            title: I18n.tr("Tugas dan timer"),
+            subtitle: I18n.tr("Ketik /todo teks untuk langsung menambah tugas"),
+            run: () => DrawerState.open("focus")
         },
         {
             icon: "keyboard",
-            title: "Daftar keybind",
+            title: I18n.tr("Daftar keybind"),
             run: () => DrawerState.open("cheatsheet")
         },
         {
             icon: "system_update_alt",
-            title: Updates.count > 0 ? `Perbarui sistem (${Updates.count} paket)` : "Perbarui sistem",
-            subtitle: "Buka terminal dan jalankan upgrade",
+            title: Updates.count > 0 ? I18n.tr("Perbarui sistem (%1 paket)", Updates.count) : I18n.tr("Perbarui sistem"),
+            subtitle: I18n.tr("Buka terminal dan jalankan upgrade"),
             run: () => Updates.upgrade()
         },
         {
             icon: "lock",
-            title: "Kunci layar",
+            title: I18n.tr("Kunci layar"),
             run: () => Session.lock()
         },
         {
             icon: "bedtime",
-            title: "Tidur",
+            title: I18n.tr("Tidur"),
             run: () => Session.suspend()
         },
         {
@@ -221,12 +248,12 @@ Item {
         },
         {
             icon: "power_settings_new",
-            title: "Matikan",
+            title: I18n.tr("Matikan"),
             run: () => Session.poweroff()
         },
         {
             icon: "logout",
-            title: "Keluar dari Hyprland",
+            title: I18n.tr("Keluar dari Hyprland"),
             run: () => Session.logout()
         }
     ]
@@ -236,6 +263,13 @@ Item {
         if (!shown && !visible)
             return [];
         switch (mode) {
+        case "help":
+            return modes.filter(m => m.prefix !== "" && m.key !== "help").map(m => ({
+                        kind: "mode",
+                        icon: m.icon,
+                        title: m.hint,
+                        prefix: m.prefix
+                    }));
         case "calc":
             {
                 const r = Calc.evaluate(term);
@@ -244,7 +278,7 @@ Item {
                         kind: "calc",
                         icon: "calculate",
                         title: String(r),
-                        subtitle: "Enter untuk menyalin"
+                        subtitle: I18n.tr("Enter untuk menyalin")
                     }
                 ];
             }
@@ -254,7 +288,7 @@ Item {
                     kind: "run",
                     icon: "terminal",
                     title: term,
-                    subtitle: "Jalankan di shell"
+                    subtitle: I18n.tr("Jalankan di shell")
                 }
             ] : [];
         case "action":
@@ -267,7 +301,7 @@ Item {
                             kind: "todo",
                             icon: "add_task",
                             title: todo[1],
-                            subtitle: "Enter untuk menambah tugas"
+                            subtitle: I18n.tr("Enter untuk menambah tugas")
                         }
                     ];
                 // sort V4 tidak stabil, jadi tanpa kata kunci urutan asli dipakai apa adanya
@@ -288,8 +322,8 @@ Item {
                     return {
                         kind: "clip",
                         icon: e.image ? "image" : "notes",
-                        title: img ? `Gambar ${img[1].toUpperCase()} ${img[2].replace("x", " × ")}` : e.text.replace(/\s+/g, " ").trim(),
-                        subtitle: e.image ? "Enter untuk menyalin lagi" : "",
+                        title: img ? I18n.tr("Gambar %1 %2", img[1].toUpperCase(), img[2].replace("x", " × ")) : e.text.replace(/\s+/g, " ").trim(),
+                        subtitle: e.image ? I18n.tr("Enter untuk menyalin lagi") : "",
                         line: e.line
                     };
                 });
@@ -343,16 +377,6 @@ Item {
     }
 
     readonly property var current: results[currentIndex()] ?? null
-    readonly property string sectionTitle: ({
-            apps: term ? "Hasil" : "Sering dipakai",
-            action: "Aksi shell",
-            clip: "Riwayat clipboard",
-            emoji: "Emoji",
-            wall: "Wallpaper",
-            calc: "Kalkulator",
-            run: "Perintah"
-        })[mode]
-
     function currentIndex(): int {
         return view === "grid" ? grid.currentIndex : view === "list" ? list.currentIndex : 0;
     }
@@ -362,7 +386,7 @@ Item {
         input.cursorPosition = q.length;
     }
 
-    // Pindah mode dengan Tab / klik tab; kata kunci yang sudah diketik dibawa
+    // Pindah mode dengan Tab; kata kunci yang sudah diketik dibawa
     function setMode(i: int): void {
         const m = modes[(i + modes.length) % modes.length];
         setQuery(m.prefix + term);
@@ -377,6 +401,10 @@ Item {
         const r = results[i];
         if (!r)
             return;
+        if (r.kind === "mode") {
+            setQuery(r.prefix);
+            return;
+        }
         if (r.kind === "action") {
             if (r.keep) {
                 r.run();
@@ -392,7 +420,7 @@ Item {
             break;
         case "calc":
             Quickshell.execDetached(["wl-copy", r.title]);
-            Toaster.show("calculate", "Hasil disalin", r.title, "");
+            Toaster.show("calculate", I18n.tr("Hasil disalin"), r.title, "");
             break;
         case "run":
             Quickshell.execDetached(["sh", "-c", r.title]);
@@ -402,7 +430,7 @@ Item {
             break;
         case "emoji":
             Quickshell.execDetached(["wl-copy", r.glyph]);
-            Toaster.show("mood", "Emoji disalin", `${r.glyph}  ${r.title}`, "");
+            Toaster.show("mood", I18n.tr("Emoji disalin"), `${r.glyph}  ${r.title}`, "");
             break;
         case "wall":
             Wallpaper.set(r.path);
@@ -414,7 +442,7 @@ Item {
         DrawerState.close();
     }
 
-    implicitWidth: mode === "wall" ? 920 : 700
+    implicitWidth: mode === "wall" ? 920 : 640
     implicitHeight: col.implicitHeight + pad * 2
 
     onResultsChanged: {
@@ -431,43 +459,18 @@ Item {
     onShownChanged: {
         if (shown) {
             setQuery(DrawerState.launcherQuery);
-            DrawerState.launcherQuery = "";
             hoverGuard.last = Qt.point(-1, -1);
             input.forceActiveFocus();
         }
     }
 
-    // Petunjuk tombol di kaki: tuts kecil + label
-    component Hint: Row {
-        id: hint
+    // Pindah mode lewat keybind saat launcher sudah terbuka
+    Connections {
+        target: DrawerState
 
-        property string key
-        property string label
-
-        spacing: Appearance.spacing.small
-
-        StyledRect {
-            anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: Math.max(20, keyText.implicitWidth + 10)
-            implicitHeight: 20
-            radius: Appearance.radius.small
-            color: Appearance.colors.surfaceContainerHigh
-
-            StyledText {
-                id: keyText
-
-                anchors.centerIn: parent
-                text: hint.key
-                color: Appearance.colors.text
-                font.family: Appearance.font.family.mono
-                font.pixelSize: Appearance.font.size.small - 1
-            }
-        }
-
-        Caption {
-            anchors.verticalCenter: parent.verticalCenter
-            text: hint.label
-            font.letterSpacing: 1
+        function onLauncherQueryChanged(): void {
+            if (root.shown && DrawerState.active === "launcher")
+                root.setQuery(DrawerState.launcherQuery);
         }
     }
 
@@ -502,104 +505,10 @@ Item {
         width: root.width - root.pad * 2
         spacing: Appearance.spacing.normal
 
-        // Tab mode + penghitung hasil dot-matrix
+        // Kolom cari: ikon mode, teks, dan nama item terpilih untuk grid yang tanpa teks
         Item {
             width: parent.width
-            height: 34
-
-            Row {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Appearance.spacing.huge
-
-                Repeater {
-                    model: root.modes
-
-                    Item {
-                        id: tab
-
-                        required property var modelData
-                        required property int index
-                        readonly property bool active: root.mode === modelData.key
-
-                        implicitWidth: tabLabel.implicitWidth
-                        implicitHeight: 34
-
-                        Caption {
-                            id: tabLabel
-
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: tab.modelData.label
-                            color: tab.active ? Appearance.colors.primary : tabMouse.containsMouse ? Appearance.colors.text : Appearance.colors.textDim
-                        }
-
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.top: tabLabel.bottom
-                            anchors.topMargin: 4
-                            width: tab.active ? 14 : 4
-                            height: 3
-                            radius: 1.5
-                            color: Appearance.colors.primary
-                            opacity: tab.active ? 1 : 0
-
-                            Behavior on width {
-                                Anim {
-                                    duration: Appearance.anim.durations.expressiveFast
-                                    easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                                }
-                            }
-                            Behavior on opacity {
-                                Anim {
-                                    duration: Appearance.anim.durations.small
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: tabMouse
-
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.setMode(tab.index)
-                        }
-                    }
-                }
-            }
-
-            Row {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Appearance.spacing.small
-
-                Caption {
-                    anchors.baseline: counter.baseline
-                    text: root.view === "calc" ? "Hasil" : "Item"
-                }
-
-                DisplayText {
-                    id: counter
-
-                    text: root.view === "calc" ? (root.results.length > 0 ? "01" : "00") : String(Math.min(root.results.length, 99)).padStart(2, "0")
-                    weight: 800
-                    font.pixelSize: 26
-                    color: root.results.length > 0 ? Appearance.colors.text : Appearance.colors.outline
-                }
-            }
-        }
-
-        // Kolom cari tanpa kotak: ikon mode, teks besar, garis bawah
-        Item {
-            width: parent.width
-            height: 54
-
-            Divider {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-            }
+            height: 36
 
             MaterialIcon {
                 id: modeIcon
@@ -608,19 +517,31 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.modeInfo.icon
                 font.pixelSize: 24
-                color: Appearance.colors.primary
+                color: root.mode === "apps" ? Appearance.colors.textDim : Appearance.colors.primary
+            }
+
+            Caption {
+                id: selected
+
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: visible ? Math.min(implicitWidth, 260) : 0
+                visible: root.mode === "emoji" || root.mode === "wall"
+                text: root.current?.title ?? ""
+                elide: Text.ElideMiddle
             }
 
             TextInput {
                 id: input
 
                 anchors.left: modeIcon.right
-                anchors.leftMargin: Appearance.spacing.large
-                anchors.right: parent.right
+                anchors.leftMargin: Appearance.spacing.normal
+                anchors.right: selected.left
+                anchors.rightMargin: Appearance.spacing.normal
                 anchors.verticalCenter: parent.verticalCenter
                 color: Appearance.colors.text
                 font.family: Appearance.font.family.sans
-                font.pixelSize: 21
+                font.pixelSize: Appearance.font.size.large
                 selectByMouse: true
                 selectionColor: Appearance.colors.primary
                 selectedTextColor: Appearance.colors.primaryText
@@ -672,7 +593,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     // Teks setelah prefix kosong: tampilkan petunjuk mode
                     visible: root.term === "" && (input.text === "" || input.text === root.modeInfo.prefix)
-                    x: input.text === "" ? 0 : input.positionToRectangle(1).x + 6
+                    x: input.text === "" ? 4 : input.cursorRectangle.x + 10
                     text: root.modeInfo.hint
                     color: Appearance.colors.outline
                     font: input.font
@@ -680,31 +601,6 @@ Item {
             }
         }
 
-        // Judul bagian + detail item terpilih (untuk grid yang tanpa teks)
-        Item {
-            width: parent.width
-            height: 16
-            visible: !root.showEmpty
-
-            Caption {
-                anchors.left: parent.left
-                text: root.sectionTitle
-            }
-
-            StyledText {
-                anchors.right: parent.right
-                width: parent.width / 2
-                horizontalAlignment: Text.AlignRight
-                visible: root.view === "grid"
-                text: root.current?.title ?? ""
-                color: Appearance.colors.primary
-                font.family: Appearance.font.family.mono
-                font.pixelSize: Appearance.font.size.small
-                elide: Text.ElideMiddle
-            }
-        }
-
-        // Daftar bernomor
         ListView {
             id: list
 
@@ -724,31 +620,6 @@ Item {
                 radius: Appearance.radius.normal
                 color: Appearance.colors.surfaceContainerHigh
 
-                Behavior on y {
-                    Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                    }
-                }
-            }
-
-            populate: Transition {
-                id: pop
-
-                SequentialAnimation {
-                    PropertyAction {
-                        property: "opacity"
-                        value: 0
-                    }
-                    PauseAnimation {
-                        duration: Math.min(pop.ViewTransition.index, 8) * 14
-                    }
-                    Anim {
-                        property: "opacity"
-                        to: 1
-                        duration: Appearance.anim.durations.small
-                    }
-                }
             }
 
             delegate: Item {
@@ -763,25 +634,11 @@ Item {
                 width: ListView.view.width
                 height: root.rowHeight
 
-                // Nomor urut ala TE
-                StyledText {
-                    id: num
-
-                    anchors.left: parent.left
-                    anchors.leftMargin: Appearance.padding.normal
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 22
-                    text: String(row.index + 1).padStart(2, "0")
-                    color: row.current ? Appearance.colors.primary : Appearance.colors.outline
-                    font.family: Appearance.font.family.mono
-                    font.pixelSize: Appearance.font.size.small
-                }
-
                 Item {
                     id: glyph
 
-                    anchors.left: num.right
-                    anchors.leftMargin: Appearance.spacing.normal
+                    anchors.left: parent.left
+                    anchors.leftMargin: Appearance.padding.small
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
@@ -806,7 +663,7 @@ Item {
                 Column {
                     anchors.left: glyph.right
                     anchors.leftMargin: Appearance.spacing.large
-                    anchors.right: enter.left
+                    anchors.right: tag.left
                     anchors.rightMargin: Appearance.spacing.normal
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -831,32 +688,16 @@ Item {
                     }
                 }
 
-                MaterialIcon {
-                    id: enter
+                // Awalan mode, di daftar "?"
+                StyledText {
+                    id: tag
 
                     anchors.right: parent.right
                     anchors.rightMargin: Appearance.padding.normal
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "keyboard_return"
-                    color: Appearance.colors.primary
-                    opacity: row.current ? 1 : 0
-
-                    transform: Translate {
-                        x: row.current ? 0 : -6
-
-                        Behavior on x {
-                            Anim {
-                                duration: Appearance.anim.durations.expressiveFast
-                                easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                            }
-                        }
-                    }
-
-                    Behavior on opacity {
-                        Anim {
-                            duration: Appearance.anim.durations.small
-                        }
-                    }
+                    text: row.modelData.prefix ?? ""
+                    color: Appearance.colors.textDim
+                    font.family: Appearance.font.family.mono
                 }
 
                 MouseArea {
@@ -898,49 +739,6 @@ Item {
                 radius: Appearance.radius.normal
                 color: Appearance.colors.surfaceContainerHigh
 
-                Behavior on x {
-                    Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                    }
-                }
-                Behavior on y {
-                    Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                    }
-                }
-            }
-
-            populate: Transition {
-                id: gridPop
-
-                SequentialAnimation {
-                    PropertyAction {
-                        property: "scale"
-                        value: 0.6
-                    }
-                    PropertyAction {
-                        property: "opacity"
-                        value: 0
-                    }
-                    PauseAnimation {
-                        duration: Math.min(gridPop.ViewTransition.index, 20) * 12
-                    }
-                    ParallelAnimation {
-                        Anim {
-                            property: "opacity"
-                            to: 1
-                            duration: Appearance.anim.durations.small
-                        }
-                        Anim {
-                            property: "scale"
-                            to: 1
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                        }
-                    }
-                }
             }
 
             delegate: Item {
@@ -965,14 +763,6 @@ Item {
                         icon: cell.kind === "app" ? cell.modelData.icon ?? "" : ""
                         lit: cell.current
                         size: 44
-                        scale: cell.current ? 1.08 : 1
-
-                        Behavior on scale {
-                            Anim {
-                                duration: Appearance.anim.durations.expressiveFast
-                                easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                            }
-                        }
                     }
 
                     StyledText {
@@ -990,14 +780,7 @@ Item {
                     anchors.centerIn: parent
                     visible: cell.kind === "emoji"
                     text: cell.modelData.glyph ?? ""
-                    font.pixelSize: cell.current ? 34 : 28
-
-                    Behavior on font.pixelSize {
-                        Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveFast
-                        }
-                    }
+                    font.pixelSize: 28
                 }
 
                 // Wallpaper: yang terpilih penuh, sisanya mengecil dan meredup
@@ -1012,14 +795,14 @@ Item {
 
                     Behavior on width {
                         Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                            duration: Appearance.anim.durations.small
+                            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                         }
                     }
                     Behavior on height {
                         Anim {
-                            duration: Appearance.anim.durations.expressiveFast
-                            easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                            duration: Appearance.anim.durations.small
+                            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                         }
                     }
                     Behavior on radius {
@@ -1070,108 +853,32 @@ Item {
             }
         }
 
-        // Kalkulator: hasil sebagai angka dot-matrix besar
+        // Kalkulator: hasilnya disusun dari titik
         Item {
             width: parent.width
-            height: 132
+            height: 92
             visible: root.view === "calc"
 
-            Column {
+            MatrixDisplay {
                 anchors.left: parent.left
-                anchors.leftMargin: Appearance.padding.normal
-                anchors.right: parent.right
+                anchors.leftMargin: Appearance.padding.small
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Appearance.spacing.small
-
-                StyledText {
-                    width: parent.width
-                    text: root.term === "" ? "Contoh: 2^10, 15% * 80, (3+4)/2" : `${root.term} =`
-                    color: Appearance.colors.textDim
-                    font.family: Appearance.font.family.mono
-                    font.pixelSize: Appearance.font.size.normal
-                    elide: Text.ElideLeft
-                }
-
-                DisplayText {
-                    width: parent.width
-                    text: root.results[0]?.title ?? (root.term === "" ? "0" : "--")
-                    color: root.results.length > 0 ? Appearance.colors.text : Appearance.colors.outline
-                    font.pixelSize: 64
-                    weight: 800
-                    elide: Text.ElideLeft
-                }
+                pitch: 7
+                duration: Appearance.anim.durations.normal
+                color: root.results.length > 0 ? Appearance.colors.text : Appearance.colors.outline
+                frame: Matrix.text(root.results[0]?.title ?? (root.term === "" ? "0" : "--"), {
+                    maxCols: 84
+                })
             }
         }
 
-        // Kosong
-        Column {
+        Caption {
             width: parent.width
             visible: root.showEmpty
-            spacing: Appearance.spacing.small
-            topPadding: Appearance.spacing.huge
-            bottomPadding: Appearance.spacing.huge
-
-            DisplayText {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "00"
-                color: Appearance.colors.outline
-                font.pixelSize: 48
-            }
-
-            Caption {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: root.mode === "clip" && !Clipboard.available ? "Install cliphist untuk riwayat clipboard" : root.mode === "clip" ? "Clipboard masih kosong" : root.mode === "wall" ? `Tidak ada gambar di ${Config.wallpaperDir}` : "Tidak ada hasil"
-            }
-        }
-
-        // Petunjuk tombol
-        Item {
-            width: parent.width
-            height: 28
-
-            Divider {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-            }
-
-            Row {
-                anchors.left: parent.left
-                anchors.bottom: parent.bottom
-                spacing: Appearance.spacing.huge
-
-                Hint {
-                    visible: root.view !== "calc"
-                    key: root.view === "grid" ? "↑↓←→" : "↑↓"
-                    label: "Pilih"
-                }
-                Hint {
-                    key: "↵"
-                    label: ({
-                            app: "Buka",
-                            action: "Jalankan",
-                            run: "Jalankan",
-                            wall: "Pasang",
-                            todo: "Tambah"
-                        })[root.current?.kind] ?? "Salin"
-                }
-                Hint {
-                    key: "Tab"
-                    label: "Mode"
-                }
-                Hint {
-                    visible: root.mode === "clip"
-                    key: "Del"
-                    label: "Hapus"
-                }
-            }
-
-            Hint {
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                key: "Esc"
-                label: "Tutup"
-            }
+            horizontalAlignment: Text.AlignHCenter
+            topPadding: Appearance.spacing.large
+            bottomPadding: Appearance.spacing.large
+            text: root.mode === "clip" && !Clipboard.available ? I18n.tr("Install cliphist untuk riwayat clipboard") : root.mode === "clip" ? I18n.tr("Clipboard masih kosong") : root.mode === "wall" ? I18n.tr("Tidak ada gambar di %1", Config.wallpaperDir) : I18n.tr("Tidak ada hasil")
         }
     }
 }

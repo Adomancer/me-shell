@@ -4,7 +4,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Lagu yang diputar: cover, judul, progress yang bisa diklik, dan kontrol. Klik cover = buka tab Media.
+// Lagu yang diputar: cover, judul, progress yang bisa diklik, dan kontrol. Klik cover = panel Musik.
 RowLayout {
     id: root
 
@@ -17,13 +17,10 @@ RowLayout {
     CoverArt {
         implicitWidth: 112
         implicitHeight: 112
-        radius: Appearance.radius.normal
         source: root.player?.trackArtUrl ?? ""
-        title: root.player?.trackTitle ?? ""
-        progress: Media.progress
 
         StateLayer {
-            onClicked: DrawerState.togglePanel("media")
+            onClicked: DrawerState.open("music")
         }
     }
 
@@ -33,7 +30,7 @@ RowLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: root.player?.trackTitle || "Tidak ada media"
+            text: root.player?.trackTitle || I18n.tr("Tidak ada media")
             font.pixelSize: Appearance.font.size.larger
             font.weight: Font.Medium
             elide: Text.ElideRight
@@ -42,44 +39,19 @@ RowLayout {
         StyledText {
             Layout.fillWidth: true
             text: root.player?.trackArtist || root.player?.identity || ""
-            color: Appearance.colors.primary
+            color: Appearance.colors.textDim
             elide: Text.ElideRight
         }
 
-        Item {
+        StyledSlider {
             Layout.fillWidth: true
-            Layout.topMargin: Appearance.spacing.normal
-            implicitHeight: 6
-            visible: (root.player?.length ?? 0) > 0
-
-            StyledRect {
-                anchors.fill: parent
-                radius: 3
-                color: Appearance.colors.secondaryContainer
-            }
-
-            StyledRect {
-                width: parent.width * Media.progress
-                height: parent.height
-                radius: 3
-                color: Appearance.colors.primary
-
-                Behavior on width {
-                    Anim {
-                        duration: 1000
-                        easing.type: Easing.Linear
-                    }
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -6
-                cursorShape: Qt.PointingHandCursor
-                onClicked: event => {
-                    if (root.player?.canSeek)
-                        root.player.position = Math.max(0, Math.min(1, event.x / width)) * root.player.length;
-                }
+            visible: Media.length > 0
+            thickness: 4
+            onRelease: true
+            value: Media.progress
+            onMoved: v => {
+                if (root.player?.canSeek)
+                    Media.seek(v * Media.length);
             }
         }
 
@@ -88,10 +60,9 @@ RowLayout {
             spacing: 0
 
             StyledText {
-                visible: (root.player?.length ?? 0) > 0
+                visible: Media.length > 0
                 text: `${Media.formatTime(Media.position)} / ${Media.formatTime(Media.length)}`
                 color: Appearance.colors.textDim
-                font.family: Appearance.font.family.mono
                 font.pixelSize: Appearance.font.size.small
             }
 

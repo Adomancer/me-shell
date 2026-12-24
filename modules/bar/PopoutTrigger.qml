@@ -25,8 +25,11 @@ Item {
 
     anchors.fill: parent
 
+    Component.onCompleted: DrawerState.register(root)
+    Component.onDestruction: DrawerState.unregister(root)
+
     HoverHandler {
-        enabled: Config.barPopouts
+        enabled: Config.barPopouts && root.popout !== ""
         onHoveredChanged: {
             if (hovered)
                 DrawerState.showPopout(root.popout, root.centerX(), root.screenName());

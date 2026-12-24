@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.services
+import qs.utils
 
 // Status jaringan lewat nmcli (NetworkManager), termasuk koneksi VPN/WireGuard (ide dari VPN.qml Caelestia).
 Singleton {
@@ -158,11 +159,11 @@ Singleton {
             const ssid = root.connecting;
             root.connecting = "";
             if (code === 0) {
-                Toaster.show("wifi", "Wi-Fi tersambung", ssid, "");
+                Toaster.show("wifi", I18n.tr("Wi-Fi tersambung"), ssid, "");
             } else if (/secret|password|802-1x|psk/i.test(connectErr.text)) {
                 root.needsPassword = ssid;
             } else {
-                Toaster.show("wifi_off", "Gagal menyambung", ssid, "");
+                Toaster.show("wifi_off", I18n.tr("Gagal menyambung"), ssid, "");
             }
             root.scan();
         }
@@ -204,16 +205,17 @@ Singleton {
         }
         onExited: code => {
             if (code === 0)
-                Toaster.show(on ? "vpn_lock" : "vpn_lock_off", on ? "VPN tersambung" : "VPN diputus", vpn, "");
+                Toaster.show(on ? "vpn_lock" : "vpn_lock_off", on ? I18n.tr("VPN tersambung") : I18n.tr("VPN diputus"), vpn, "");
             else
-                Toaster.show("error", "VPN gagal", vpnErr.text.trim().split("\n").pop() || vpn, "");
+                Toaster.show("error", I18n.tr("VPN gagal"), vpnErr.text.trim().split("\n").pop() || vpn, "");
             root.refresh();
         }
     }
 
-    // Refresh setiap kali NetworkManager melaporkan perubahan
+    // Refresh setiap kali NetworkManager melaporkan perubahan.
+    // Tanpa pdeathsig, nmcli tetap hidup kalau shell dihentikan paksa
     Process {
-        command: ["nmcli", "monitor"]
+        command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
         running: true
         stdout: SplitParser {
             onRead: debounce.restart()

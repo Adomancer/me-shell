@@ -2,94 +2,77 @@ import QtQuick
 import qs.components
 import qs.services
 import qs.utils
+import "../../utils/Matrix.js" as Matrix
 
-// Jam di tengah bar: angka dot-matrix dengan titik dua berkedip, tanggal sebagai label mono.
-// Klik membuka dashboard; drawer terbuka ditandai strip aksen di bawahnya.
+// Jam dot-matrix di tengah bar. Titik-titiknya menyusun ulang jadi volume, kecerahan, sisa timer, rekaman, atau
+// judul lagu baru (Ticker), lalu kembali jadi jam. Klik = panel Hari ini.
 StyledRect {
     id: root
 
-    readonly property bool active: DrawerState.active === "panel"
+    property bool focused: true
     readonly property bool hovered: layer.containsMouse
-    // "12:06" -> ["12", "06"]; titik dua digambar sendiri supaya bisa berkedip
-    readonly property var parts: Time.time.split(":")
-    property bool tick: true
-
-    implicitWidth: row.implicitWidth + Appearance.padding.normal * 2
-    implicitHeight: Config.barHeight - 10
-    radius: height / 2
-
-    // Kedip tanpa animasi: satu frame per detik, bukan belasan
-    Timer {
-        interval: 1000
-        repeat: true
-        running: !Session.locked
-        onTriggered: root.tick = !root.tick
+    readonly property string kind: focused ? Ticker.kind : "clock"
+    // Judul dengan huruf di luar ASCII (Jepang, Arab, ...) tidak punya titik, jadi tampil sebagai teks biasa
+    readonly property bool plain: kind === "music" && !Matrix.supported(Ticker.title)
+    readonly property var frame: {
+        switch (kind) {
+        case "volume":
+            return Matrix.level(Audio.muted ? "muted" : "volume", Audio.volume, Audio.muted);
+        case "brightness":
+            return Matrix.level("brightness", Brightness.value, false);
+        case "focus":
+            return Matrix.text(Focus.text, {
+                icon: Focus.mode === "break" ? "rest" : "focus"
+            });
+        case "record":
+            return Matrix.text(Recorder.elapsedText, {
+                icon: "record"
+            });
+        case "music":
+            return plain ? Matrix.text("", {
+                icon: "music"
+            }) : Matrix.text(Ticker.title, {
+                icon: "music",
+                maxCols: 120
+            });
+        default:
+            return Matrix.text(Time.time);
+        }
     }
 
-    Row {
-        id: row
+    implicitWidth: display.implicitWidth + (plain ? name.width + Appearance.spacing.normal : 0) + Appearance.padding.normal * 2
+    implicitHeight: Config.barHeight - 6
+    radius: height / 2
 
-        anchors.centerIn: parent
-        spacing: Appearance.spacing.normal
+    MatrixDisplay {
+        id: display
 
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 3
+        anchors.left: parent.left
+        anchors.leftMargin: Appearance.padding.normal
+        anchors.verticalCenter: parent.verticalCenter
+        accent: root.kind === "record" ? Appearance.colors.error : Appearance.colors.primary
+        frame: root.frame
+    }
 
-            Repeater {
-                model: root.parts
+    StyledText {
+        id: name
 
-                Row {
-                    id: part
+        anchors.left: display.right
+        anchors.leftMargin: Appearance.spacing.normal
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(implicitWidth, 340)
+        text: Ticker.title
+        elide: Text.ElideRight
+        opacity: root.plain ? 1 : 0
 
-                    required property string modelData
-                    required property int index
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 3
-
-                    // Titik dua: dua titik bulat, lebih jelas dari glyph Doto di ukuran kecil
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: part.index > 0
-                        spacing: 5
-                        opacity: root.tick ? 1 : 0.35
-
-                        Repeater {
-                            model: 2
-
-                            Rectangle {
-                                width: 3
-                                height: 3
-                                radius: 1.5
-                                color: Appearance.colors.primary
-                            }
-                        }
-                    }
-
-                    DisplayText {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: part.modelData
-                        weight: 900
-                        font.pixelSize: 24
-                    }
-                }
-            }
-        }
-
-        Caption {
-            anchors.verticalCenter: parent.verticalCenter
-            text: Time.dateText
+        Behavior on opacity {
+            Anim {}
         }
     }
 
     StateLayer {
         id: layer
 
-        onClicked: DrawerState.togglePanel("dash")
-    }
-
-    ActiveDot {
-        active: root.active
+        onClicked: DrawerState.toggle("today")
     }
 }

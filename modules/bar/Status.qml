@@ -3,8 +3,8 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Ikon status tanpa kotak: jaringan, bluetooth, volume (+ angka), baterai (5 segmen + angka).
-// Hover tiap ikon memunculkan popout-nya, klik menyematkan popout itu. Scroll mengubah volume.
+// Ikon status di kanan bar. Hover = popout. Klik jaringan/bluetooth menyematkan popoutnya, klik suara/baterai
+// membuka panel Sistem, klik lonceng membuka Notifikasi. Klik kanan di mana saja = Sistem. Scroll = volume.
 Row {
     id: root
 
@@ -23,14 +23,17 @@ Row {
     component StatusIcon: StyledRect {
         id: item
 
-        required property string popout
+        property string popout: ""
+        // Panel yang dibuka saat diklik; kosong = sematkan popoutnya
+        property string panel: ""
         default property alias content: inner.data
-        readonly property bool open: DrawerState.popout === popout
+        readonly property bool open: DrawerState.popoutPinned && DrawerState.popout === popout || panel === "notifs" && DrawerState.active === panel
 
-        anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: inner.implicitWidth + Appearance.padding.small * 2 + 2
-        implicitHeight: Config.barHeight - 10
+        anchors.verticalCenter: parent?.verticalCenter
+        implicitWidth: inner.implicitWidth + Appearance.padding.small * 2
+        implicitHeight: Config.barHeight - 6
         radius: height / 2
+        color: open ? Appearance.colors.surfaceContainerHigh : "transparent"
 
         Row {
             id: inner
@@ -40,7 +43,15 @@ Row {
         }
 
         StateLayer {
-            onClicked: Config.barPopouts ? trigger.pin() : DrawerState.togglePanel("dash")
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton)
+                    DrawerState.toggle("system");
+                else if (item.panel !== "")
+                    DrawerState.toggle(item.panel);
+                else
+                    trigger.pin();
+            }
             onWheel: event => Audio.setVolume(Math.max(0, Math.min(1, Audio.volume + (event.angleDelta.y > 0 ? 0.05 : -0.05))))
         }
 
@@ -49,21 +60,9 @@ Row {
 
             popout: item.popout
         }
-
-        ActiveDot {
-            active: item.open && DrawerState.popoutPinned
-        }
     }
 
-    // Angka kecil di samping ikon
-    component Value: StyledText {
-        anchors.verticalCenter: parent.verticalCenter
-        font.family: Appearance.font.family.mono
-        font.pixelSize: Appearance.font.size.smaller
-        color: Appearance.colors.textDim
-    }
-
-    spacing: 0
+    spacing: 2
 
     // Indikator privasi: ada aplikasi yang sedang memakai mikrofon atau mengambil video
     Row {
@@ -87,13 +86,30 @@ Row {
         }
     }
 
+    // Hanya ada kalau ada yang belum dibersihkan atau mode senyap menyala
+    StatusIcon {
+        visible: Notifs.list.length > 0 || Notifs.dnd
+        panel: "notifs"
+
+        MaterialIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Notifs.dnd ? "notifications_off" : "notifications"
+        }
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Notifs.list.length > 0
+            text: Math.min(Notifs.list.length, 99)
+            font.pixelSize: Appearance.font.size.smaller
+        }
+    }
+
     StatusIcon {
         popout: "network"
 
         MaterialIcon {
             anchors.verticalCenter: parent.verticalCenter
             text: root.netIcon
-            color: Appearance.colors.text
         }
 
         // VPN aktif: gembok kecil di samping ikon jaringan
@@ -101,75 +117,51 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             visible: Network.vpnActive
             text: "vpn_lock"
-            font.pixelSize: Appearance.font.size.normal
+            font.pixelSize: Appearance.font.size.larger
             color: Appearance.colors.primary
         }
     }
 
     StatusIcon {
-        visible: BluetoothService.available
+        visible: BluetoothService.available && BluetoothService.devices.length > 0
         popout: "bluetooth"
 
         MaterialIcon {
             anchors.verticalCenter: parent.verticalCenter
-            text: BluetoothService.enabled ? (BluetoothService.devices.length > 0 ? "bluetooth_connected" : "bluetooth") : "bluetooth_disabled"
-            color: Appearance.colors.text
+            text: "bluetooth_connected"
         }
     }
 
     StatusIcon {
         popout: "audio"
+        panel: "system"
 
         MaterialIcon {
             anchors.verticalCenter: parent.verticalCenter
             text: root.volIcon
-            color: Appearance.colors.text
-        }
-
-        Value {
-            text: Audio.muted ? "--" : Math.round(Audio.volume * 100)
+            color: Audio.muted ? Appearance.colors.outline : Appearance.colors.text
         }
     }
 
     StatusIcon {
         visible: Battery.available
         popout: "battery"
+        panel: "system"
 
-        // Baterai sebagai 5 segmen dalam bingkai tipis
-        Item {
+        MaterialIcon {
             anchors.verticalCenter: parent.verticalCenter
-            implicitWidth: 24
-            implicitHeight: 12
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 3
-                color: "transparent"
-                border.width: 1
-                border.color: !Battery.charging && Battery.percentage < 0.15 ? Appearance.colors.error : Appearance.colors.outline
-            }
-
-            SegmentBar {
-                anchors.fill: parent
-                anchors.margins: 3
-                segments: 5
-                thickness: 2.5
-                value: Battery.percentage
-                onColor: !Battery.charging && Battery.percentage < 0.15 ? Appearance.colors.error : Appearance.colors.text
-            }
-
-            MaterialIcon {
-                anchors.centerIn: parent
-                visible: Battery.charging
-                text: "bolt"
-                fill: 1
-                font.pixelSize: 12
-                color: Appearance.colors.primary
-            }
+            visible: Battery.plugged
+            text: Battery.charging ? "bolt" : "power"
+            fill: 1
+            font.pixelSize: Appearance.font.size.larger
+            color: Battery.charging ? Appearance.colors.primary : Appearance.colors.textDim
         }
 
-        Value {
-            text: Math.round(Battery.percentage * 100)
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: `${Math.round(Battery.percentage * 100)}%`
+            color: Battery.low ? Appearance.colors.error : Appearance.colors.text
+            font.pixelSize: Appearance.font.size.smaller
         }
     }
 }

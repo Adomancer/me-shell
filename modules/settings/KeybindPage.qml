@@ -4,11 +4,12 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Klik UBAH lalu tekan kombinasi baru. Selama merekam, keybind Hyprland lain dimatikan (submap).
+// Klik Ubah lalu tekan kombinasi baru. Selama merekam, keybind Hyprland lain dimatikan (submap).
 ColumnLayout {
     id: root
 
     property int capturing: -1
+    readonly property string ext: Hypr.lua ? "lua" : "conf"
 
     function startCapture(i: int): void {
         capturing = i;
@@ -55,8 +56,7 @@ ColumnLayout {
             required property int index
             readonly property bool isCapturing: root.capturing === index
 
-            label: modelData.label
-            description: `$meshell ${modelData.cmd}`
+            label: I18n.tr(modelData.label)
 
             Row {
                 spacing: Appearance.spacing.large
@@ -66,7 +66,7 @@ ColumnLayout {
                     spacing: 4
 
                     Repeater {
-                        model: row.isCapturing ? ["Tekan tombol..."] : [...row.modelData.mods.split(" ").filter(m => m), row.modelData.key]
+                        model: row.isCapturing ? [I18n.tr("Tekan tombol...")] : [...row.modelData.mods.split(" ").filter(m => m), row.modelData.key]
 
                         // Tutup tombol keyboard
                         StyledRect {
@@ -74,7 +74,7 @@ ColumnLayout {
 
                             implicitWidth: Math.max(implicitHeight, cap.implicitWidth + 14)
                             implicitHeight: 28
-                            radius: Appearance.radius.small - 4
+                            radius: Appearance.radius.small
                             color: row.isCapturing ? Appearance.colors.primaryContainer : Appearance.colors.surfaceContainerHighest
 
                             StyledText {
@@ -83,25 +83,7 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 text: parent.modelData
                                 color: row.isCapturing ? Appearance.colors.primaryContainerText : Appearance.colors.text
-                                font.family: Appearance.font.family.mono
                                 font.pixelSize: Appearance.font.size.smaller
-                                font.bold: true
-                            }
-
-                            // Berdenyut halus selama menunggu tombol
-                            SequentialAnimation on opacity {
-                                running: row.isCapturing
-                                loops: Animation.Infinite
-                                onStopped: parent.opacity = 1
-
-                                Anim {
-                                    to: 0.45
-                                    duration: Appearance.anim.durations.large
-                                }
-                                Anim {
-                                    to: 1
-                                    duration: Appearance.anim.durations.large
-                                }
                             }
                         }
                     }
@@ -110,7 +92,7 @@ ColumnLayout {
                 TextButton {
                     anchors.verticalCenter: parent.verticalCenter
                     type: row.isCapturing ? "filled" : "tonal"
-                    text: row.isCapturing ? "Batal" : "Ubah"
+                    text: row.isCapturing ? I18n.tr("Batal") : I18n.tr("Ubah")
                     onClicked: {
                         if (row.isCapturing)
                             root.stopCapture();
@@ -123,14 +105,14 @@ ColumnLayout {
     }
 
     SettingSection {
-        title: "File keybind (pola JaKooLit)"
+        title: I18n.tr("File keybind")
     }
 
     StyledRect {
         Layout.fillWidth: true
         Layout.topMargin: Appearance.spacing.normal
         implicitHeight: files.implicitHeight + Appearance.spacing.large * 2
-        radius: Appearance.radius.small
+        radius: Appearance.radius.normal
         color: Appearance.colors.surfaceContainer
 
         StyledText {
@@ -140,15 +122,9 @@ ColumnLayout {
             anchors.margins: Appearance.spacing.large
             textFormat: Text.PlainText
             color: Appearance.colors.textDim
-            font.family: Appearance.font.family.mono
             font.pixelSize: Appearance.font.size.small
-            text: `${Keybinds.dir}/
-  me-shell.conf    di-source dari hyprland.conf
-  keybinds.conf    dibuat dari halaman ini
-  user.conf        punyamu sendiri, tidak pernah ditimpa
-
-# di hyprland.conf cukup satu baris:
-source = ${Keybinds.dir}/me-shell.conf`
+            wrapMode: Text.Wrap
+            text: I18n.tr("Keybind di atas ditulis ke %1/keybinds.%2. Untuk keybind buatanmu sendiri, pakai user.%3 di folder yang sama; file itu tidak pernah ditimpa.", Keybinds.dir, root.ext, root.ext)
         }
     }
 
@@ -157,7 +133,7 @@ source = ${Keybinds.dir}/me-shell.conf`
 
         TextButton {
             icon: "restart_alt"
-            text: "Reset ke default"
+            text: I18n.tr("Reset ke default")
             onClicked: Keybinds.resetAll()
         }
     }

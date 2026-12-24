@@ -88,32 +88,32 @@ Scope {
                 enabled: !win.dragging
 
                 Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.small
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
             Behavior on selY {
                 enabled: !win.dragging
 
                 Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.small
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
             Behavior on selW {
                 enabled: !win.dragging
 
                 Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.small
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
             Behavior on selH {
                 enabled: !win.dragging
 
                 Anim {
-                    duration: Appearance.anim.durations.expressiveFast
-                    easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+                    duration: Appearance.anim.durations.small
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
                 }
             }
 
@@ -179,7 +179,6 @@ Scope {
 
                     anchors.centerIn: parent
                     text: `${Math.round(win.selW)} × ${Math.round(win.selH)}`
-                    font.family: Appearance.font.family.mono
                     font.pixelSize: Appearance.font.size.small
                 }
             }
@@ -208,14 +207,13 @@ Scope {
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.record ? "Rekam layar" : win.ocr ? "Salin teks dari layar" : "Tangkap layar"
-                        font.family: Appearance.font.family.title
+                        text: win.record ? I18n.tr("Rekam layar") : win.ocr ? I18n.tr("Salin teks dari layar") : Screenshot.edit ? I18n.tr("Tangkap lalu gambari") : I18n.tr("Tangkap layar")
                         font.weight: Font.Medium
                     }
 
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Klik window · seret area · Enter seluruh pilihan · Esc batal"
+                        text: I18n.tr("Klik window atau seret area, Esc untuk batal")
                         color: Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.small
                     }

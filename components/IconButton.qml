@@ -1,9 +1,8 @@
 import QtQuick
 import qs.utils
 
-// Tombol ikon bulat. type: "text" (tanpa latar), "tonal" (cincin tipis), "filled".
-// toggled = aktif. "tonal" aktif = lingkaran netral terisi dengan ikon aksen (toggle); "filled" = lingkaran
-// aksen penuh, khusus satu aksi utama per permukaan (putar/jeda, kirim password). "text" aktif = ikon aksen saja.
+// Tombol ikon bulat. type: "text" (tanpa latar), "tonal" (latar tipis), "filled" (aksen saat toggled,
+// khusus satu aksi utama per permukaan). toggled = aktif.
 StyledRect {
     id: root
 
@@ -15,7 +14,6 @@ StyledRect {
     property bool disabled: false
 
     readonly property bool solid: toggled && type === "filled"
-    readonly property bool tonalOn: toggled && type === "tonal"
     readonly property color ink: solid ? Appearance.colors.primaryText : toggled ? Appearance.colors.primary : type === "text" ? Appearance.colors.textDim : Appearance.colors.text
 
     signal clicked
@@ -24,10 +22,15 @@ StyledRect {
     implicitWidth: Math.max(label.implicitWidth, label.implicitHeight) + padding * 2
     implicitHeight: implicitWidth
     radius: height / 2
-    color: solid ? Appearance.colors.primary : tonalOn ? Appearance.colors.secondaryContainer : "transparent"
-    border.width: type === "tonal" && !toggled ? 1 : 0
-    border.color: Appearance.colors.hairline
+    color: solid ? Appearance.colors.primary : type === "text" ? "transparent" : Appearance.colors.surfaceContainerHigh
     opacity: disabled ? 0.38 : 1
+    scale: layer.pressed ? 0.94 : 1
+
+    Behavior on scale {
+        Anim {
+            duration: Appearance.anim.durations.small
+        }
+    }
 
     MaterialIcon {
         id: label
@@ -40,6 +43,8 @@ StyledRect {
     }
 
     StateLayer {
+        id: layer
+
         disabled: root.disabled
         color: root.ink
         onClicked: root.clicked()

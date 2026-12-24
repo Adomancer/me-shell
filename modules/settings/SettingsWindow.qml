@@ -14,55 +14,61 @@ Item {
     readonly property var pages: [
         {
             id: "general",
-            label: "Umum",
-            desc: "Jam, workspace, dan launcher",
+            label: I18n.tr("Umum"),
+            desc: I18n.tr("Bahasa, jam, workspace, dan launcher"),
             icon: "tune"
         },
         {
             id: "look",
-            label: "Tampilan",
-            desc: "Tema, font, bingkai, dan animasi",
+            label: I18n.tr("Tampilan"),
+            desc: I18n.tr("Tema, font, bingkai, dan animasi"),
             icon: "palette"
         },
         {
             id: "bar",
             label: "Bar",
-            desc: "Isi dan ukuran bar atas",
+            desc: I18n.tr("Isi dan ukuran bar atas"),
             icon: "toolbar"
         },
         {
             id: "desktop",
             label: "Desktop",
-            desc: "Widget di atas wallpaper",
+            desc: I18n.tr("Widget di atas wallpaper"),
             icon: "desktop_windows"
+        },
+        {
+            id: "lock",
+            label: "Lockscreen",
+            desc: I18n.tr("Isi, tata letak, dan latar lockscreen"),
+            icon: "lock"
         },
         {
             id: "wallpaper",
             label: "Wallpaper",
-            desc: "Wallpaper dan warna yang ikut wallpaper",
+            desc: I18n.tr("Wallpaper dan warna yang ikut wallpaper"),
             icon: "wallpaper"
         },
         {
             id: "keys",
-            label: "Keybind",
-            desc: "Klik Ubah lalu tekan kombinasi baru. Esc untuk batal",
+            label: I18n.tr("Keybind"),
+            desc: I18n.tr("Klik Ubah lalu tekan kombinasi baru. Esc untuk batal"),
             icon: "keyboard"
         },
         {
             id: "system",
-            label: "Sistem",
-            desc: "Idle, lampu malam, tangkap layar, dan clipboard",
+            label: I18n.tr("Sistem"),
+            desc: I18n.tr("Idle, lampu malam, tangkap layar, dan clipboard"),
             icon: "settings_power"
         },
         {
             id: "services",
-            label: "Layanan",
-            desc: "Cuaca, notifikasi, audio, dan jaringan",
+            label: I18n.tr("Layanan"),
+            desc: I18n.tr("Cuaca, notifikasi, audio, dan jaringan"),
             icon: "widgets"
         },
         {
             id: "about",
-            label: "Tentang",
+            label: I18n.tr("Tentang"),
             desc: "",
             icon: "info"
         }
@@ -86,7 +92,7 @@ Item {
     height: progress > 0 ? implicitHeight : 0
     visible: progress > 0
     opacity: progress
-    scale: 0.9 + progress * 0.1
+    scale: 0.97 + progress * 0.03
 
     onShownChanged: {
         if (shown)
@@ -95,8 +101,8 @@ Item {
 
     Behavior on progress {
         Anim {
-            duration: root.shown ? Appearance.anim.durations.expressiveDefault : Appearance.anim.durations.small
-            easing.bezierCurve: root.shown ? Appearance.anim.curves.expressiveDefault : Appearance.anim.curves.emphasizedAccel
+            duration: root.shown ? Appearance.anim.durations.normal : Appearance.anim.durations.small
+            easing.bezierCurve: root.shown ? Appearance.anim.curves.emphasizedDecel : Appearance.anim.curves.emphasizedAccel
         }
     }
 
@@ -114,7 +120,7 @@ Item {
         Anim {
             target: shift
             property: "y"
-            from: 24
+            from: 8
             to: 0
             duration: Appearance.anim.durations.normal
             easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
@@ -143,6 +149,12 @@ Item {
         id: desktopPage
 
         DesktopPage {}
+    }
+
+    Component {
+        id: lockPage
+
+        LockPage {}
     }
 
     Component {
@@ -175,12 +187,6 @@ Item {
         AboutPage {}
     }
 
-    Elevation {
-        anchors.fill: bg
-        radius: bg.radius
-        level: 3
-    }
-
     StyledRect {
         id: bg
 
@@ -202,7 +208,7 @@ Item {
 
         // Sidebar kategori
         Item {
-            Layout.preferredWidth: 220
+            Layout.preferredWidth: 200
             Layout.fillHeight: true
 
             Column {
@@ -214,78 +220,49 @@ Item {
                 anchors.topMargin: Appearance.padding.small
                 spacing: 2
 
-                Row {
-                    id: navHeader
-
+                Heading {
                     leftPadding: Appearance.padding.normal
                     bottomPadding: Appearance.padding.normal
-                    spacing: Appearance.spacing.normal
-
-                    Caption {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Pengaturan"
-                        color: Appearance.colors.text
-                    }
+                    text: I18n.tr("Pengaturan")
                 }
 
                 Repeater {
                     model: root.pages
 
-                    Item {
+                    StyledRect {
                         id: item
 
                         required property var modelData
-                        required property int index
                         readonly property bool isActive: root.page === modelData.id
 
                         width: nav.width
-                        height: 48
+                        height: 40
+                        radius: height / 2
+                        color: isActive ? Appearance.colors.surfaceContainerHigh : "transparent"
 
                         Row {
                             anchors.left: parent.left
-                            anchors.leftMargin: Appearance.padding.normal + 4
+                            anchors.leftMargin: Appearance.padding.normal
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Appearance.spacing.normal
 
-                            // Nomor ala TE + label
-                            StyledText {
+                            MaterialIcon {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: String(item.index + 1).padStart(2, "0")
-                                color: item.isActive ? Appearance.colors.primary : Appearance.colors.outline
-                                font.family: Appearance.font.family.mono
-                                font.pixelSize: Appearance.font.size.small
+                                text: item.modelData.icon
+                                fill: item.isActive ? 1 : 0
+                                color: item.isActive ? Appearance.colors.primary : Appearance.colors.textDim
                             }
 
                             StyledText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: item.modelData.label
                                 color: item.isActive ? Appearance.colors.text : Appearance.colors.textDim
-                                font.weight: item.isActive ? Font.Medium : Font.Normal
                             }
                         }
 
                         StateLayer {
-                            radius: height / 2
                             onClicked: root.open(item.modelData.id)
                         }
-                    }
-                }
-            }
-
-            // Sorotan halaman aktif: titik aksen yang meluncur dengan pegas
-            StyledRect {
-                z: -1
-                x: nav.x + 4
-                y: nav.y + navHeader.height + nav.spacing + root.index * (48 + nav.spacing) + (48 - height) / 2
-                width: 6
-                height: 6
-                radius: 3
-                color: Appearance.colors.primary
-
-                Behavior on y {
-                    Anim {
-                        duration: Appearance.anim.durations.expressiveFast
-                        easing.bezierCurve: Appearance.anim.curves.expressiveFast
                     }
                 }
             }
@@ -294,15 +271,10 @@ Item {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.margins: Appearance.padding.normal
-                text: "me-shell 0.1.0"
+                text: "me-shell 2.0.0"
                 color: Appearance.colors.textDim
-                font.family: Appearance.font.family.mono
                 font.pixelSize: Appearance.font.size.small
             }
-        }
-
-        Divider {
-            vertical: true
         }
 
         // Isi halaman: tanpa kotak sendiri, satu permukaan dengan sidebar
@@ -337,31 +309,16 @@ Item {
                             id: shift
                         }
 
-                        // Nomor halaman dot-matrix + judul
-                        Row {
+                        StyledText {
                             visible: root.current.id !== "about"
-                            spacing: Appearance.spacing.large
-
-                            DisplayText {
-                                anchors.baseline: pageTitle.baseline
-                                text: String(root.index + 1).padStart(2, "0")
-                                weight: 800
-                                color: Appearance.colors.primary
-                                font.pixelSize: 40
-                            }
-
-                            StyledText {
-                                id: pageTitle
-
-                                text: root.current.label
-                                font.pixelSize: Appearance.font.size.extraLarge
-                                font.weight: Font.Medium
-                            }
+                            text: root.current.label
+                            font.pixelSize: Appearance.font.size.large
+                            font.weight: Font.Medium
                         }
 
                         StyledText {
                             visible: root.current.desc !== ""
-                            Layout.bottomMargin: Appearance.spacing.normal
+                            Layout.bottomMargin: Appearance.spacing.huge
                             text: root.current.desc
                             color: Appearance.colors.textDim
                         }
@@ -373,6 +330,7 @@ Item {
                                     look: lookPage,
                                     bar: barPage,
                                     desktop: desktopPage,
+                                    lock: lockPage,
                                     wallpaper: wallpaperPage,
                                     system: systemPage,
                                     keys: keysPage,
@@ -409,11 +367,6 @@ Item {
                     }
                 }
 
-                Divider {
-                    Layout.leftMargin: Appearance.spacing.huge
-                    Layout.rightMargin: Appearance.spacing.huge
-                }
-
                 // Status simpan
                 RowLayout {
                     Layout.fillWidth: true
@@ -421,16 +374,9 @@ Item {
                     Layout.leftMargin: Appearance.spacing.huge
                     spacing: Appearance.spacing.normal
 
-                    MaterialIcon {
-                        text: Keybinds.dirty ? "pending" : "cloud_done"
-                        fill: 1
-                        color: Keybinds.dirty ? Appearance.colors.error : Appearance.colors.primary
-                        font.pixelSize: Appearance.font.size.larger
-                    }
-
                     StyledText {
                         Layout.fillWidth: true
-                        text: Keybinds.dirty ? "Keybind berubah, belum diterapkan" : `Tersimpan otomatis di ${Paths.config}/config.json`
+                        text: Keybinds.dirty ? I18n.tr("Keybind berubah, belum diterapkan") : I18n.tr("Tersimpan otomatis di %1/config.json", Paths.config)
                         color: Appearance.colors.textDim
                         font.pixelSize: Appearance.font.size.smaller
                         elide: Text.ElideMiddle
@@ -441,7 +387,7 @@ Item {
                         disabled: !Keybinds.dirty
                         type: "filled"
                         icon: "check"
-                        text: "Terapkan keybind"
+                        text: I18n.tr("Terapkan keybind")
                         onClicked: Keybinds.apply()
                     }
                 }

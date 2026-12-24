@@ -29,10 +29,9 @@ StyledRect {
     }
 
     implicitWidth: row.implicitWidth + 4
-    implicitHeight: 40
+    implicitHeight: 36
     radius: height / 2
-    border.width: 1
-    border.color: Appearance.colors.hairline
+    color: Appearance.colors.surfaceContainer
 
     onValueChanged: swap.restart()
 

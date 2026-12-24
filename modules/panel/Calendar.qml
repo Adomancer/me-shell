@@ -4,6 +4,7 @@ import qs.components
 import qs.services
 import qs.utils
 
+// Kalender sebulan; panah atau scroll untuk pindah bulan.
 ColumnLayout {
     id: root
 
@@ -24,26 +25,13 @@ ColumnLayout {
 
     spacing: 2
 
-    Connections {
-        target: DrawerState
-
-        function onActiveChanged(): void {
-            if (DrawerState.active === "panel")
-                root.reset();
-        }
-    }
-
     RowLayout {
         Layout.fillWidth: true
 
         StyledText {
             Layout.fillWidth: true
-            Layout.leftMargin: Appearance.spacing.small
-            text: `${Qt.locale().standaloneMonthName(root.month, Locale.LongFormat)} ${root.year}`
-            color: Appearance.colors.primary
-            font.family: Appearance.font.family.title
-            font.pixelSize: Appearance.font.size.larger
-            font.weight: Font.Medium
+            text: `${Time.locale.standaloneMonthName(root.month, Locale.LongFormat)} ${root.year}`
+            color: Appearance.colors.textDim
         }
 
         IconButton {
@@ -72,7 +60,7 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: Qt.locale().dayName((index + 1) % 7, Locale.NarrowFormat)
+                text: Time.locale.dayName((index + 1) % 7, Locale.NarrowFormat)
             }
         }
 
@@ -92,8 +80,8 @@ ColumnLayout {
                 readonly property bool isToday: day.toDateString() === Time.today
 
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: 28
-                implicitHeight: 28
+                implicitWidth: 34
+                implicitHeight: 34
                 // Hari ini = lingkaran aksen
                 radius: height / 2
                 color: isToday ? Appearance.colors.primary : "transparent"
@@ -103,9 +91,7 @@ ColumnLayout {
                     text: cell.day.getDate()
                     color: cell.isToday ? Appearance.colors.primaryText : cell.inMonth ? Appearance.colors.text : Appearance.colors.textDim
                     opacity: cell.inMonth ? 1 : 0.4
-                    font.family: Appearance.font.family.mono
-                    font.pixelSize: Appearance.font.size.smaller
-                    font.bold: cell.isToday
+                    font.weight: cell.isToday ? Font.Bold : Font.Normal
                 }
             }
         }

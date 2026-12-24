@@ -3,7 +3,7 @@ import qs.components
 import qs.utils
 
 // Wadah drawer yang menempel di tepi. Ukurannya ke dalam layar 0 saat tertutup (otomatis keluar dari
-// mask input), lalu membesar dengan pegas saat dibuka. Isinya ditambatkan ke sisi jauh, jadi ikut
+// mask input), lalu membesar cepat saat dibuka. Isinya ditambatkan ke sisi jauh, jadi ikut
 // meluncur keluar dari tepi.
 Item {
     id: root
@@ -11,6 +11,8 @@ Item {
     property bool shown: false
     // "top", "bottom", "left", "right"
     property string edge: "top"
+    // Tampil tanpa animasi, untuk yang dibuka puluhan kali sehari lewat keyboard
+    property bool instant: false
     // Item isi tunggal; ukurannya dari implicitWidth/implicitHeight
     default property Item content
 
@@ -50,28 +52,30 @@ Item {
     }
 
     Behavior on progress {
+        enabled: !root.instant
+
         Anim {
-            duration: root.shown ? Appearance.anim.durations.expressiveDefault : Appearance.anim.durations.normal
-            easing.bezierCurve: root.shown ? Appearance.anim.curves.expressiveDefault : Appearance.anim.curves.emphasizedAccel
+            duration: root.shown ? Appearance.anim.durations.normal : Appearance.anim.durations.small
+            easing.bezierCurve: root.shown ? Appearance.anim.curves.emphasizedDecel : Appearance.anim.curves.standardAccel
         }
     }
 
     // Ukuran isi berubah (pindah tab dsb.): panel ikut mengembang/menyusut halus. Tidak saat masih
     // tersembunyi, supaya isi yang baru dibuat (LazyContent) langsung berukuran penuh.
     Behavior on contentW {
-        enabled: root.shown && root.visible
+        enabled: root.shown && root.visible && !root.instant
 
         Anim {
-            duration: Appearance.anim.durations.expressiveDefault
-            easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+            duration: Appearance.anim.durations.normal
+            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
         }
     }
     Behavior on contentH {
-        enabled: root.shown && root.visible
+        enabled: root.shown && root.visible && !root.instant
 
         Anim {
-            duration: Appearance.anim.durations.expressiveDefault
-            easing.bezierCurve: Appearance.anim.curves.expressiveDefault
+            duration: Appearance.anim.durations.normal
+            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
         }
     }
 }
