@@ -57,6 +57,7 @@ Singleton {
     readonly property int focusMinutes: adapter.focusMinutes
     readonly property int breakMinutes: adapter.breakMinutes
     readonly property bool lyricsEnabled: adapter.lyricsEnabled
+    readonly property bool lyricsWords: adapter.lyricsWords
     readonly property bool usageEnabled: adapter.usageEnabled
     readonly property int usageIdleMinutes: adapter.usageIdleMinutes
     readonly property int usageRetentionDays: adapter.usageRetentionDays
@@ -165,6 +166,8 @@ Singleton {
             property int breakMinutes: 5
             // Lirik tersinkron dari lrclib.net di panel Musik
             property bool lyricsEnabled: true
+            // Waktu per kata dari NetEase (music.163.com)
+            property bool lyricsWords: true
             // Hanya aplikasi yang fokus; tidak menyimpan judul jendela atau URL.
             property bool usageEnabled: true
             property int usageIdleMinutes: 2

@@ -111,47 +111,10 @@ Item {
                 id: hover
             }
 
-            // Baris yang sedang dinyanyikan di tengah; klik baris untuk melompat ke sana
-            ListView {
-                id: lyrics
-
-                // Lima baris penuh, supaya tidak ada yang terpotong
-                readonly property int rowHeight: Math.floor(height / 5)
-
+            LyricsList {
                 anchors.fill: parent
                 anchors.bottomMargin: wave.height + Appearance.spacing.small
                 visible: Lyrics.available
-                clip: true
-                interactive: false
-                model: Lyrics.lines
-                currentIndex: Math.max(0, Lyrics.index)
-                highlightRangeMode: ListView.StrictlyEnforceRange
-                preferredHighlightBegin: (height - rowHeight) / 2
-                preferredHighlightEnd: (height + rowHeight) / 2
-                highlightMoveDuration: Appearance.anim.durations.large
-
-                delegate: StyledText {
-                    id: line
-
-                    required property var modelData
-                    required property int index
-                    readonly property bool active: index === Lyrics.index
-
-                    width: ListView.view.width
-                    height: lyrics.rowHeight
-                    verticalAlignment: Text.AlignVCenter
-                    text: modelData.text || "♪"
-                    color: active ? Appearance.colors.text : Appearance.colors.outline
-                    font.pixelSize: Appearance.font.size.larger
-                    font.weight: active ? Font.Medium : Font.Normal
-                    elide: Text.ElideRight
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Lyrics.seek(line.index)
-                    }
-                }
             }
 
             // Lirik tanpa waktu: digulir sendiri

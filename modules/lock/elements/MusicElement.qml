@@ -154,16 +154,18 @@ LockElement {
         Column {
             spacing: Appearance.spacing.small
 
-            StyledText {
+            KaraokeText {
                 x: root.alignX(width)
                 width: Math.min(implicitWidth, 720)
                 text: Lyrics.available ? Lyrics.current || "♪" : root.title
-                font.pixelSize: Appearance.font.size.extraLarge
-                font.weight: Font.Medium
-                horizontalAlignment: root.textAlign
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
+                words: Lyrics.lines[Lyrics.index]?.words ?? null
+                active: true
+                clock: Lyrics.clock
+                running: Media.playing
+                align: root.textAlign
+                pixelSize: Appearance.font.size.extraLarge
+                weight: Font.Medium
+                restColor: Appearance.alpha(Appearance.colors.text, 0.45)
             }
 
             StyledText {

@@ -34,11 +34,21 @@ Singleton {
     readonly property real position: Math.max(0, length > 0 ? Math.min(clock, length) : clock)
     readonly property real progress: length > 0 ? position / length : 0
 
+    // Jamnya baru disetel: lagu digeser, dijeda, dilanjutkan, atau posisinya diukur ulang
+    signal anchored
+
     function anchor(seconds: real): void {
         const t = Date.now();
         baseTime = t;
         now = t;
         base = Math.max(0, seconds);
+        anchored();
+    }
+
+    // Posisi pada saat ini juga, tanpa menunggu detak jam di bawah. Bukan untuk binding.
+    function exact(): real {
+        const t = base + (playing ? Math.max(0, Date.now() - baseTime) / 1000 : 0);
+        return length > 0 ? Math.min(t, length) : t;
     }
 
     // Lompat ke detik tertentu
@@ -115,10 +125,9 @@ Singleton {
     // Ada yang sedang menampilkan posisi lagu (panel Musik, popout media, lockscreen, lirik)
     readonly property bool watched: DrawerState.active === "music" || DrawerState.popout === "media" || Session.locked || Session.editingLock || Lyrics.users > 0
 
-    // Jam lagu hanya berdetak selama ada yang melihat
+    // Jam lagu hanya berdetak selama ada yang melihat. Lirik punya pewaktu sendiri (services/Lyrics.qml).
     Timer {
-        // Lirik perlu lebih rapat supaya barisnya pas
-        interval: Lyrics.users > 0 && Lyrics.available ? 100 : 1000
+        interval: 1000
         repeat: true
         triggeredOnStart: true
         running: root.playing && root.watched

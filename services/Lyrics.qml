@@ -7,14 +7,19 @@ import qs.services
 import qs.utils
 import "../utils/LyricsText.js" as LyricsText
 
-// Lirik dari lrclib.net (ide dari backend lirik Caelestia), di-cache di ~/.cache/me-shell/lyrics.
-// Judul dari YouTube dibersihkan dulu, lalu beberapa tebakan dicoba berurutan (utils/LyricsText.js).
-// Hanya diambil selama ada yang menampilkannya (users > 0), misalnya panel Musik.
+// Lirik tersinkron, di-cache di ~/.cache/me-shell/lyrics.
+//
+// 1. lrclib.net (ide dari backend lirik Caelestia) punya banyak rekaman per lagu; yang durasinya paling cocok dengan
+//    yang diputar langsung ditampilkan. Judul dari YouTube dibersihkan dulu, lalu beberapa tebakan dicoba berurutan.
+// 2. NetEase (ide dari serpantinum) punya waktu per kata, tapi untuk rekaman albumnya. Waktunya disamakan dengan lirik
+//    dari langkah 1, jadi kata-katanya tetap pas di video klip. Kalau lrclib kosong, lirik NetEase dipakai langsung.
+//
+// Aturan pencocokannya di utils/LyricsText.js. Hanya diambil selama ada yang menampilkannya (users > 0).
 Singleton {
     id: root
 
     property int users: 0
-    // [{ time (detik), text }] untuk lirik tersinkron; kosong kalau tidak ada
+    // [{ time (detik), text, end?, words? }] untuk lirik tersinkron; kosong kalau tidak ada
     property var lines: []
     // Baris lirik tanpa waktu; hanya terisi kalau yang tersinkron tidak ada
     property var plain: []
@@ -32,18 +37,41 @@ Singleton {
     property string song: ""
     // Geseran untuk lagu ini dalam detik, positif = lirik tampil lebih lambat. Video klip sering punya pembuka.
     readonly property real offset: adapter.offsets[Qt.md5(Media.song)] ?? 0
-    // Baris yang sedang dinyanyikan (sedikit lebih awal supaya tidak terasa telat)
-    readonly property int index: available ? LyricsText.indexAt(lines, Media.position - offset + 0.15) : -1
+    // Baris yang sedang dinyanyikan, -1 = belum mulai. Berganti sedikit lebih awal supaya tidak terasa telat.
+    property int index: -1
+    readonly property real lead: 0.15
     readonly property string current: lines[index]?.text ?? ""
 
     property var queue: []
+    // Pencarian lrclib yang sedang berjalan, dan hasil yang cocok
     property var query: null
+    property var match: null
     property bool failed: false
+    // Dipanggil dengan (data JSON atau null) setelah proc selesai
+    property var next: null
+
+    // Posisi lagu menurut waktu lirik, untuk mewarnai kata. Bukan untuk binding.
+    function clock(): real {
+        return Media.exact() - offset;
+    }
+
+    // Tentukan barisnya, lalu tidur sampai tepat saat baris berikutnya mulai
+    function sync(): void {
+        const t = clock() + lead;
+        index = available ? LyricsText.indexAt(lines, t) : -1;
+        const upcoming = lines[index + 1];
+        if (upcoming && Media.playing && users > 0) {
+            wake.interval = Math.max(1, Math.ceil((upcoming.time - t) * 1000));
+            wake.restart();
+        } else {
+            wake.stop();
+        }
+    }
 
     function nudge(delta: real): void {
         // Posisinya sendiri masih perkiraan: yang digeser jamnya, bukan lirik lagu ini
         if (Media.estimated) {
-            Media.anchor(Media.position - delta);
+            Media.anchor(Media.exact() - delta);
             return;
         }
         const all = Object.assign({}, adapter.offsets);
@@ -62,10 +90,11 @@ Singleton {
             Media.seek(Math.max(0, lines[n].time + offset));
     }
 
-    function show(found: var): void {
-        lines = found ? LyricsText.parse(found.synced) : [];
-        plain = found && lines.length === 0 ? found.plain.split(/\r?\n/) : [];
-        status = found ? "ok" : failed ? "error" : "none";
+    // { lines, plain }; keduanya kosong = tidak ada lirik
+    function show(result: var): void {
+        lines = result.lines;
+        plain = lines.length > 0 ? [] : result.plain;
+        status = lines.length > 0 || plain.length > 0 ? "ok" : failed ? "error" : "none";
         // Gagal karena jaringan: dicoba lagi saat dibuka berikutnya
         if (status === "error")
             loadedKey = "";
@@ -77,8 +106,25 @@ Singleton {
         status = "";
     }
 
-    function cacheFile(): string {
-        return `${Paths.cache}/lyrics/${Qt.md5(loadedKey)}.json`;
+    function run(command: var, then: var): void {
+        next = then;
+        proc.command = command;
+        proc.running = true;
+    }
+
+    // words = NetEase sudah ditanya, jadi tidak perlu dicari lagi saat cache ini dibaca
+    function store(words: bool): void {
+        const data = JSON.stringify({
+            version: 2,
+            words,
+            length: match?.length ?? 0,
+            artist: match?.artist ?? "",
+            title: match?.title ?? "",
+            lines,
+            plain
+        });
+        const file = `${Paths.cache}/lyrics/${Qt.md5(loadedKey)}.json`;
+        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf %s "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", file, data]);
     }
 
     function fetch(): void {
@@ -87,6 +133,7 @@ Singleton {
             return;
         loadedKey = key;
         failed = false;
+        match = null;
         if (track.length > LyricsText.MAX_LENGTH) {
             clear();
             status = "none";
@@ -95,21 +142,109 @@ Singleton {
         if (!available)
             status = "loading";
         queue = LyricsText.queries(track.artist, track.title);
-        query = null;
-        proc.command = ["cat", cacheFile()];
-        proc.running = true;
+        run(["cat", `${Paths.cache}/lyrics/${Qt.md5(loadedKey)}.json`], data => {
+            if (data?.version !== 2) {
+                searchNext();
+                return;
+            }
+            match = data;
+            show(data);
+            if (!data.words)
+                searchWords();
+        });
     }
 
     function searchNext(): void {
         if (queue.length === 0) {
-            show(null);
+            searchWords();
             return;
         }
         query = queue[0];
         queue = queue.slice(1);
         const args = query.loose ? [`q=${query.q}`] : [`artist_name=${query.artist}`, `track_name=${query.title}`];
-        proc.command = ["curl", "-fsS", "--max-time", "10", "-G", "https://lrclib.net/api/search", "-H", "User-Agent: me-shell (https://github.com/Adomancer/me-shell)"].concat(...args.map(a => ["--data-urlencode", a]));
-        proc.running = true;
+        run(["curl", "-fsS", "--max-time", "10", "-G", "https://lrclib.net/api/search", "-H", "User-Agent: me-shell (https://github.com/Adomancer/me-shell)"].concat(...args.map(a => ["--data-urlencode", a])), data => {
+            const found = LyricsText.pick(data, query, track.length);
+            if (!found) {
+                searchNext();
+                return;
+            }
+            match = found;
+            show({
+                lines: LyricsText.parse(found.synced),
+                plain: found.synced ? [] : found.plain.split(/\r?\n/)
+            });
+            store(false);
+            searchWords();
+        });
+    }
+
+    function netease(path: string, args: var, then: var): void {
+        run(["curl", "-fsS", "--max-time", "8", "-G", `https://music.163.com/api/${path}`, "-A", "Mozilla/5.0", "-H", "Referer: https://music.163.com"].concat(...args.map(a => ["--data-urlencode", a])), then);
+    }
+
+    // Langkah 2. Yang sudah tampil tidak pernah hilang karena langkah ini gagal.
+    function searchWords(): void {
+        // Sudah punya waktu per kata dari lrclib
+        const done = lines.some(l => l.words);
+        // Judul di lrclib kadang judul videonya, jadi tebakan dari pemutar ikut dicoba
+        const guesses = LyricsText.queries(track.artist, track.title).filter(q => !q.loose);
+        if (match && !guesses.some(q => q.artist === match.artist && q.title === match.title))
+            guesses.unshift(match);
+        if (!Config.lyricsWords || done || guesses.length === 0) {
+            if (!match)
+                show({
+                    lines: [],
+                    plain: []
+                });
+            else if (done)
+                store(true);
+            return;
+        }
+        const seen = failed;
+        failed = false;
+        findSong(guesses.slice(0, 3), seen);
+    }
+
+    function findSong(guesses: var, seen: bool): void {
+        const guess = guesses[0];
+        netease("cloudsearch/pc", [`s=${guess.artist} ${guess.title}`, "type=1", "limit=10"], data => {
+            const song = LyricsText.pickSong(data?.result?.songs, guess.artist, guess.title, track.length || match?.length || 0, available);
+            if (!song) {
+                guesses.length > 1 ? findSong(guesses.slice(1), seen) : finish(null, seen);
+                return;
+            }
+            netease("song/lyric/v1", [`id=${song.id}`, "lv=0", "yv=0", "tv=0", "kv=0", "rv=0"], d => {
+                const words = LyricsText.parseYrc(d?.yrc?.lyric);
+                const theirs = song.dt / 1000;
+                if (available && words.length > 0) {
+                    // Durasi NetEase sama cocoknya dengan rekaman yang diputar: waktunya lebih teliti daripada lrclib
+                    const keep = track.length > 0 && Math.abs(theirs - track.length) <= Math.min(2, Math.abs((match.length || Infinity) - track.length) + 1);
+                    finish(LyricsText.align(words, lines, keep), seen);
+                } else if (!available) {
+                    finish(words.length > 0 ? LyricsText.withBreaks(words) : LyricsText.parse(d?.lrc?.lyric).filter(l => !LyricsText.isCredit(l.text)), seen);
+                } else {
+                    finish(null, seen);
+                }
+            });
+        });
+    }
+
+    function finish(better: var, lrclibFailed: bool): void {
+        const offline = failed;
+        failed = offline || lrclibFailed;
+        if (better?.length > 0)
+            show({
+                lines: better,
+                plain: []
+            });
+        else if (!match)
+            show({
+                lines: [],
+                plain: []
+            });
+        // Tanpa jaringan hasilnya belum pasti; yang dari lrclib sudah disimpan
+        if (status === "ok" && !offline)
+            store(true);
     }
 
     onKeyChanged: {
@@ -121,7 +256,26 @@ Singleton {
         }
         debounce.restart();
     }
-    onUsersChanged: debounce.restart()
+    onUsersChanged: {
+        debounce.restart();
+        sync();
+    }
+    onLinesChanged: sync()
+    onOffsetChanged: sync()
+
+    Connections {
+        target: Media
+
+        function onAnchored(): void {
+            root.sync();
+        }
+    }
+
+    Timer {
+        id: wake
+
+        onTriggered: root.sync()
+    }
 
     Timer {
         id: debounce
@@ -147,20 +301,10 @@ Singleton {
             try {
                 data = JSON.parse(out.text);
             } catch (e) {}
-            if (root.query === null) {
-                // Dari cache
-                data ? root.show(data) : root.searchNext();
-                return;
-            }
-            if (code !== 0)
+            // "cat" gagal hanya berarti belum ada di cache
+            if (code !== 0 && command[0] === "curl")
                 root.failed = true;
-            const found = LyricsText.pick(data, root.query, root.track.length);
-            if (!found) {
-                root.searchNext();
-                return;
-            }
-            root.show(found);
-            Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf %s "$2" > "$1.tmp" && mv "$1.tmp" "$1"', "sh", root.cacheFile(), JSON.stringify(found)]);
+            root.next(data);
         }
     }
 

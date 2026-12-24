@@ -88,6 +88,17 @@ ColumnLayout {
         }
     }
 
+    SettingRow {
+        label: "Lirik kata per kata"
+        description: "Judul dan penyanyi juga dikirim ke NetEase (music.163.com). Lagu Indonesia umumnya hanya punya waktu per baris"
+
+        SettingToggle {
+            enabled: Config.lyricsEnabled
+            checked: Config.lyricsWords
+            onToggled: v => Config.set("lyricsWords", v)
+        }
+    }
+
     SettingSection {
         title: "Waktu penggunaan"
     }
