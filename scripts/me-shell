@@ -15,6 +15,9 @@ SOURCE_LINE="source = $HYPR_DIR/me-shell.conf"
 HYPR_LUA="$CONF/hypr/hyprland.lua"
 LUA_LINE="dofile(\"$HYPR_DIR/me-shell.lua\")"
 BIN="$HOME/.local/bin/me-shell"
+# me-mote: kendali laptop dari HP (repo sendiri, opsional)
+REMOTE_URL="https://github.com/Adomancer/me-mote"
+REMOTE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/me-mote"
 KITTY_CONF="$CONF/kitty/kitty.conf"
 # Penanda baris config lain yang dimatikan oleh installer, supaya bisa dikembalikan saat uninstall
 MARK="#me-shell-off#"
@@ -1168,7 +1171,7 @@ save_language() {
 }
 
 cmd_install() {
-    local root d deps=0 fonts=0 term=0 clash=0 dev=0 pkgs=()
+    local root d deps=0 fonts=0 term=0 clash=0 dev=0 remote=0 pkgs=()
     root="$(repo_root)"
     d="$(distro)"
 
@@ -1180,12 +1183,14 @@ cmd_install() {
     menu_add term "Gaya terminal" "Tampilan kitty dan prompt starship yang warnanya ikut wallpaper. Mengubah kitty.conf dan config shell-mu." 1
     clash_menu
     [ "$d" = unknown ] || menu_add dev "Alat developer" "VS Code, bahasa pemrograman, container, database, Brave, dan Discord. Dipilih di layar berikutnya." 0
+    [ "$d" = unknown ] || remote_installed || menu_add remote "Kendali dari HP" "me-mote: layar, trackpad, video, dan terminal laptop di HP Android, lewat Tailscale." 0
     pick "Apa saja yang mau dipasang?" "lanjut" || { note "Batal, tidak ada yang diubah."; return 0; }
     picked deps && deps=1
     picked fonts && fonts=1
     picked term && term=1
     picked clash && clash=1
     picked dev && dev=1
+    picked remote && remote=1
     menu_reset
     if [ "$dev" = 1 ]; then
         dev_menu 0
@@ -1209,6 +1214,33 @@ cmd_install() {
     dev_run
     if in_hyprland; then run "Menyalakan me-shell" launch_after_setup; fi
     finish
+    if [ "$remote" = 1 ]; then cmd_remote; fi
+}
+
+remote_installed() { [ -e "$HOME/.local/bin/control" ]; }
+
+fetch_remote() {
+    if [ -d "$REMOTE_DIR/.git" ]; then
+        git -C "$REMOTE_DIR" pull --ff-only
+    else
+        git clone --depth 1 "$REMOTE_URL" "$REMOTE_DIR"
+    fi
+}
+
+# Kendali dari HP. Installernya jalan langsung di terminal ini karena bisa meminta sudo.
+cmd_remote() {
+    if remote_installed; then
+        ok "me-mote sudah terpasang"
+        note "Hubungkan HP dengan: control pair"
+        return 0
+    fi
+    have git || { prime_sudo; must "Paket sistem" pkg_install git; }
+    must "Mengambil me-mote" fetch_remote
+    printf '\n'
+    if ! bash "$REMOTE_DIR/scripts/install.sh"; then
+        warn "me-mote gagal dipasang; me-shell tetap bisa dipakai"
+        note "Coba lagi: me-shell remote"
+    fi
 }
 
 # Pasang saja bagian Hyprland (autostart, keybind, config), tanpa dependency dan font. Berguna kalau
@@ -1268,6 +1300,10 @@ cmd_after_update() {
             remember_pkgs "${pkgs[@]}"
             note "Dilewati. Bisa dipasang nanti lewat me-shell install."
         fi
+    fi
+    # Hanya salinan yang dipasang lewat installer; repo tempat mengembangkan me-mote tidak disentuh
+    if remote_installed && [ -d "$REMOTE_DIR/.git" ]; then
+        bash "$REMOTE_DIR/scripts/install.sh" update || warn "me-mote gagal diperbarui"
     fi
     run "Restart me-shell" restart_shell
     printf '\n'
@@ -1405,6 +1441,7 @@ cmd_home() {
         menu_add install "Pasang ulang" "Pasang lagi paket, font, atau gaya terminal. Setting-mu tidak berubah."
     fi
     [ "$(distro)" = unknown ] || menu_add dev "Alat developer" "Editor, bahasa pemrograman, container, database, dan aplikasi."
+    [ "$(distro)" = unknown ] || [ ! -e "$QS_LINK" ] || remote_installed || menu_add remote "Kendali dari HP" "me-mote: layar, trackpad, video, dan terminal laptop di HP Android, lewat Tailscale."
     if [ -e "$QS_LINK" ]; then
         [ "$status" = "terlepas dari Hyprland" ] ||
             menu_add off "Kembali ke shell lama" "Lepas me-shell dari Hyprland tanpa menghapusnya."
@@ -1426,6 +1463,7 @@ Usage: me-shell [command] [-y] [-v]
   restart     stop it and start it again
   log         run in the terminal and save a log (for bug reports)
   dev         install developer tools
+  remote      install me-mote, to control the laptop from an Android phone
   hypr        set up only the Hyprland part (autostart, keybinds, config)
   off         go back to the shell you had before, without removing me-shell
   uninstall   detach me-shell and remove it
@@ -1445,6 +1483,7 @@ Pemakaian: me-shell [perintah] [-y] [-v]
   restart     matikan lalu nyalakan lagi
   log         jalankan di terminal dan simpan log (untuk melapor error)
   dev         pasang alat developer
+  remote      pasang me-mote, untuk mengendalikan laptop dari HP Android
   hypr        pasang bagian Hyprland saja (autostart, keybind, config)
   off         kembali ke shell sebelumnya tanpa menghapus me-shell
   uninstall   lepas me-shell dan hapus
@@ -1474,6 +1513,7 @@ main() {
     hypr) cmd_hypr ;;
     off) cmd_off ;;
     dev) cmd_dev ;;
+    remote) cmd_remote ;;
     -h | --help | help) usage ;;
     *) usage; exit 1 ;;
     esac

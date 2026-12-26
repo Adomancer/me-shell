@@ -39,6 +39,8 @@ Singleton {
     }
 
     Process {
+        id: check
+
         command: ["sh", "-c", "test -x \"$1\" && systemctl --user cat control-daemon", "sh", root.cli]
         running: true
         onExited: code => root.available = code === 0
@@ -49,7 +51,12 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.running = true
+        onLoaded: {
+            root.running = true;
+            // Baru dipasang selagi shell jalan
+            if (!root.available)
+                check.running = true;
+        }
         onLoadFailed: root.running = false
 
         JsonAdapter {

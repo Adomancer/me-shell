@@ -104,6 +104,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 - A lockscreen you arrange yourself. Pick from 15 elements (clock, date, password, greeting, music, visualizer, notifications, weather, calendar, tasks, focus timer, system, battery, power buttons, and a note), drag them onto a dot grid, and change their style and size. Four ready-made layouts to start from; optional CRT shader
 - Power menu: log out, restart, and power off only run after you hold them
 - Built-in idle handling (lock, screen off, suspend), so hypridle is not needed
+- Optional [me-mote](https://github.com/Adomancer/me-mote): control the laptop from an Android phone. Pick **Phone remote** in the installer or run `me-shell remote`, and its switches show up in the System panel and Settings
 - Built-in polkit agent, so hyprpolkitagent or polkit-gnome are not needed
 
 **Desktop widgets**
@@ -153,6 +154,7 @@ Run `me-shell` on its own for a menu, or use a command directly:
 me-shell update      pull the latest version, install packages it newly needs, and restart
 me-shell restart     restart the shell
 me-shell log         run in the terminal and save a log (for bug reports)
+me-shell remote      install me-mote, to control the laptop from an Android phone
 me-shell off         go back to the shell you had before, keep me-shell installed
 me-shell uninstall   detach from Hyprland and restore what was disabled
 ```
