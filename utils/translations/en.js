@@ -498,6 +498,28 @@ const TEXT = {
     "Palet hasil matugen": "Palette from matugen",
     "Berubah otomatis setiap ganti wallpaper": "Changes with every new wallpaper",
 
+    // me-mote
+    "Kendali laptop dari HP": "Control the laptop from your phone",
+    "Sambungan": "Connection",
+    "Remote HP": "Phone remote",
+    "HP tersambung": "Phone connected",
+    "Layanan me-mote tidak jalan; nyalakan untuk memulainya": "The me-mote service is not running; turn this on to start it",
+    "HP tidak bisa menyambung, tapi tetap terpasang": "Phones cannot connect, but stay paired",
+    "Tersambung: %1": "Connected: %1",
+    "Menunggu HP menyambung": "Waiting for a phone to connect",
+    "Siaga": "Standby",
+    "Belum berlaku selama Remote HP mati": "Has no effect while Phone remote is off",
+    "Laptop tidak suspend sama sekali, juga saat ditutup, supaya HP selalu bisa menyambung. Layar tetap terkunci dan mati seperti biasa": "The laptop never suspends, even with the lid closed, so the phone can always connect. The screen still locks and turns off as usual",
+    "Waktu kunci, layar mati, dan suspend": "Lock, screen off, and suspend times",
+    "Diatur di halaman Sistem": "Set on the System page",
+    "Remote HP menyala": "Phone remote is on",
+    "Remote HP mati": "Phone remote is off",
+    "HP tidak bisa menyambung sampai dinyalakan lagi": "Phones cannot connect until you turn it back on",
+    "Siaga menyala": "Standby is on",
+    "Siaga mati": "Standby is off",
+    "Laptop tidak akan suspend, juga saat ditutup": "The laptop will not suspend, even with the lid closed",
+    "Laptop bisa suspend lagi": "The laptop can suspend again",
+
     // Pemberitahuan
     "Output audio": "Audio output",
     "Input audio": "Audio input",

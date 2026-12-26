@@ -171,6 +171,27 @@ Item {
             }
         }
 
+        // me-mote, hanya kalau terpasang
+        RowLayout {
+            Layout.fillWidth: true
+            visible: Remote.available
+            spacing: Appearance.spacing.small
+
+            Toggle {
+                icon: "smartphone"
+                label: Remote.phones.length > 0 ? I18n.tr("HP tersambung") : I18n.tr("Remote HP")
+                on: Remote.enabled
+                onClicked: Remote.setEnabled(!Remote.enabled)
+            }
+
+            Toggle {
+                icon: "bedtime_off"
+                label: I18n.tr("Siaga")
+                on: Remote.standby
+                onClicked: Remote.setStandby(!Remote.standby)
+            }
+        }
+
         ProfilePicker {
             Layout.fillWidth: true
         }
