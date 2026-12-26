@@ -66,6 +66,14 @@ Item {
             desc: I18n.tr("Cuaca, notifikasi, audio, dan jaringan"),
             icon: "widgets"
         },
+        ...(Remote.available ? [
+            {
+                id: "remote",
+                label: "me-mote",
+                desc: I18n.tr("Kendali laptop dari HP"),
+                icon: "smartphone"
+            }
+        ] : []),
         {
             id: "about",
             label: I18n.tr("Tentang"),
@@ -179,6 +187,12 @@ Item {
         id: servicesPage
 
         ServicesPage {}
+    }
+
+    Component {
+        id: remotePage
+
+        RemotePage {}
     }
 
     Component {
@@ -328,6 +342,7 @@ Item {
                             sourceComponent: ({
                                     general: generalPage,
                                     look: lookPage,
+                                    remote: remotePage,
                                     bar: barPage,
                                     desktop: desktopPage,
                                     lock: lockPage,
