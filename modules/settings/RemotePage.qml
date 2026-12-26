@@ -21,6 +21,16 @@ ColumnLayout {
         }
     }
 
+    SettingRow {
+        label: I18n.tr("Claude di HP")
+        description: I18n.tr("Halaman dan notifikasi Claude Code di aplikasi HP. Mematikannya menutup sesi yang dibuka dari HP")
+
+        SettingToggle {
+            checked: Remote.claude
+            onToggled: v => Remote.setClaude(v)
+        }
+    }
+
     SettingSection {
         title: "Suspend"
     }

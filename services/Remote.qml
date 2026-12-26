@@ -18,6 +18,8 @@ Singleton {
     readonly property bool enabled: running && adapter.remote
     // Pilihan siaga; hanya berlaku selama HP boleh menyambung
     readonly property bool standby: adapter.standby
+    // Halaman Claude Code tampil di HP; mati secara bawaan
+    readonly property bool claude: adapter.claude
     // Suspend sedang ditahan
     readonly property bool holding: running && adapter.holding
     readonly property var phones: running ? adapter.phones : []
@@ -30,6 +32,10 @@ Singleton {
     function setStandby(on: bool): void {
         Quickshell.execDetached([cli, "standby", on ? "on" : "off"]);
         Toaster.show("bedtime_off", on ? I18n.tr("Siaga menyala") : I18n.tr("Siaga mati"), on ? I18n.tr("Laptop tidak akan suspend, juga saat ditutup") : I18n.tr("Laptop bisa suspend lagi"), "");
+    }
+
+    function setClaude(on: bool): void {
+        Quickshell.execDetached([cli, "claude", on ? "on" : "off"]);
     }
 
     Process {
@@ -51,6 +57,7 @@ Singleton {
 
             property bool remote: false
             property bool standby: false
+            property bool claude: false
             property bool holding: false
             property var phones: []
         }

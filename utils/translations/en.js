@@ -508,6 +508,8 @@ const TEXT = {
     "Tersambung: %1": "Connected: %1",
     "Menunggu HP menyambung": "Waiting for a phone to connect",
     "Siaga": "Standby",
+    "Claude di HP": "Claude on the phone",
+    "Halaman dan notifikasi Claude Code di aplikasi HP. Mematikannya menutup sesi yang dibuka dari HP": "The Claude Code page and notifications in the phone app. Turning it off closes sessions opened from the phone",
     "Belum berlaku selama Remote HP mati": "Has no effect while Phone remote is off",
     "Laptop tidak suspend sama sekali, juga saat ditutup, supaya HP selalu bisa menyambung. Layar tetap terkunci dan mati seperti biasa": "The laptop never suspends, even with the lid closed, so the phone can always connect. The screen still locks and turns off as usual",
     "Waktu kunci, layar mati, dan suspend": "Lock, screen off, and suspend times",
