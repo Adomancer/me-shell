@@ -96,3 +96,44 @@ function layout(words, measure, width, height, max, align) {
     });
     return out;
 }
+
+// Ukuran papan flap [kolom, baris], dari hurufnya yang paling besar
+const BOARDS = [[20, 4], [28, 4], [38, 5]];
+
+// Satu baris lirik di papan flap: { cols, rows, cells: [{ glyph, word }] }, word = indeks katanya atau -1.
+// Dipakai papan dengan huruf terbesar yang masih muat; lirik yang lebih panjang dari papan terakhir dipotong.
+function board(words, align) {
+    const parts = groups(words).map(ids => {
+        const cells = [];
+        ids.forEach(i => Array.from(words[i].text.trim().toUpperCase()).forEach(glyph => cells.push({ glyph, word: i })));
+        return cells;
+    });
+    const spaced = words.some(w => /\s$/.test(w.text));
+    let made = null;
+    for (const [cols, rows] of BOARDS) {
+        const lines = [[]];
+        for (const p of parts) {
+            const line = lines[lines.length - 1];
+            const gap = line.length > 0 && spaced ? 1 : 0;
+            if (line.length > 0 && line.length + gap + p.length > cols) {
+                lines.push(p.slice());
+            } else {
+                if (gap)
+                    line.push({ glyph: "", word: -1 });
+                line.push(...p);
+            }
+        }
+        made = { cols, rows, lines };
+        if (lines.length <= rows && lines.every(l => l.length <= cols))
+            break;
+    }
+    const { cols, rows, lines } = made;
+    const cells = Array.from({ length: cols * rows }, () => ({ glyph: "", word: -1 }));
+    const first = Math.max(0, Math.floor((rows - lines.length) / 2));
+    lines.slice(0, rows).forEach((line, r) => {
+        const free = Math.max(0, cols - line.length);
+        const from = align === "left" ? 0 : align === "right" ? free : Math.floor(free / 2);
+        line.slice(0, cols).forEach((c, i) => cells[(first + r) * cols + from + i] = c);
+    });
+    return { cols, rows, cells };
+}

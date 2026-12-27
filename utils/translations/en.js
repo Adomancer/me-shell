@@ -230,6 +230,7 @@ const TEXT = {
     "Lampu neon": "Neon sign",
     "Gelombang": "Wave",
     "Pita label": "Label tape",
+    "Papan flap": "Split-flap board",
     "Dengan baris berikutnya": "With the next line",
     "Satu baris": "One line",
     "Lima baris": "Five lines",

@@ -64,3 +64,26 @@ test('rows follow the side the widget is anchored to', () => {
     assert.ok(Math.abs(r.x + r.width - 760) < 0.01);
     assert.deepEqual(plain(P.layout([], measure, 760, 260, 130, 'left')), []);
 });
+
+const text = b => Array.from({ length: b.rows }, (_, r) => b.cells.slice(r * b.cols, (r + 1) * b.cols).map(c => c.glyph || ' ').join('').trim()).filter(Boolean);
+
+test('the flap board wraps whole words and uses the largest board that fits', () => {
+    const b = P.board(P.pieces({ time: 0, text: 'Paint the night until it sings' }), 'center');
+    assert.equal(b.cols, 20);
+    assert.equal(b.cells.length, b.cols * b.rows);
+    assert.deepEqual(plain(text(b)), ['PAINT THE NIGHT', 'UNTIL IT SINGS']);
+    assert.equal(b.cells.find(c => c.glyph === 'U').word, 3);
+});
+
+test('a longer line gets a finer board, and one that never fits is cut', () => {
+    assert.ok(P.board(P.pieces({ time: 0, text: 'word '.repeat(18) }), 'left').cols > 20);
+    for (const t of ['word '.repeat(90), 'x'.repeat(400)]) {
+        const b = P.board(P.pieces({ time: 0, text: t }), 'right');
+        assert.equal(b.cells.length, b.cols * b.rows);
+    }
+});
+
+test('board rows follow the side the widget is anchored to', () => {
+    const at = a => P.board(P.pieces({ time: 0, text: 'Hey' }), a).cells.findIndex(c => c.glyph) % 20;
+    assert.deepEqual([at('left'), at('center'), at('right')], [0, 8, 17]);
+});
