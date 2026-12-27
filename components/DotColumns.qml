@@ -29,7 +29,7 @@ Item {
 
     onLevelsChanged: {
         if (peaks)
-            falling = levels.length > 0 ? Spectrum.fall(falling, levels, 0.0006) : null;
+            falling = levels.length > 0 ? Spectrum.fall(falling, levels, 0.0024) : null;
     }
 
     Repeater {

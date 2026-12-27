@@ -1,7 +1,9 @@
 ; Config cava untuk services/Cava.qml. Jumlah bars harus sama dengan Cava.bars.
 [general]
 bars = 160
-framerate = 60
+; Titiknya melompat per baris, jadi lebih dari 30 hampir tidak terlihat bedanya, sedangkan CPU-nya lebih boros.
+; Kalau diganti, sesuaikan juga kecepatan jatuh puncak di components/DotColumns.qml.
+framerate = 30
 autosens = 1
 ; Di luar rentang ini hampir tidak ada isi lagu, hanya kolom yang selalu kosong
 lower_cutoff_freq = 40
