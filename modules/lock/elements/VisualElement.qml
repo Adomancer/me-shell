@@ -8,15 +8,11 @@ LockElement {
     id: root
 
     readonly property bool live: Media.playing && Cava.values.length > 0
-    readonly property var sample: Array.from({
-        length: Cava.bars
-    }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)))
-
-    visible: live || editing
     readonly property bool wide: variant === "wide"
 
+    visible: live || editing
     implicitWidth: wide ? stageWidth : 640
-    implicitHeight: wide ? 194 : 140
+    implicitHeight: wide ? 192 : 144
 
     // Cava hanya jalan selama ada yang menampilkannya
     Component.onCompleted: Cava.users++
@@ -24,11 +20,11 @@ LockElement {
 
     DotColumns {
         anchors.fill: parent
-        columns: Cava.bars
-        rows: root.wide ? 14 : 7
+        cell: root.wide ? 12 : 8
         mirror: root.variant === "mirror"
-        showOff: false
+        peaks: true
         onColor: root.wide ? Appearance.colors.primary : Appearance.colors.text
-        values: root.live ? Cava.values : root.sample
+        peakColor: root.wide ? Appearance.colors.text : Appearance.colors.primary
+        values: root.live ? Cava.values : Cava.sample
     }
 }

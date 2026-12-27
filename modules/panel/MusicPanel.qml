@@ -100,9 +100,7 @@ Item {
                 anchors.bottom: parent.bottom
                 height: !Config.cavaEnabled || !Cava.available ? 0 : root.hasLyrics ? 44 : parent.height
                 visible: height > 0
-                columns: Cava.bars
-                rows: root.hasLyrics ? 4 : 12
-                showOff: false
+                cell: root.hasLyrics ? 6 : 8
                 progress: Media.length > 0 ? Media.progress : 1
                 values: root.usingCava && Media.playing ? Cava.values : []
             }

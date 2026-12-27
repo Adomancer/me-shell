@@ -1,18 +1,31 @@
 ; Config cava untuk services/Cava.qml. Jumlah bars harus sama dengan Cava.bars.
 [general]
-bars = 32
-framerate = 30
+bars = 160
+framerate = 60
 autosens = 1
+; Di luar rentang ini hampir tidak ada isi lagu, hanya kolom yang selalu kosong
+lower_cutoff_freq = 40
+higher_cutoff_freq = 14000
 
 [output]
 method = raw
 raw_target = /dev/stdout
 data_format = ascii
-ascii_max_range = 100
+ascii_max_range = 1000
 bar_delimiter = 59
 frame_delimiter = 10
-; Bass di tengah, nada tinggi di kedua ujung
-reverse = 1
+; Satu spektrum utuh, bass di kiri. Stereo menggambar spektrum yang sama dua kali, jadi separuh kolomnya terbuang.
+channels = mono
+mono_option = average
 
 [smoothing]
-noise_reduction = 77
+; Lebih rendah = lebih cepat mengikuti suara, lebih tinggi = lebih halus
+noise_reduction = 60
+
+[eq]
+; Cava sendiri membuat nada tinggi sekitar lima kali lebih tinggi dari bass. Dengan ini pink noise hampir rata.
+1 = 1.6
+2 = 1.3
+3 = 1
+4 = 0.8
+5 = 0.65
