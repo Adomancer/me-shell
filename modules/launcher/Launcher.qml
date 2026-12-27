@@ -158,8 +158,8 @@ Item {
         {
             icon: "wallpaper",
             title: I18n.tr("Pilih wallpaper"),
-            keep: true,
-            run: () => root.setQuery(":")
+            subtitle: I18n.tr("Semua wallpaper menurut warnanya"),
+            run: () => Session.pickWallpaper()
         },
         {
             icon: "content_paste",

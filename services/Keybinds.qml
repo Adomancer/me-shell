@@ -40,7 +40,7 @@ Singleton {
             label: "Pilih wallpaper",
             mods: "SUPER",
             key: "W",
-            cmd: "drawers launcher :"
+            cmd: "wallpaper pick"
         },
         {
             id: "emoji",

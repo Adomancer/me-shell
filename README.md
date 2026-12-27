@@ -116,6 +116,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 **Everything else**
 
 - Screenshots, recording, color picking, and OCR with an area picker: hover a window to pick it, or drag a region. Screenshots can open straight in [satty](https://github.com/gabm/satty) for drawing on
+- A wallpaper picker that shows the whole folder as a color spectrum: one dot per picture, sorted by hue. The full screen turns into whichever dot you point at, through a wave of halftone dots. Type to filter by file name, `Tab` for a random one
 - Wallpaper rendering, with colors generated from it by matugen for the shell, kitty, and the starship prompt
 - A settings window for everything, including keybinds
 - Indonesian and English, switched in settings without a restart

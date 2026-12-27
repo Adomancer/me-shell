@@ -11,6 +11,7 @@ import qs.modules.drawers
 import qs.modules.lock
 import qs.modules.picker
 import qs.modules.polkit
+import qs.modules.wallpaper
 
 ShellRoot {
     Component.onCompleted: {
@@ -45,6 +46,8 @@ ShellRoot {
     LockEditor {}
 
     Picker {}
+
+    WallpaperPicker {}
 
     PolkitPrompt {}
 

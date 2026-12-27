@@ -62,6 +62,11 @@ Singleton {
             root.set(path);
         }
 
+        // Buka atau tutup pemilihnya
+        function pick(): void {
+            Session.pickingWallpaper ? Session.pickingWallpaper = false : Session.pickWallpaper();
+        }
+
         function get(): string {
             return root.current;
         }

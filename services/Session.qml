@@ -16,6 +16,8 @@ Singleton {
     // Editor widget desktop (modules/desktop/DesktopEditor), dan widget yang langsung dipilih saat dibuka (0 = tidak ada)
     property bool editingDesktop: false
     property int editorWidget: 0
+    // Pemilih wallpaper selayar penuh (modules/wallpaper)
+    property bool pickingWallpaper: false
     // Monitor tempat editor dibuka; tidak ikut pindah saat mouse pindah monitor
     property string editorScreen: ""
 
@@ -23,6 +25,7 @@ Singleton {
         if (locked) {
             editingLock = false;
             editingDesktop = false;
+            pickingWallpaper = false;
         }
     }
 
@@ -43,6 +46,16 @@ Singleton {
         editorWidget = uid;
         editingLock = false;
         editingDesktop = true;
+    }
+
+    function pickWallpaper(): void {
+        if (locked)
+            return;
+        DrawerState.close();
+        editorScreen = Hyprland.focusedMonitor?.name ?? "";
+        editingLock = false;
+        editingDesktop = false;
+        pickingWallpaper = true;
     }
 
     function lock(): void {

@@ -31,6 +31,8 @@ Variants {
             anchors.fill: parent
             source: Wallpaper.current ? `file://${Wallpaper.current}` : ""
             duration: Appearance.anim.durations.extraLarge * 1.6
+            // Pemilihnya sudah menampilkan gambar ini selayar penuh; jangan diulang di belakangnya
+            animated: !Session.pickingWallpaper || Session.editorScreen !== win.modelData.name
         }
     }
 }
