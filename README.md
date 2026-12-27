@@ -101,7 +101,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 
 **Lockscreen and session**
 
-- A lockscreen you arrange yourself. Pick from 15 elements (clock, date, password, greeting, music, visualizer, notifications, weather, calendar, tasks, focus timer, system, battery, power buttons, and a note), drag them onto a dot grid, and change their style and size. Four ready-made layouts to start from; optional CRT shader
+- A lockscreen you arrange yourself. Pick from 15 elements (clock, date, password, greeting, music, visualizer, notifications, weather, calendar, tasks, focus timer, system, battery, power buttons, and a note), drag them onto a dot grid, and change their style and size. Six ready-made layouts to start from; optional CRT shader
 - Power menu: log out, restart, and power off only run after you hold them
 - Built-in idle handling (lock, screen off, suspend), so hypridle is not needed
 - Optional [me-mote](https://github.com/Adomancer/me-mote): control the laptop from an Android phone. Pick **Phone remote** in the installer or run `me-shell remote`, and its switches show up in the System panel and Settings
@@ -109,8 +109,8 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 
 **Desktop widgets**
 
-- Off by default. 14 kinds: clock, date, lyrics, music, visualizer, weather, calendar, tasks, focus timer, system, battery, greeting, picture, and note. Place any of them more than once
-- Drag to move, pull the corner to resize, and set the style, opacity, and background of each. Four ready-made layouts to start from
+- Off by default. 14 kinds: clock, date, lyrics, music, visualizer, weather, calendar, tasks, focus timer, system, battery, greeting, picture, and note. Place any of them more than once. The clock comes as dots, a lit dot board, a dial, or large numbers; music can be a round cover ringed by the spectrum and the song position
+- Drag to move, pull the corner to resize, and set the style, opacity, and background of each. Six ready-made layouts to start from
 - Buttons, lyric lines, and tasks can be clicked on the desktop. Right-click a widget to edit it
 
 **Everything else**

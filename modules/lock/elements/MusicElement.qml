@@ -4,7 +4,7 @@ import qs.services
 import qs.utils
 
 // Lagu yang diputar; kosong kalau tidak ada pemutar. "large" = cover besar dengan progres,
-// "lyrics" = baris lirik yang sedang dinyanyikan, judulnya kecil di bawah.
+// "ring" = cover bulat yang dikelilingi spektrum dan posisi lagu, "lyrics" = baris lirik yang sedang dinyanyikan, judulnya kecil di bawah.
 LockElement {
     id: root
 
@@ -62,10 +62,12 @@ LockElement {
         id: titles
 
         property int maxWidth: 280
+        property bool centered: false
 
         spacing: 2
 
         StyledText {
+            x: titles.centered ? (titles.width - width) / 2 : 0
             width: Math.min(implicitWidth, titles.maxWidth)
             text: root.title
             font.weight: Font.Medium
@@ -73,6 +75,7 @@ LockElement {
         }
 
         StyledText {
+            x: titles.centered ? (titles.width - width) / 2 : 0
             width: Math.min(implicitWidth, titles.maxWidth)
             text: root.artist
             color: Appearance.colors.textDim
@@ -83,7 +86,7 @@ LockElement {
     Loader {
         id: page
 
-        sourceComponent: root.variant === "large" ? large : root.variant === "lyrics" ? lyrics : compact
+        sourceComponent: root.variant === "large" ? large : root.variant === "ring" ? ring : root.variant === "lyrics" ? lyrics : compact
     }
 
     Component {
@@ -146,6 +149,48 @@ LockElement {
                 value: Media.progress
                 Component.onCompleted: Media.users++
                 Component.onDestruction: Media.users--
+            }
+        }
+    }
+
+    Component {
+        id: ring
+
+        Column {
+            spacing: Appearance.spacing.normal
+
+            DotRing {
+                id: spectrum
+
+                values: Media.playing ? Cava.values : root.player === null ? Cava.sample : []
+                progress: root.player === null ? 0.4 : Media.length > 0 ? Media.progress : 0
+                Component.onCompleted: {
+                    Cava.users++;
+                    Media.users++;
+                }
+                Component.onDestruction: {
+                    Cava.users--;
+                    Media.users--;
+                }
+
+                CoverArt {
+                    anchors.centerIn: parent
+                    width: (spectrum.inner - 8) * 2
+                    height: width
+                    radius: width / 2
+                    source: root.art
+                }
+            }
+
+            Titles {
+                anchors.horizontalCenter: parent.horizontalCenter
+                centered: true
+                maxWidth: 340
+            }
+
+            Controls {
+                anchors.horizontalCenter: parent.horizontalCenter
+                previous: true
             }
         }
     }

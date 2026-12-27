@@ -16,16 +16,16 @@ const MAX_ITEMS = 40;
 
 // Urutan ini juga urutan di editor. at = posisi saat baru ditambahkan.
 const TYPES = [
-    { id: "clock", label: "Jam", icon: "schedule", variants: [["row", "Mendatar"], ["stack", "Bertumpuk"], ["seconds", "Dengan detik"]], at: { h: "center", v: "top", x: 0, y: 4 } },
-    { id: "date", label: "Tanggal", icon: "calendar_today", variants: [["full", "Lengkap"], ["short", "Singkat"]], at: { h: "center", v: "top", x: 0, y: 8 } },
+    { id: "clock", label: "Jam", icon: "schedule", variants: [["row", "Mendatar"], ["stack", "Bertumpuk"], ["seconds", "Dengan detik"], ["board", "Papan titik"], ["dial", "Jarum"], ["type", "Angka besar"]], at: { h: "center", v: "top", x: 0, y: 4 } },
+    { id: "date", label: "Tanggal", icon: "calendar_today", variants: [["full", "Lengkap"], ["short", "Singkat"], ["large", "Tanggal besar"]], at: { h: "center", v: "top", x: 0, y: 8 } },
     { id: "lyrics", label: "Lirik", icon: "lyrics", variants: [["next", "Dengan baris berikutnya"], ["line", "Satu baris"], ["list", "Lima baris"]], at: { h: "center", v: "bottom", x: 0, y: 3 } },
-    { id: "music", label: "Musik", icon: "music_note", variants: [["compact", "Ringkas"], ["large", "Cover besar"]], at: { h: "left", v: "bottom", x: 1, y: 1 } },
+    { id: "music", label: "Musik", icon: "music_note", variants: [["compact", "Ringkas"], ["large", "Cover besar"], ["ring", "Cover bulat"]], at: { h: "left", v: "bottom", x: 1, y: 1 } },
     { id: "visual", label: "Visualizer", icon: "graphic_eq", variants: [["wide", "Selebar layar"], ["mirror", "Dari tengah"], ["up", "Dari bawah"]], at: { h: "center", v: "bottom", x: 0, y: 0 } },
-    { id: "weather", label: "Cuaca", icon: "partly_cloudy_day", variants: [["now", "Sekarang"], ["days", "Tiga hari"]], at: { h: "right", v: "top", x: 1, y: 2 } },
+    { id: "weather", label: "Cuaca", icon: "partly_cloudy_day", variants: [["now", "Sekarang"], ["days", "Tiga hari"], ["large", "Suhu besar"]], at: { h: "right", v: "top", x: 1, y: 2 } },
     { id: "calendar", label: "Kalender", icon: "calendar_month", variants: [["month", "Sebulan"], ["week", "Seminggu"]], card: true, at: { h: "right", v: "center", x: 1, y: 0 } },
     { id: "tasks", label: "Tugas", icon: "checklist", variants: [], card: true, at: { h: "left", v: "center", x: 1, y: 0 } },
     { id: "focus", label: "Timer fokus", icon: "timer", variants: [], at: { h: "left", v: "top", x: 1, y: 2 } },
-    { id: "system", label: "Sistem", icon: "memory", variants: [], card: true, at: { h: "left", v: "top", x: 1, y: 2 } },
+    { id: "system", label: "Sistem", icon: "memory", variants: [["bars", "Batang"], ["dots", "Titik"]], card: true, at: { h: "left", v: "top", x: 1, y: 2 } },
     { id: "battery", label: "Baterai", icon: "battery_full", variants: [["text", "Teks"], ["dots", "Titik"]], at: { h: "right", v: "bottom", x: 1, y: 1 } },
     { id: "profile", label: "Sapaan", icon: "person", variants: [["greeting", "Sapaan"], ["photo", "Foto dan nama"]], at: { h: "center", v: "center", x: 0, y: 0 } },
     { id: "photo", label: "Gambar", icon: "image", variants: [["rounded", "Sudut lembut"], ["circle", "Bulat"], ["plain", "Bentuk aslinya"]], at: { h: "right", v: "center", x: 1, y: 0 } },
@@ -47,7 +47,17 @@ const PRESETS = [
     {
         id: "board",
         label: "Papan",
-        items: [["clock", "row", 0.8, "left", "top", 2, 3], ["date", "full", 1, "left", "top", 2, 6.5], ["weather", "days", 1, "left", "bottom", 1.5, 1.5, true], ["calendar", "month", 1, "right", "top", 1.5, 2.5, true], ["tasks", "", 1, "right", "center", 1.5, 2, true], ["system", "", 1, "right", "bottom", 1.5, 1.5, true]]
+        items: [["clock", "row", 0.8, "left", "top", 2, 3], ["date", "full", 1, "left", "top", 2, 6.5], ["weather", "days", 1, "left", "bottom", 1.5, 1.5, true], ["calendar", "month", 1, "right", "top", 1.5, 2.5, true], ["tasks", "", 1, "right", "center", 1.5, 2, true], ["system", "bars", 1, "right", "bottom", 1.5, 1.5, true]]
+    },
+    {
+        id: "studio",
+        label: "Studio",
+        items: [["clock", "type", 1, "left", "top", 2, 3], ["date", "large", 1, "left", "top", 2, 8], ["music", "ring", 1.3, "right", "center", 3, -1], ["visual", "wide", 1, "center", "bottom", 0, 0]]
+    },
+    {
+        id: "dial",
+        label: "Analog",
+        items: [["clock", "dial", 1.2, "center", "center", 0, -1], ["date", "large", 1, "left", "bottom", 2, 2], ["weather", "large", 1, "right", "bottom", 2, 2]]
     },
     {
         id: "bare",

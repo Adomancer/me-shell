@@ -365,7 +365,8 @@ LazyLoader {
                             text: I18n.tr("Gaya")
                         }
 
-                        Row {
+                        Flow {
+                            Layout.fillWidth: true
                             spacing: Appearance.spacing.small
 
                             Repeater {

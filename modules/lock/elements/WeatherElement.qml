@@ -4,8 +4,12 @@ import qs.services
 import qs.utils
 import "../../../utils/WeatherIcons.js" as WeatherIcons
 
+// "large" = suhu besar, keadaannya, dan suhu tertinggi dan terendah hari ini.
 LockElement {
     id: root
+
+    readonly property bool large: variant === "large"
+    readonly property var today: Weather.forecast[0] ?? null
 
     function dayName(date: string, index: int): string {
         if (index === 0)
@@ -15,12 +19,49 @@ LockElement {
     }
 
     visible: Weather.available || editing
-    implicitWidth: col.implicitWidth
-    implicitHeight: col.implicitHeight
+    implicitWidth: large ? big.implicitWidth : col.implicitWidth
+    implicitHeight: large ? big.implicitHeight : col.implicitHeight
+
+    Row {
+        id: big
+
+        visible: root.large
+        spacing: Appearance.spacing.large
+
+        BigNumber {
+            text: Weather.available ? `${Weather.temp}°` : "--"
+        }
+
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            MaterialIcon {
+                text: WeatherIcons.get(Weather.kind)
+                font.pixelSize: Appearance.font.size.extraLarge
+                color: Appearance.colors.primary
+            }
+
+            StyledText {
+                width: Math.min(implicitWidth, 260)
+                text: Weather.available ? Weather.description : I18n.tr("Cuaca")
+                font.pixelSize: Appearance.font.size.larger
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+
+            StyledText {
+                visible: root.today !== null
+                text: root.today ? I18n.tr("%1° sampai %2°", root.today.min, root.today.max) : ""
+                color: Appearance.colors.textDim
+            }
+        }
+    }
 
     Column {
         id: col
 
+        visible: !root.large
         spacing: Appearance.spacing.large
 
         Row {

@@ -16,7 +16,7 @@ const files = ['modules', 'services', 'components'].flatMap(dir =>
 
 const catalog = load('utils/translations/en.js', 'TEXT');
 // Words that are the same in both languages
-const same = new Set(['Launcher', 'Password', 'Visualizer', 'Poster', 'Browsing', 'Pseudotile', 'Enter', 'Tab', 'PrtSc', 'April', 'September', 'November']);
+const same = new Set(['Launcher', 'Password', 'Visualizer', 'Poster', 'Studio', 'Analog', 'Browsing', 'Pseudotile', 'Enter', 'Tab', 'PrtSc', 'April', 'September', 'November']);
 
 // String literals in the first argument of every I18n.tr(...) call
 function calls(source) {
