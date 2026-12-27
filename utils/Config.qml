@@ -34,7 +34,8 @@ Singleton {
     readonly property bool cavaEnabled: adapter.cavaEnabled
     readonly property bool barShowMedia: adapter.barShowMedia
     readonly property bool barPopouts: adapter.barPopouts
-    readonly property bool barWorkspaceIcons: adapter.barWorkspaceIcons
+    readonly property bool barApps: adapter.barApps
+    readonly property bool barLine: adapter.barLine
     readonly property bool hoverOpen: adapter.hoverOpen
     readonly property int idleLockMinutes: adapter.idleLockMinutes
     readonly property int idleScreenOffMinutes: adapter.idleScreenOffMinutes
@@ -133,8 +134,10 @@ Singleton {
             property bool barShowMedia: true
             // Popout saat kursor di atas ikon bar
             property bool barPopouts: true
-            // Ikon aplikasi menggantikan nomor di workspace yang berisi window
-            property bool barWorkspaceIcons: false
+            // Ikon aplikasi dan judul window di workspace; mati = titik saja
+            property bool barApps: true
+            // Skala dengan jarum di tepi bawah bar: jam sekarang, posisi lagu, timer, atau volume
+            property bool barLine: true
             // Buka drawer dengan menyentuh tepi/pojok layar
             property bool hoverOpen: true
             // Menit diam sebelum aksi idle; 0 = mati

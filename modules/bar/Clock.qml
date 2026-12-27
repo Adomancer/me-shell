@@ -2,71 +2,108 @@ import QtQuick
 import qs.components
 import qs.services
 import qs.utils
-import "../../utils/Matrix.js" as Matrix
 
-// Jam dot-matrix di tengah bar. Titik-titiknya menyusun ulang jadi volume, kecerahan, sisa timer, rekaman, atau
-// judul lagu baru (Ticker), lalu kembali jadi jam. Klik = panel Hari ini.
+// Tanggal dan jam balik di tengah bar. Sebentar berganti menjadi volume, kecerahan, sisa timer, rekaman, atau judul lagu
+// baru (Ticker), lalu kembali jadi jam. Klik = panel Hari ini.
 StyledRect {
     id: root
 
     property bool focused: true
     readonly property bool hovered: layer.containsMouse
     readonly property string kind: focused ? Ticker.kind : "clock"
-    // Judul dengan huruf di luar ASCII (Jepang, Arab, ...) tidak punya titik, jadi tampil sebagai teks biasa
-    readonly property bool plain: kind === "music" && !Matrix.supported(Ticker.title)
-    readonly property var frame: {
-        switch (kind) {
-        case "volume":
-            return Matrix.level(Audio.muted ? "muted" : "volume", Audio.volume, Audio.muted);
-        case "brightness":
-            return Matrix.level("brightness", Brightness.value, false);
-        case "focus":
-            return Matrix.text(Focus.text, {
-                icon: Focus.mode === "break" ? "rest" : "focus"
-            });
-        case "record":
-            return Matrix.text(Recorder.elapsedText, {
-                icon: "record"
-            });
-        case "music":
-            return plain ? Matrix.text("", {
-                icon: "music"
-            }) : Matrix.text(Ticker.title, {
-                icon: "music",
-                maxCols: 120
-            });
-        default:
-            return Matrix.text(Time.time);
+    readonly property bool news: kind !== "clock"
+    // Kabar terakhir tetap terbaca selama memudar
+    property string lastKind: "volume"
+    readonly property string icon: ({
+            volume: Audio.muted ? "volume_off" : "volume_up",
+            brightness: "light_mode",
+            focus: Focus.mode === "break" ? "coffee" : "timer",
+            record: "radio_button_checked",
+            music: "music_note"
+        })[lastKind] ?? ""
+    readonly property string message: ({
+            volume: Audio.muted ? I18n.tr("Bisu") : `${Math.round(Audio.volume * 100)}%`,
+            brightness: `${Math.round(Brightness.value * 100)}%`,
+            focus: Focus.text,
+            record: Recorder.elapsedText,
+            music: Ticker.title
+        })[lastKind] ?? ""
+
+    onKindChanged: {
+        if (news)
+            lastKind = kind;
+    }
+
+    implicitWidth: (news ? notice.implicitWidth : face.implicitWidth) + Appearance.padding.normal * 2
+    implicitHeight: Config.barHeight - 6
+    radius: height / 2
+    clip: true
+
+    Behavior on implicitWidth {
+        Anim {
+            duration: Appearance.anim.durations.normal
+            easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
         }
     }
 
-    implicitWidth: display.implicitWidth + (plain ? name.width + Appearance.spacing.normal : 0) + Appearance.padding.normal * 2
-    implicitHeight: Config.barHeight - 6
-    radius: height / 2
+    component Fade: Row {
+        property bool on
 
-    MatrixDisplay {
-        id: display
-
-        anchors.left: parent.left
-        anchors.leftMargin: Appearance.padding.normal
-        anchors.verticalCenter: parent.verticalCenter
-        accent: root.kind === "record" ? Appearance.colors.error : Appearance.colors.primary
-        frame: root.frame
-    }
-
-    StyledText {
-        id: name
-
-        anchors.left: display.right
-        anchors.leftMargin: Appearance.spacing.normal
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, 340)
-        text: Ticker.title
-        elide: Text.ElideRight
-        opacity: root.plain ? 1 : 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (parent.height - height) / 2 + (on ? 0 : 8)
+        opacity: on ? 1 : 0
+        visible: opacity > 0
 
         Behavior on opacity {
             Anim {}
+        }
+        Behavior on y {
+            Anim {
+                easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
+            }
+        }
+    }
+
+    Fade {
+        id: face
+
+        on: !root.news
+        spacing: Appearance.spacing.normal
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Time.date.toLocaleString(Time.locale, "ddd d MMM")
+            color: Appearance.colors.textDim
+        }
+
+        FlipText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Time.time
+            size: Math.round(Config.barHeight * 0.5)
+        }
+    }
+
+    Fade {
+        id: notice
+
+        on: root.news
+        spacing: Appearance.spacing.small
+
+        MaterialIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.icon
+            fill: 1
+            color: root.lastKind === "record" ? Appearance.colors.error : Appearance.colors.primary
+        }
+
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, 380)
+            text: root.message
+            textFormat: Text.PlainText
+            font.pixelSize: Appearance.font.size.larger
+            font.weight: Font.Medium
+            elide: Text.ElideRight
         }
     }
 

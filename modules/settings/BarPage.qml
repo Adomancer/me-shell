@@ -20,12 +20,22 @@ ColumnLayout {
     }
 
     SettingRow {
-        label: I18n.tr("Ikon aplikasi di workspace")
-        description: I18n.tr("Workspace yang berisi window menampilkan ikon aplikasinya, bukan titik")
+        label: I18n.tr("Aplikasi di workspace")
+        description: I18n.tr("Ikon aplikasi dan judul window yang sedang dipakai, bukan titik")
 
         SettingToggle {
-            checked: Config.barWorkspaceIcons
-            onToggled: v => Config.set("barWorkspaceIcons", v)
+            checked: Config.barApps
+            onToggled: v => Config.set("barApps", v)
+        }
+    }
+
+    SettingRow {
+        label: I18n.tr("Skala di tepi bar")
+        description: I18n.tr("Jarumnya menunjukkan jam sekarang; berganti jadi posisi lagu, timer, volume, atau kecerahan")
+
+        SettingToggle {
+            checked: Config.barLine
+            onToggled: v => Config.set("barLine", v)
         }
     }
 

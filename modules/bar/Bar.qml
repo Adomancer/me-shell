@@ -3,7 +3,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Isi bar: workspace di kiri, jam di tengah, tray dan status di kanan. Latarnya digambar oleh Frame di Drawers.
+// Isi bar: workspace dan isinya di kiri, jam di tengah, tray dan status di kanan, garis di tepi bawahnya. Latarnya digambar oleh Frame di Drawers.
 Item {
     id: root
 
@@ -16,9 +16,25 @@ Item {
 
     implicitHeight: Config.barHeight
 
+    // Hilang selama ada panel terbuka: bar dan panelnya satu permukaan
+    EdgeLine {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        focused: root.focused
+        visible: Config.barLine
+        opacity: DrawerState.active === "" && DrawerState.popout === "" ? 1 : 0
+
+        Behavior on opacity {
+            Anim {}
+        }
+    }
+
     Workspaces {
         anchors.left: parent.left
-        anchors.leftMargin: root.margin
+        anchors.leftMargin: root.margin - Appearance.padding.small
+        // Tidak pernah sampai ke jam di tengah
+        titleWidth: Math.max(60, Math.min(280, root.width / 2 - 460))
         anchors.verticalCenter: parent.verticalCenter
     }
 

@@ -5,7 +5,7 @@ import QtQuick
 import qs.services
 import qs.utils
 
-// Apa yang sedang ditampilkan titik-titik jam di tengah bar. Biasanya jam; perubahan volume, kecerahan,
+// Apa yang sedang ditampilkan jam di tengah bar. Biasanya jam; perubahan volume, kecerahan,
 // timer, rekaman, dan lagu baru meminjamnya sebentar lalu jamnya kembali.
 Singleton {
     id: root
