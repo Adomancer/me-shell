@@ -111,7 +111,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 
 **Desktop widgets**
 
-- Off by default. 14 kinds: clock, date, lyrics, music, visualizer, weather, calendar, tasks, focus timer, system, battery, greeting, picture, and note. Place any of them more than once. The clock comes as dots, a lit dot board, a dial, or large numbers; music can be a round cover ringed by the spectrum and the song position
+- Off by default. 14 kinds: clock, date, lyrics, music, visualizer, weather, calendar, tasks, focus timer, system, battery, greeting, picture, and note. Place any of them more than once. The clock comes as dots, a lit dot board, a dial, or large numbers; lyrics come alive word by word, as ink splashes, a neon sign, a wave, label tape, or a split-flap board; music can be a round cover ringed by the spectrum and the song position
 - Drag to move, pull the corner to resize, and set the style, opacity, and background of each. Six ready-made layouts to start from
 - Buttons, lyric lines, and tasks can be clicked on the desktop. Right-click a widget to edit it
 
