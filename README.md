@@ -26,6 +26,8 @@ The bar stays almost empty: your workspaces with the apps in them, the clock, an
 
 The look borrows from old hi-fi gear: a flip clock, level meters, needle gauges, tape deck keys, and a cassette that winds as the song plays. The bottom of the bar is a tuner scale with a needle at the current time. While a song plays the scale is the song, during a focus session it is the timer, and for a moment it is the volume or brightness you just changed. The clock names what it is showing, then goes back to being a clock. There is no separate OSD.
 
+![The bar with its tuner scale](.github/screenshots/bar.webp)
+
 Colors come from your wallpaper: warm neutrals and a single accent, which only marks what is active or clickable.
 
 > [!NOTE]
@@ -51,7 +53,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
     <td align="center">Power menu</td>
   </tr>
   <tr>
-    <td><img src=".github/screenshots/media.webp" alt="Music with synced lyrics"></td>
+    <td><img src=".github/screenshots/media.webp" alt="Music as a cassette, with synced lyrics"></td>
     <td><img src=".github/screenshots/focus.webp" alt="Focus timer, tasks, and app usage"></td>
   </tr>
   <tr>
