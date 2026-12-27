@@ -3,6 +3,8 @@
 
 # Shader hasil compile (scripts/build-shaders.sh)
 *.qsb
+# Dipakai setiap ganti wallpaper, jadi harus ada tanpa compile dulu
+!assets/shaders/halftone.frag.qsb
 
 # Editor / OS
 .idea/

@@ -1,2 +1,3 @@
 # Auto detect text files and force LF (dikerjakan di Windows, dijalankan di Linux)
 * text=auto eol=lf
+*.qsb binary
