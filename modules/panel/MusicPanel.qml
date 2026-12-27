@@ -4,7 +4,7 @@ import qs.components
 import qs.services
 import qs.utils
 
-// Musik: cover, judul, lirik, visualizer yang ikut menunjukkan posisi lagu, dan kontrol.
+// Musik: kaset berlabel cover, judul, lirik, visualizer yang ikut menunjukkan posisi lagu, dan kontrol.
 // Tanpa lirik, visualizer memakai seluruh tempatnya.
 Item {
     id: root
@@ -52,14 +52,23 @@ Item {
         }
     }
 
-    CoverArt {
+    // Cover yang sama, buram, memenuhi panel
+    Backdrop {
+        anchors.fill: parent
+        anchors.margins: -Appearance.padding.large + 8
+        visible: root.player !== null && ready
+        source: root.player?.trackArtUrl ?? ""
+        blur: 1
+    }
+
+    Cassette {
         id: cover
 
         visible: root.player !== null
-        width: 320
-        height: 320
-        radius: Appearance.radius.large
+        anchors.verticalCenter: parent.verticalCenter
         source: root.player?.trackArtUrl ?? ""
+        progress: Media.length > 0 ? Media.progress : 0
+        playing: Media.playing && root.shown
     }
 
     ColumnLayout {
@@ -74,7 +83,7 @@ Item {
         StyledText {
             Layout.fillWidth: true
             text: root.player?.trackTitle || I18n.tr("Tanpa judul")
-            font.pixelSize: Appearance.font.size.large
+            font.pixelSize: Appearance.font.size.extraLarge
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
