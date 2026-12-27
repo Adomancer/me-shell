@@ -227,6 +227,7 @@ const TEXT = {
     "Singkat": "Short",
     "Lirik": "Lyrics",
     "Cipratan tinta": "Ink splash",
+    "Lampu neon": "Neon sign",
     "Dengan baris berikutnya": "With the next line",
     "Satu baris": "One line",
     "Lima baris": "Five lines",

@@ -7,7 +7,7 @@ import qs.utils
 import "../../../utils/LyricsPoster.js" as Poster
 
 // Panggung lirik yang dianimasikan: dua halaman bergantian, jadi baris lama masih pergi saat baris baru sudah masuk.
-// look menentukan tampilannya: "ink".
+// look menentukan tampilannya: "ink", "neon".
 Item {
     id: root
 
@@ -105,9 +105,17 @@ Item {
         InkLine {}
     }
 
+    Component {
+        id: neon
+
+        NeonLine {}
+    }
+
     component Page: Loader {
         anchors.fill: parent
-        sourceComponent: ink
+        sourceComponent: ({
+                neon
+            })[root.look] ?? ink
         onLoaded: {
             const l = item as LyricLine;
             l.align = Qt.binding(() => root.align);

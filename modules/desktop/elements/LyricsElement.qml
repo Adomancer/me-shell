@@ -5,7 +5,7 @@ import qs.services
 import qs.utils
 
 // Lirik lagu yang diputar; kosong kalau tidak ada lagu atau liriknya tidak tersinkron.
-// "ink",  = dianimasikan per kata (LyricsStage), "next" = baris sekarang dan berikutnya, "line" = baris sekarang saja, "list" = lima baris yang bisa diklik.
+// "ink", "neon",  = dianimasikan per kata (LyricsStage), "next" = baris sekarang dan berikutnya, "line" = baris sekarang saja, "list" = lima baris yang bisa diklik.
 LockElement {
     id: root
 
