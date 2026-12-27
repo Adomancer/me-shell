@@ -229,6 +229,7 @@ const TEXT = {
     "Cipratan tinta": "Ink splash",
     "Lampu neon": "Neon sign",
     "Gelombang": "Wave",
+    "Pita label": "Label tape",
     "Dengan baris berikutnya": "With the next line",
     "Satu baris": "One line",
     "Lima baris": "Five lines",
