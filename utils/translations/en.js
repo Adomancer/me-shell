@@ -226,6 +226,7 @@ const TEXT = {
     "Lengkap": "Full",
     "Singkat": "Short",
     "Lirik": "Lyrics",
+    "Cipratan tinta": "Ink splash",
     "Dengan baris berikutnya": "With the next line",
     "Satu baris": "One line",
     "Lima baris": "Five lines",

@@ -18,7 +18,7 @@ const MAX_ITEMS = 40;
 const TYPES = [
     { id: "clock", label: "Jam", icon: "schedule", variants: [["row", "Mendatar"], ["stack", "Bertumpuk"], ["seconds", "Dengan detik"], ["board", "Papan titik"], ["dial", "Jarum"], ["type", "Angka besar"]], at: { h: "center", v: "top", x: 0, y: 4 } },
     { id: "date", label: "Tanggal", icon: "calendar_today", variants: [["full", "Lengkap"], ["short", "Singkat"], ["large", "Tanggal besar"]], at: { h: "center", v: "top", x: 0, y: 8 } },
-    { id: "lyrics", label: "Lirik", icon: "lyrics", variants: [["next", "Dengan baris berikutnya"], ["line", "Satu baris"], ["list", "Lima baris"]], at: { h: "center", v: "bottom", x: 0, y: 3 } },
+    { id: "lyrics", label: "Lirik", icon: "lyrics", variants: [["ink", "Cipratan tinta"], ["next", "Dengan baris berikutnya"], ["line", "Satu baris"], ["list", "Lima baris"]], at: { h: "center", v: "bottom", x: 0, y: 3 } },
     { id: "music", label: "Musik", icon: "music_note", variants: [["compact", "Ringkas"], ["large", "Cover besar"], ["ring", "Cover bulat"]], at: { h: "left", v: "bottom", x: 1, y: 1 } },
     { id: "visual", label: "Visualizer", icon: "graphic_eq", variants: [["wide", "Selebar layar"], ["mirror", "Dari tengah"], ["up", "Dari bawah"]], at: { h: "center", v: "bottom", x: 0, y: 0 } },
     { id: "weather", label: "Cuaca", icon: "partly_cloudy_day", variants: [["now", "Sekarang"], ["days", "Tiga hari"], ["large", "Suhu besar"]], at: { h: "right", v: "top", x: 1, y: 2 } },
@@ -42,7 +42,7 @@ const PRESETS = [
     {
         id: "music",
         label: "Musik",
-        items: [["clock", "row", 0.8, "center", "top", 0, 4], ["date", "full", 1, "center", "top", 0, 7.5], ["lyrics", "list", 1.2, "center", "center", 0, 2], ["music", "compact", 1, "left", "bottom", 1.5, 5.5], ["visual", "wide", 1, "center", "bottom", 0, 0]]
+        items: [["clock", "row", 0.8, "center", "top", 0, 4], ["date", "full", 1, "center", "top", 0, 7.5], ["lyrics", "ink", 1.2, "center", "center", 0, 1], ["music", "compact", 1, "left", "bottom", 1.5, 5.5], ["visual", "wide", 1, "center", "bottom", 0, 0]]
     },
     {
         id: "board",

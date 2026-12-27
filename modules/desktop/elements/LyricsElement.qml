@@ -5,15 +5,16 @@ import qs.services
 import qs.utils
 
 // Lirik lagu yang diputar; kosong kalau tidak ada lagu atau liriknya tidak tersinkron.
-// "next" = baris sekarang dan berikutnya, "line" = baris sekarang saja, "list" = lima baris yang bisa diklik.
+// "ink",  = dianimasikan per kata (LyricsStage), "next" = baris sekarang dan berikutnya, "line" = baris sekarang saja, "list" = lima baris yang bisa diklik.
 LockElement {
     id: root
 
+    readonly property bool staged: !["next", "line", "list"].includes(variant)
     readonly property bool live: Media.playing && Lyrics.available
     readonly property color restColor: Appearance.alpha(Appearance.colors.text, 0.45)
 
     // Lebarnya tetap, supaya kotaknya tidak berubah-ubah tiap baris
-    implicitWidth: 720
+    implicitWidth: staged ? 900 : 720
     implicitHeight: page.item?.implicitHeight ?? 0
     visible: opacity > 0
     opacity: live || editing ? 1 : 0
@@ -32,13 +33,59 @@ LockElement {
         id: page
 
         width: root.implicitWidth
-        sourceComponent: !root.live && root.editing ? sample : root.variant === "list" ? list : lines
+        sourceComponent: root.staged ? stage : !root.live && root.editing ? sample : root.variant === "list" ? list : lines
+    }
+
+    Component {
+        id: stage
+
+        LyricsStage {
+            look: root.variant
+            align: root.align
+            stageWidth: root.stageWidth
+            demo: !root.live && root.editing
+            demoText: I18n.tr("Baris yang sedang dinyanyikan")
+        }
     }
 
     Component {
         id: lines
 
         Column {
+            id: column
+
+            // Baris baru naik ke tempatnya
+            transform: Translate {
+                id: roll
+            }
+
+            Connections {
+                target: Lyrics
+
+                function onIndexChanged(): void {
+                    turn.restart();
+                }
+            }
+
+            ParallelAnimation {
+                id: turn
+
+                Anim {
+                    target: roll
+                    property: "y"
+                    from: 26
+                    to: 0
+                    duration: Appearance.anim.durations.large
+                    easing.bezierCurve: Appearance.anim.curves.emphasizedDecel
+                }
+                Anim {
+                    target: column
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                }
+            }
+
             spacing: Appearance.spacing.small
 
             KaraokeText {
