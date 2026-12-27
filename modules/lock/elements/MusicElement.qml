@@ -162,15 +162,17 @@ LockElement {
             DotRing {
                 id: spectrum
 
-                values: Media.playing ? Cava.values : root.player === null ? Cava.sample : []
+                values: root.paused ? [] : Media.playing ? Cava.values : root.player === null ? Cava.sample : []
                 progress: root.player === null ? 0.4 : Media.length > 0 ? Media.progress : 0
-                Component.onCompleted: {
-                    Cava.users++;
-                    Media.users++;
-                }
-                Component.onDestruction: {
-                    Cava.users--;
-                    Media.users--;
+                Component.onCompleted: Media.users++
+                Component.onDestruction: Media.users--
+
+                Loader {
+                    active: !root.paused
+                    sourceComponent: QtObject {
+                        Component.onCompleted: Cava.users++
+                        Component.onDestruction: Cava.users--
+                    }
                 }
 
                 CoverArt {
@@ -208,7 +210,7 @@ LockElement {
                 words: Lyrics.lines[Lyrics.index]?.words ?? null
                 active: true
                 clock: Lyrics.clock
-                running: Media.playing
+                running: Media.playing && !root.paused
                 align: root.textAlign
                 pixelSize: Appearance.font.size.extraLarge
                 weight: Font.Medium

@@ -7,7 +7,7 @@ import qs.utils
 LockElement {
     id: root
 
-    readonly property bool live: Media.playing && Cava.values.length > 0
+    readonly property bool live: !paused && Media.playing && Cava.values.length > 0
     readonly property bool wide: variant === "wide"
 
     visible: live || editing
@@ -15,8 +15,13 @@ LockElement {
     implicitHeight: wide ? 192 : 144
 
     // Cava hanya jalan selama ada yang menampilkannya
-    Component.onCompleted: Cava.users++
-    Component.onDestruction: Cava.users--
+    Loader {
+        active: !root.paused
+        sourceComponent: QtObject {
+            Component.onCompleted: Cava.users++
+            Component.onDestruction: Cava.users--
+        }
+    }
 
     DotColumns {
         anchors.fill: parent

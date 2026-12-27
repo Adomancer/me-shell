@@ -33,6 +33,8 @@ LockElement {
         id: page
 
         width: root.implicitWidth
+        // Yang tidak terlihat tidak bergerak; liriknya sendiri tetap mengikuti lagu supaya langsung pas saat terlihat lagi
+        visible: !root.paused
         sourceComponent: root.staged ? stage : !root.live && root.editing ? sample : root.variant === "list" ? list : lines
     }
 
@@ -43,6 +45,7 @@ LockElement {
             look: root.variant
             align: root.align
             stageWidth: root.stageWidth
+            paused: root.paused
             demo: !root.live && root.editing
             demoText: I18n.tr("Baris yang sedang dinyanyikan")
         }

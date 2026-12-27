@@ -28,4 +28,14 @@ ColumnLayout {
             onClicked: Session.editDesktop(0)
         }
     }
+
+    SettingRow {
+        label: I18n.tr("Jeda saat tertutup window")
+        description: I18n.tr("Visualizer dan lirik di desktop berhenti selama window menutupinya. Matikan kalau window transparan dan ingin tetap terlihat")
+
+        SettingToggle {
+            checked: Config.desktopPause
+            onToggled: v => Config.set("desktopPause", v)
+        }
+    }
 }

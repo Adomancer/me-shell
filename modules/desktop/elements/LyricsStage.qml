@@ -15,6 +15,8 @@ Item {
     property string align: "center"
     // Tidak ada lagu: contoh yang berulang, untuk editor
     property bool demo: false
+    // Tidak terlihat: baris baru menunggu sampai terlihat lagi
+    property bool paused: false
     property string demoText: ""
     // Lebar layar dalam satuan elemen ini
     property real stageWidth: 1920
@@ -40,7 +42,7 @@ Item {
     implicitHeight: 400
 
     function refresh(): void {
-        if (!page)
+        if (!page || paused)
             return;
         const list = demo ? Poster.pieces({
             time: 0.5,
@@ -61,6 +63,10 @@ Item {
 
     onLookChanged: Qt.callLater(refresh)
     onLineChanged: refresh()
+    onPausedChanged: {
+        if (!paused && !demo && Lyrics.index !== shownIndex)
+            refresh();
+    }
     onDemoChanged: {
         if (!demo)
             refresh();
@@ -72,7 +78,7 @@ Item {
 
     // Cava hanya jalan untuk gaya yang bergerak mengikuti bass
     Loader {
-        active: root.look !== "flap" && root.look !== "label"
+        active: !root.paused && root.look !== "flap" && root.look !== "label"
         sourceComponent: QtObject {
             Component.onCompleted: Cava.users++
             Component.onDestruction: Cava.users--
@@ -142,7 +148,7 @@ Item {
             l.align = Qt.binding(() => root.align);
             l.swell = Qt.binding(() => root.bass);
             l.density = Qt.binding(() => Math.max(1, Math.min(3, root.Window.width / root.stageWidth || 1)));
-            l.running = Qt.binding(() => root.demo || Media.playing);
+            l.running = Qt.binding(() => !root.paused && (root.demo || Media.playing));
             l.clock = () => root.demo ? (Date.now() - root.demoStart) / 1000 : Lyrics.clock();
         }
     }

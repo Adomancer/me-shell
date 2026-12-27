@@ -177,6 +177,8 @@ const TEXT = {
     // Widget desktop dan lockscreen
     "Belum ada widget. Pilih gaya atau tambahkan dari daftar di kanan.": "No widgets yet. Pick a style or add some from the list on the right.",
     "Widget desktop": "Desktop widgets",
+    "Jeda saat tertutup window": "Pause behind windows",
+    "Visualizer dan lirik di desktop berhenti selama window menutupinya. Matikan kalau window transparan dan ingin tetap terlihat": "The visualizer and lyrics on the desktop stop while windows cover them. Turn off if your windows are transparent and you want to keep seeing them",
     "Gaya": "Style",
     "Terpasang": "Added",
     "Tambah": "Add",
