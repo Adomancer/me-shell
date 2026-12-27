@@ -25,11 +25,13 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Appearance.spacing.normal
 
-        StyledSlider {
+        LevelTile {
             Layout.fillWidth: true
+            implicitHeight: 112
+            digits: 32
             icon: Audio.muted ? "volume_off" : "volume_up"
+            label: Audio.muted ? I18n.tr("Bisu") : "Volume"
             muted: Audio.muted
-            showValue: true
             value: Audio.volume
             onMoved: v => Audio.setVolume(v)
             onIconClicked: Audio.toggleMute()

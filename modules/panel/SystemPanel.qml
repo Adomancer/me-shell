@@ -22,73 +22,43 @@ Item {
         value: root.shown && root.detailed
     }
 
-    // Toggle berlabel; menyala = ikon aksen di atas latar terang
-    component Toggle: StyledRect {
-        id: toggle
-
-        property string icon
-        property string label
-        property bool on: false
-
-        signal clicked
-
+    component Toggle: DeckKey {
         Layout.fillWidth: true
         Layout.preferredWidth: 1
-        implicitHeight: 64
-        radius: Appearance.radius.normal
-        color: on ? Appearance.colors.surfaceContainerHighest : Appearance.colors.surfaceContainer
-
-        Column {
-            anchors.left: parent.left
-            anchors.leftMargin: Appearance.padding.normal
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-
-            MaterialIcon {
-                text: toggle.icon
-                fill: toggle.on ? 1 : 0
-                color: toggle.on ? Appearance.colors.primary : Appearance.colors.textDim
-            }
-
-            StyledText {
-                text: toggle.label
-                color: toggle.on ? Appearance.colors.text : Appearance.colors.textDim
-                font.pixelSize: Appearance.font.size.smaller
-            }
-        }
-
-        StateLayer {
-            onClicked: toggle.clicked()
-        }
+        Layout.alignment: Qt.AlignTop
     }
 
-    // Nama, batang, nilai
-    component Stat: RowLayout {
+    // Meter jarum, persentasenya, lalu nama dan rinciannya
+    component Stat: ColumnLayout {
         id: stat
 
         property string label
-        property string value
+        property string detail
         property real level: 0
 
         Layout.fillWidth: true
-        spacing: Appearance.spacing.normal
+        Layout.preferredWidth: 1
+        spacing: 2
 
-        StyledText {
-            Layout.preferredWidth: 64
-            text: stat.label
-            color: Appearance.colors.textDim
-        }
-
-        Meter {
-            Layout.fillWidth: true
+        Gauge {
+            Layout.alignment: Qt.AlignHCenter
             value: stat.level
-            fillColor: stat.level > 0.9 ? Appearance.colors.error : Appearance.colors.text
         }
 
         StyledText {
-            Layout.preferredWidth: 104
-            horizontalAlignment: Text.AlignRight
-            text: stat.value
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Appearance.spacing.small
+            text: `${Math.round(stat.level * 100)}%`
+            font.pixelSize: Appearance.font.size.large
+            font.weight: Font.Medium
+            color: stat.level > 0.9 ? Appearance.colors.error : Appearance.colors.text
+        }
+
+        Caption {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: stat.detail === "" ? stat.label : `${stat.label} ${stat.detail}`
+            elide: Text.ElideRight
         }
     }
 
@@ -98,25 +68,27 @@ Item {
         width: parent.width
         spacing: Appearance.spacing.large
 
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: Appearance.spacing.small
+            spacing: Appearance.spacing.normal
 
-            StyledSlider {
+            LevelTile {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
                 icon: Audio.muted ? "volume_off" : "volume_up"
+                label: Audio.muted ? I18n.tr("Bisu") : "Volume"
                 muted: Audio.muted
-                showValue: true
                 value: Audio.volume
                 onMoved: v => Audio.setVolume(v)
                 onIconClicked: Audio.toggleMute()
             }
 
-            StyledSlider {
+            LevelTile {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
                 visible: Brightness.available
                 icon: "light_mode"
-                showValue: true
+                label: I18n.tr("Kecerahan")
                 value: Brightness.value
                 onMoved: v => Brightness.set(v)
             }
@@ -124,8 +96,9 @@ Item {
 
         GridLayout {
             Layout.fillWidth: true
-            columns: 3
-            rowSpacing: Appearance.spacing.small
+            // Dengan dua tombol me-mote jadi dua baris berisi empat
+            columns: Remote.available ? 4 : 6
+            rowSpacing: Appearance.spacing.large
             columnSpacing: Appearance.spacing.small
 
             Toggle {
@@ -169,15 +142,10 @@ Item {
                 on: Network.vpnActive
                 onClicked: Network.vpns.length > 0 ? Network.toggleVpn() : Toaster.show("vpn_key_off", I18n.tr("Belum ada VPN"), I18n.tr("Tambahkan profil VPN/WireGuard di NetworkManager"), "")
             }
-        }
 
-        // me-mote, hanya kalau terpasang
-        RowLayout {
-            Layout.fillWidth: true
-            visible: Remote.available
-            spacing: Appearance.spacing.small
-
+            // me-mote, hanya kalau terpasang
             Toggle {
+                visible: Remote.available
                 icon: "smartphone"
                 label: Remote.phones.length > 0 ? I18n.tr("HP tersambung") : I18n.tr("Remote HP")
                 on: Remote.enabled
@@ -185,6 +153,7 @@ Item {
             }
 
             Toggle {
+                visible: Remote.available
                 icon: "bedtime_off"
                 label: I18n.tr("Siaga")
                 on: Remote.standby
@@ -200,22 +169,27 @@ Item {
             Layout.fillWidth: true
             spacing: Appearance.spacing.small
 
-            Stat {
-                label: "CPU"
-                level: SystemStats.cpu
-                value: SystemStats.temp > 0 ? `${Math.round(SystemStats.cpu * 100)}%, ${Math.round(SystemStats.temp)}°` : `${Math.round(SystemStats.cpu * 100)}%`
-            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Appearance.spacing.large
 
-            Stat {
-                label: I18n.tr("Memori")
-                level: SystemStats.memory
-                value: `${SystemStats.memUsedGiB.toFixed(1)} / ${Math.round(SystemStats.memTotalGiB)} GiB`
-            }
+                Stat {
+                    label: "CPU"
+                    level: SystemStats.cpu
+                    detail: SystemStats.temp > 0 ? `${Math.round(SystemStats.temp)}°` : ""
+                }
 
-            Stat {
-                label: "Disk"
-                level: SystemStats.disk
-                value: `${Math.round(SystemStats.diskUsedGiB)} / ${Math.round(SystemStats.diskTotalGiB)} GiB`
+                Stat {
+                    label: I18n.tr("Memori")
+                    level: SystemStats.memory
+                    detail: `${SystemStats.memUsedGiB.toFixed(1)} GiB`
+                }
+
+                Stat {
+                    label: "Disk"
+                    level: SystemStats.disk
+                    detail: `${Math.round(SystemStats.diskUsedGiB)} GiB`
+                }
             }
 
             // Rincian: jaringan, GPU, dan proses paling rakus

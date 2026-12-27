@@ -424,6 +424,7 @@ const TEXT = {
     "Skala di tepi bar": "Tuner scale along the bar",
     "Jarumnya menunjukkan jam sekarang; berganti jadi posisi lagu, timer, volume, atau kecerahan": "The needle marks the current time; turns into the song position, timer, volume, or brightness",
     "Bisu": "Muted",
+    "Kecerahan": "Brightness",
     "Lagu yang diputar": "Current song",
     "Cover kecil di sebelah jam; klik untuk panel Musik, klik tengah untuk putar atau jeda": "A small cover next to the clock; click for the Music panel, middle click to play or pause",
     "Popout saat hover": "Popouts on hover",
