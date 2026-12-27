@@ -88,7 +88,11 @@ Row {
 
                         required property string modelData
                         // Kosong kalau aplikasinya tidak punya ikon di tema
-                        readonly property string path: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon || modelData, true)
+                        readonly property string path: {
+                            // Daftar aplikasi dimuat sesudah shell jalan; dibaca di sini supaya ikonnya dicari ulang
+                            DesktopEntries.applications.values.length;
+                            return Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon || modelData, true);
+                        }
 
                         anchors.verticalCenter: parent?.verticalCenter
                         implicitWidth: 17
