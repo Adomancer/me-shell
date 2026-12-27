@@ -228,6 +228,7 @@ const TEXT = {
     "Lirik": "Lyrics",
     "Cipratan tinta": "Ink splash",
     "Lampu neon": "Neon sign",
+    "Gelombang": "Wave",
     "Dengan baris berikutnya": "With the next line",
     "Satu baris": "One line",
     "Lima baris": "Five lines",

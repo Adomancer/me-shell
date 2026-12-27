@@ -4,7 +4,7 @@ import qs.utils
 import "../../../utils/LyricsPoster.js" as Poster
 
 // Dasar satu baris lirik yang dianimasikan: menghitung kata yang sudah dinyanyikan (sung), menata katanya sebagai
-// poster (spots), dan masuk/keluar. Tampilannya di InkLine, NeonLine.
+// poster (spots), dan masuk/keluar. Tampilannya di InkLine, NeonLine, WaveLine.
 Item {
     id: root
 
