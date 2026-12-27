@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.utils
 
-// Satu baris daftar di popout (jaringan, perangkat, output audio). Baris aktif berwarna aksen.
+// Satu baris daftar di popout (jaringan, perangkat, output audio). Baris aktif terisi warna aksen.
 StyledRect {
     id: root
 
@@ -16,13 +16,14 @@ StyledRect {
     property bool busy: false
     default property alias extra: slot.data
 
-    readonly property color ink: active ? Appearance.colors.primary : Appearance.colors.text
+    readonly property color ink: active ? Appearance.colors.primaryText : Appearance.colors.text
 
     signal clicked
 
     Layout.fillWidth: true
     implicitHeight: Math.max(44, texts.implicitHeight + Appearance.padding.small * 2)
     radius: Appearance.radius.normal
+    color: active ? Appearance.colors.primary : "transparent"
 
     RowLayout {
         anchors.fill: parent

@@ -8,20 +8,22 @@ import qs.utils
 ColumnLayout {
     id: root
 
-    readonly property int pageWidth: 300
+    readonly property int pageWidth: 340
 
     spacing: Appearance.spacing.normal
 
-    RowLayout {
+    // Kartunya sendiri terisi sebanyak baterainya
+    Card {
         Layout.fillWidth: true
         visible: Battery.available
-        spacing: Appearance.spacing.large
+        level: Battery.percentage
+        levelColor: Battery.low ? Appearance.colors.error : Appearance.colors.primary
 
-        StyledText {
+        BigNumber {
+            Layout.bottomMargin: Appearance.spacing.small
             text: `${Math.round(Battery.percentage * 100)}%`
+            size: 56
             color: Battery.low ? Appearance.colors.error : Appearance.colors.text
-            font.pixelSize: Appearance.font.size.extraLarge
-            font.weight: Font.Medium
         }
 
         ColumnLayout {
