@@ -83,7 +83,7 @@ Item {
         StyledText {
             Layout.topMargin: Appearance.spacing.normal
             text: Usage.ready ? Usage.formatDuration(root.total) : I18n.tr("Memuat...")
-            font.pixelSize: Appearance.font.size.extraLarge
+            font.pixelSize: 44
             font.weight: Font.Medium
         }
 

@@ -3,10 +3,9 @@ import QtQuick.Layouts
 import qs.components
 import qs.services
 import qs.utils
-import "../../utils/Matrix.js" as Matrix
 import "../../utils/WeatherIcons.js" as WeatherIcons
 
-// Hari ini: tanggal dan kalender di kiri, cuaca dan tugas berikutnya di kanan.
+// Hari ini: tanggal dan cuaca di atas wallpaper, lalu kalender di kiri, prakiraan dan tugas berikutnya di kanan.
 Item {
     id: root
 
@@ -21,128 +20,168 @@ Item {
     }
 
     implicitWidth: 680
-    implicitHeight: Math.max(left.implicitHeight, right.implicitHeight)
+    implicitHeight: banner.height + Appearance.spacing.large + Math.max(calendar.implicitHeight, right.implicitHeight)
 
     onShownChanged: {
         if (shown)
             calendar.reset();
     }
 
-    ColumnLayout {
-        id: left
+    Backdrop {
+        id: banner
 
+        width: parent.width
+        height: 156
+        source: Wallpaper.current ? `file://${Wallpaper.current}` : ""
+        middle: 0.15
+
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: Appearance.padding.large + 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Appearance.spacing.large
+
+            // Kalender meja: tanggalnya kartu yang membalik tiap hari
+            FlipText {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 78
+                text: Time.date.getDate()
+            }
+
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+
+                StyledText {
+                    text: Time.date.toLocaleString(Time.locale, "dddd")
+                    font.pixelSize: Appearance.font.size.extraLarge
+                    font.weight: Font.Medium
+                }
+
+                StyledText {
+                    text: Time.date.toLocaleString(Time.locale, "MMMM yyyy")
+                    font.pixelSize: Appearance.font.size.large
+                }
+            }
+        }
+
+        Column {
+            anchors.right: parent.right
+            anchors.rightMargin: Appearance.padding.large + 4
+            anchors.verticalCenter: parent.verticalCenter
+            visible: Weather.available
+            spacing: Appearance.spacing.small
+
+            Row {
+                anchors.right: parent.right
+                spacing: Appearance.spacing.normal
+
+                MaterialIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: WeatherIcons.get(Weather.kind)
+                    font.pixelSize: 34
+                }
+
+                BigNumber {
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 56
+                    text: `${Weather.temp}°`
+                }
+            }
+
+            StyledText {
+                anchors.right: parent.right
+                width: Math.min(implicitWidth, 240)
+                text: Weather.description
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+
+            StyledText {
+                anchors.right: parent.right
+                width: Math.min(implicitWidth, 240)
+                text: Weather.location
+                font.pixelSize: Appearance.font.size.small
+                elide: Text.ElideRight
+            }
+        }
+    }
+
+    Calendar {
+        id: calendar
+
+        anchors.top: banner.bottom
+        anchors.topMargin: Appearance.spacing.large
         width: 300
-        spacing: Appearance.spacing.large
-
-        StyledText {
-            Layout.fillWidth: true
-            text: Time.date.toLocaleString(Time.locale, "dddd, d MMMM")
-            font.pixelSize: Appearance.font.size.large
-            font.weight: Font.Medium
-        }
-
-        Calendar {
-            id: calendar
-
-            Layout.fillWidth: true
-        }
     }
 
     ColumnLayout {
         id: right
 
         anchors.right: parent.right
-        width: root.width - left.width - Appearance.spacing.huge
+        anchors.top: banner.bottom
+        anchors.topMargin: Appearance.spacing.large
+        width: root.width - calendar.width - Appearance.spacing.huge
         spacing: Appearance.spacing.large
 
-        Card {
+        // Tiga hari berdampingan
+        RowLayout {
             Layout.fillWidth: true
-            spacing: Appearance.spacing.large
+            visible: Weather.available
+            spacing: Appearance.spacing.small
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Appearance.spacing.large
+            Repeater {
+                model: Weather.forecast
 
-                MatrixDisplay {
-                    pitch: 6
-                    frame: Matrix.text(Weather.available ? `${Weather.temp}°` : "--")
-                }
+                StyledRect {
+                    id: day
 
-                ColumnLayout {
+                    required property var modelData
+                    required property int index
+
                     Layout.fillWidth: true
-                    spacing: 2
+                    Layout.preferredWidth: 1
+                    implicitHeight: 104
+                    radius: Appearance.radius.normal
+                    color: Appearance.colors.surfaceContainer
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: Weather.available ? Weather.description : I18n.tr("Cuaca belum tersedia")
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                    }
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: Appearance.spacing.small
 
-                    Caption {
-                        Layout.fillWidth: true
-                        text: Weather.available ? Weather.location : I18n.tr("Butuh koneksi internet")
-                        elide: Text.ElideRight
-                    }
-                }
-
-                MaterialIcon {
-                    visible: Weather.available
-                    text: WeatherIcons.get(Weather.kind)
-                    font.pixelSize: 36
-                }
-            }
-
-            Caption {
-                Layout.fillWidth: true
-                visible: Weather.available
-                text: I18n.tr("Terasa %1°, kelembapan %2%, angin %3 km/jam", Weather.feelsLike, Weather.humidity, Weather.wind)
-                wrapMode: Text.Wrap
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: Weather.available
-                spacing: Appearance.spacing.small
-
-                Repeater {
-                    model: Weather.forecast
-
-                    RowLayout {
-                        id: day
-
-                        required property var modelData
-                        required property int index
-
-                        Layout.fillWidth: true
-                        spacing: Appearance.spacing.normal
-
-                        StyledText {
-                            Layout.fillWidth: true
+                        Caption {
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: root.dayName(day.modelData.date, day.index)
                         }
 
                         MaterialIcon {
+                            anchors.horizontalCenter: parent.horizontalCenter
                             text: WeatherIcons.get(day.modelData.kind)
-                            color: Appearance.colors.textDim
+                            font.pixelSize: 24
                         }
 
-                        StyledText {
-                            Layout.preferredWidth: 32
-                            horizontalAlignment: Text.AlignRight
-                            text: `${day.modelData.max}°`
-                        }
+                        Row {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: Appearance.spacing.small
 
-                        StyledText {
-                            Layout.preferredWidth: 32
-                            horizontalAlignment: Text.AlignRight
-                            text: `${day.modelData.min}°`
-                            color: Appearance.colors.textDim
+                            StyledText {
+                                text: `${day.modelData.max}°`
+                                font.weight: Font.Medium
+                            }
+
+                            StyledText {
+                                text: `${day.modelData.min}°`
+                                color: Appearance.colors.textDim
+                            }
                         }
                     }
                 }
             }
+        }
+
+        Caption {
+            Layout.fillWidth: true
+            text: Weather.available ? I18n.tr("Terasa %1°, kelembapan %2%, angin %3 km/jam", Weather.feelsLike, Weather.humidity, Weather.wind) : I18n.tr("Cuaca belum tersedia")
+            wrapMode: Text.Wrap
         }
 
         ColumnLayout {

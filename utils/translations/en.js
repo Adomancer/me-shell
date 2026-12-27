@@ -301,7 +301,6 @@ const TEXT = {
     "Proses dan jaringan": "Processes and network",
     "Menyala %1": "Up %1",
     "Cuaca belum tersedia": "Weather is not available yet",
-    "Butuh koneksi internet": "Needs an internet connection",
     "Terasa %1°, kelembapan %2%, angin %3 km/jam": "Feels like %1°, humidity %2%, wind %3 km/h",
     "Lihat semua (%1)": "See all (%1)",
     "Buka Fokus": "Open Focus",

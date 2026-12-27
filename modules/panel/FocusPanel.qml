@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import qs.components
 import qs.services
 import qs.utils
-import "../../utils/Matrix.js" as Matrix
 
 // Fokus: timer di kiri, tugas di kanan, pemakaian aplikasi hari ini di bawah timer.
 Item {
@@ -37,6 +36,8 @@ Item {
         Card {
             Layout.fillWidth: true
             spacing: Appearance.spacing.large
+            // Kartunya sendiri yang terisi selama timer berjalan
+            level: Focus.countdown ? Focus.progress : 0
 
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
@@ -44,19 +45,12 @@ Item {
                 color: Appearance.colors.textDim
             }
 
-            MatrixDisplay {
+            FlipText {
                 Layout.alignment: Qt.AlignHCenter
-                pitch: Focus.text.length > 5 ? 6 : 8
-                duration: Appearance.anim.durations.normal
+                Layout.topMargin: Appearance.spacing.small
+                size: Focus.text.length > 5 ? 42 : 62
                 color: Focus.running || Focus.mode === "idle" ? Appearance.colors.text : Appearance.colors.textDim
-                frame: Matrix.text(Focus.text)
-            }
-
-            Meter {
-                Layout.fillWidth: true
-                opacity: Focus.countdown ? 1 : 0
-                value: Focus.progress
-                fillColor: Appearance.colors.primary
+                text: Focus.text
             }
 
             RowLayout {
