@@ -5,7 +5,7 @@
 
 # me-shell
 
-A calm Hyprland desktop shell written in [Quickshell](https://quickshell.org): one quiet bar, one panel per task, and a dot-matrix clock that turns into whatever just changed.
+A calm Hyprland desktop shell written in [Quickshell](https://quickshell.org): one quiet bar, one panel per task, and a radio tuner scale along the bar that shows where the day, the song, or the timer is.
 
 [![Stars](https://img.shields.io/github/stars/Adomancer/me-shell?style=for-the-badge&labelColor=18120c&color=f8bb71)](https://github.com/Adomancer/me-shell/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Adomancer/me-shell?style=for-the-badge&labelColor=18120c&color=f8bb71)](https://github.com/Adomancer/me-shell/commits/main)
@@ -22,9 +22,9 @@ A calm Hyprland desktop shell written in [Quickshell](https://quickshell.org): o
 
 me-shell replaces the bar, notification daemon, launcher, lockscreen, idle daemon, and polkit agent of a Hyprland setup with one Quickshell config.
 
-The bar stays almost empty: workspaces, the clock, and status icons. Everything else is one key away, in a panel that does one job and grows out of the bar as part of the same shape. That structure comes from [Caelestia](https://github.com/caelestia-dots/shell).
+The bar stays almost empty: your workspaces with the apps in them, the clock, and status icons. Everything else is one key away, in a panel that does one job and grows out of the bar as part of the same shape. That structure comes from [Caelestia](https://github.com/caelestia-dots/shell).
 
-The one showy part is the clock. Its dots rearrange themselves into the volume, the brightness, a timer, a recording, or the title of the next song, then go back to being a clock. There is no separate OSD.
+The look borrows from old hi-fi gear: a flip clock, level meters, needle gauges, tape deck keys, and a cassette that winds as the song plays. The bottom of the bar is a tuner scale with a needle at the current time. While a song plays the scale is the song, during a focus session it is the timer, and for a moment it is the volume or brightness you just changed. The clock names what it is showing, then goes back to being a clock. There is no separate OSD.
 
 Colors come from your wallpaper: warm neutrals and a single accent, which only marks what is active or clickable.
 
@@ -80,14 +80,14 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 
 **Bar**
 
-- Workspaces, clock, tray, and status icons. The cover of the current song, a running timer, or a recording shows up next to the clock only while there is one
+- Workspaces with their app icons and the title of the focused window (or plain dots), date and clock, tray, and status icons. The cover of the current song, a running timer, or a recording shows up next to the clock only while there is one
 - Popouts under the icons, on hover or by keybind: Wi-Fi (with a password field), Bluetooth pairing, audio output and per-app volume, battery and power profiles, media controls
 - `SUPER + A` hides the bar; panels still open
 
 **Panels**
 
 - Today: calendar, weather, and your next tasks
-- Music: cover, controls, synced lyrics, and a cava visualizer that doubles as the song position. Words light up as they are sung when the song has word timing. Lyrics come from [lrclib.net](https://lrclib.net), and YouTube titles like "Artist - Song (Official Video)" are cleaned up before searching. Word timing comes from NetEase, shifted to match the recording you are playing, so it also fits music videos with a long intro. Many songs, Indonesian ones included, only have line timing. Lyrics in Japanese, Korean, Chinese, Cyrillic, and other scripts are shown in Latin letters. The song position is measured to a fraction of a second, because Firefox only reports whole seconds. Click a line to jump to it; hover the lyrics to shift them when a video starts late
+- Music: a cassette with the cover as its label, controls, synced lyrics, and a cava visualizer that doubles as the song position. Words light up as they are sung when the song has word timing. Lyrics come from [lrclib.net](https://lrclib.net), and YouTube titles like "Artist - Song (Official Video)" are cleaned up before searching. Word timing comes from NetEase, shifted to match the recording you are playing, so it also fits music videos with a long intro. Many songs, Indonesian ones included, only have line timing. Lyrics in Japanese, Korean, Chinese, Cyrillic, and other scripts are shown in Latin letters. The song position is measured to a fraction of a second, because Firefox only reports whole seconds. Click a line to jump to it; hover the lyrics to shift them when a video starts late
 - System: volume, brightness, toggles (mic, do not disturb, night light, keep awake, game mode, VPN), CPU, memory, disk, power profiles, and processes
 - Notifications: grouped by app
 - Focus: pomodoro timer, stopwatch, to-do list, and app usage for today, with the full history one click away
