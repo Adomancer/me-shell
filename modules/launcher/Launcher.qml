@@ -9,7 +9,8 @@ import "../../utils/Calc.js" as Calc
 import "../../utils/Fuzzy.js" as Fuzzy
 import "../../utils/Matrix.js" as Matrix
 
-// Launcher di bawah jam: kolom cari dan hasilnya. Ketik awalan untuk mode lain, atau "?" untuk melihat daftarnya:
+// Launcher tanpa panel, ditulis langsung di layar yang meredup. Yang terpilih ditandai warna dan ukuran, bukan
+// kotak. Nama aplikasi terpilih melengkapi sendiri apa yang diketik. Ketik awalan untuk mode lain, atau "?" untuk melihat daftarnya:
 //   (kosong) aplikasi   / aksi shell   ; clipboard   . emoji   : wallpaper   = kalkulator   > perintah shell
 // Tab pindah ke mode berikutnya.
 Item {
@@ -22,7 +23,7 @@ Item {
             key: "apps",
             prefix: "",
             icon: "search",
-            hint: I18n.tr("Cari aplikasi, atau ? untuk mode lain")
+            hint: I18n.tr("? untuk mode lain")
         },
         {
             key: "action",
@@ -72,17 +73,17 @@ Item {
     readonly property var modeInfo: modes.find(m => m.prefix !== "" && query.charAt(0) === m.prefix) ?? modes[0]
     readonly property string mode: modeInfo.key
     readonly property string term: mode === "apps" ? query.trim() : query.slice(1).trim()
-    // "list", "grid", atau "calc"
-    readonly property string view: mode === "calc" ? "calc" : mode === "wall" || mode === "emoji" || (mode === "apps" && term === "") ? "grid" : "list"
+    // "strip", "list", "grid", atau "calc"
+    readonly property string view: mode === "calc" ? "calc" : mode === "apps" ? "strip" : mode === "wall" || mode === "emoji" ? "grid" : "list"
     readonly property bool showEmpty: results.length === 0 && view !== "calc" && (query !== "" || mode === "clip")
 
     readonly property int pad: Appearance.padding.large
     readonly property int rowHeight: 48
     readonly property int maxRows: Config.launcherMaxResults
-    readonly property int gridCols: mode === "wall" ? 4 : mode === "emoji" ? 10 : 6
+    readonly property int gridCols: mode === "wall" ? 4 : 12
     readonly property int gridRows: mode === "emoji" ? 4 : 2
     readonly property real cellW: Math.floor((width - pad * 2) / gridCols)
-    readonly property real cellH: mode === "wall" ? Math.round(cellW * 0.7) : mode === "emoji" ? cellW : 96
+    readonly property real cellH: mode === "wall" ? Math.round(cellW * 0.7) : cellW
 
     // Aksi untuk mode "/". run dipanggil setelah launcher tertutup; keep = launcher tetap terbuka.
     readonly property var actions: [
@@ -354,8 +355,9 @@ Item {
             }
         default:
             {
-                const apps = Apps.search(term, term ? maxRows : gridCols * gridRows).map(a => ({
+                const apps = Apps.search(term, term ? maxRows : Apps.all.length).map(a => ({
                             kind: "app",
+                            key: a.id || a.name,
                             title: a.name,
                             subtitle: a.comment || a.genericName || "",
                             icon: a.icon,
@@ -366,6 +368,7 @@ Item {
                 return r === null ? apps : [
                     {
                         kind: "calc",
+                        key: "=",
                         icon: "calculate",
                         title: String(r),
                         subtitle: `${term} =`
@@ -377,8 +380,18 @@ Item {
     }
 
     readonly property var current: results[currentIndex()] ?? null
+    // Sisa nama aplikasi terpilih di belakang ketikan: "fire" + "fox". Kalau ketikannya bukan awal nama
+    // ("vsc"), nama lengkapnya ditulis setelah jarak.
+    readonly property bool completes: mode === "apps" && (current?.title ?? "").toLowerCase().startsWith(query.toLowerCase())
+    readonly property string ghost: {
+        if (mode !== "apps")
+            return term === "" && query === modeInfo.prefix ? modeInfo.hint : "";
+        if (!current)
+            return "";
+        return current.kind === "calc" ? `= ${current.title}` : completes ? current.title.slice(query.length) : current.title;
+    }
     function currentIndex(): int {
-        return view === "grid" ? grid.currentIndex : view === "list" ? list.currentIndex : 0;
+        return view === "strip" ? strip.currentIndex : view === "grid" ? grid.currentIndex : view === "list" ? list.currentIndex : 0;
     }
 
     function setQuery(q: string): void {
@@ -442,12 +455,13 @@ Item {
         DrawerState.close();
     }
 
-    implicitWidth: mode === "wall" ? 920 : 640
+    implicitWidth: 76 * 12 + pad * 2
     implicitHeight: col.implicitHeight + pad * 2
 
     onResultsChanged: {
         list.currentIndex = 0;
         grid.currentIndex = 0;
+        strip.show(view === "strip" ? results : []);
         // Wallpaper aktif jadi pilihan awal (setelah model grid ikut berganti)
         if (mode === "wall")
             Qt.callLater(() => grid.currentIndex = Math.max(0, results.findIndex(r => r.path === Wallpaper.current)));
@@ -508,16 +522,17 @@ Item {
         // Kolom cari: ikon mode, teks, dan nama item terpilih untuk grid yang tanpa teks
         Item {
             width: parent.width
-            height: 36
+            height: root.mode === "apps" ? 92 : 56
 
             MaterialIcon {
                 id: modeIcon
 
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.mode !== "apps"
                 text: root.modeInfo.icon
-                font.pixelSize: 24
-                color: root.mode === "apps" ? Appearance.colors.textDim : Appearance.colors.primary
+                font.pixelSize: 28
+                color: Appearance.colors.primary
             }
 
             Caption {
@@ -534,14 +549,15 @@ Item {
             TextInput {
                 id: input
 
-                anchors.left: modeIcon.right
-                anchors.leftMargin: Appearance.spacing.normal
+                anchors.left: parent.left
+                anchors.leftMargin: modeIcon.visible ? modeIcon.width + Appearance.spacing.normal : 0
                 anchors.right: selected.left
                 anchors.rightMargin: Appearance.spacing.normal
                 anchors.verticalCenter: parent.verticalCenter
                 color: Appearance.colors.text
                 font.family: Appearance.font.family.sans
-                font.pixelSize: Appearance.font.size.large
+                font.pixelSize: root.mode === "apps" ? 72 : 36
+                font.weight: Font.Medium
                 selectByMouse: true
                 selectionColor: Appearance.colors.primary
                 selectedTextColor: Appearance.colors.primaryText
@@ -574,11 +590,15 @@ Item {
                 Keys.onBacktabPressed: root.cycleMode(-1)
                 Keys.onReturnPressed: root.activate(root.currentIndex())
                 Keys.onEnterPressed: root.activate(root.currentIndex())
-                Keys.onUpPressed: root.view === "grid" ? grid.moveCurrentIndexUp() : list.decrementCurrentIndex()
-                Keys.onDownPressed: root.view === "grid" ? grid.moveCurrentIndexDown() : list.incrementCurrentIndex()
+                Keys.onUpPressed: root.view === "strip" ? strip.move(-1) : root.view === "grid" ? grid.moveCurrentIndexUp() : list.decrementCurrentIndex()
+                Keys.onDownPressed: root.view === "strip" ? strip.move(1) : root.view === "grid" ? grid.moveCurrentIndexDown() : list.incrementCurrentIndex()
                 Keys.onPressed: event => {
-                    // Di grid, panah kiri/kanan menggeser pilihan, bukan kursor teks
-                    if (root.view === "grid" && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                    // Di baris aplikasi dan grid, panah kiri/kanan menggeser pilihan, bukan kursor teks
+                    if (root.view === "strip" && [Qt.Key_Left, Qt.Key_Right, Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key)) {
+                        const page = Math.floor(strip.width / strip.cell);
+                        strip.move(event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : event.key === Qt.Key_PageUp ? -page : page);
+                        event.accepted = true;
+                    } else if (root.view === "grid" && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
                         event.key === Qt.Key_Left ? grid.moveCurrentIndexLeft() : grid.moveCurrentIndexRight();
                         event.accepted = true;
                     } else if (root.mode === "clip" && event.key === Qt.Key_Delete) {
@@ -591,14 +611,57 @@ Item {
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    // Teks setelah prefix kosong: tampilkan petunjuk mode
-                    visible: root.term === "" && (input.text === "" || input.text === root.modeInfo.prefix)
-                    x: input.text === "" ? 4 : input.cursorRectangle.x + 10
-                    text: root.modeInfo.hint
-                    color: Appearance.colors.outline
+                    x: input.contentWidth + (root.query === "" || root.completes ? 0 : 12)
+                    width: input.width - x
+                    visible: text !== "" && width > 0
+                    text: root.ghost
+                    textFormat: Text.PlainText
+                    color: root.current?.kind === "calc" ? Appearance.colors.primary : root.query === "" ? Appearance.colors.textDim : Appearance.colors.outline
                     font: input.font
+                    elide: Text.ElideRight
                 }
             }
+        }
+
+        // Keterangan aplikasi terpilih, dan cara ke mode lain
+        Item {
+            width: parent.width
+            height: about.implicitHeight
+            visible: root.view === "strip" && !root.showEmpty
+
+            Caption {
+                id: about
+
+                font.pixelSize: Appearance.font.size.larger
+                anchors.left: parent.left
+                anchors.right: more.left
+                anchors.rightMargin: Appearance.spacing.large
+                text: root.current?.kind === "app" ? root.current.subtitle || " " : I18n.tr("Enter untuk menyalin")
+                elide: Text.ElideRight
+                maximumLineCount: 1
+            }
+
+            Caption {
+                id: more
+
+                font.pixelSize: Appearance.font.size.larger
+                anchors.right: parent.right
+                visible: root.query === ""
+                text: root.modeInfo.hint
+                color: Appearance.colors.outline
+            }
+        }
+
+        AppStrip {
+            id: strip
+
+            width: parent.width
+            visible: root.view === "strip" && count > 0 && !(count === 1 && root.current?.kind === "calc")
+            onHovered: (item, index, x, y) => {
+                if (hoverGuard.moved(item, x, y))
+                    currentIndex = index;
+            }
+            onActivated: index => root.activate(index)
         }
 
         ListView {
@@ -613,15 +676,6 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
-            highlight: StyledRect {
-                width: list.width
-                height: root.rowHeight
-                y: list.currentItem?.y ?? 0
-                radius: Appearance.radius.normal
-                color: Appearance.colors.surfaceContainerHigh
-
-            }
-
             delegate: Item {
                 id: row
 
@@ -629,7 +683,6 @@ Item {
                 required property int index
                 readonly property bool current: ListView.isCurrentItem
                 readonly property string kind: modelData.kind
-                readonly property bool mono: kind === "calc" || kind === "run"
 
                 width: ListView.view.width
                 height: root.rowHeight
@@ -643,16 +696,8 @@ Item {
                     width: 32
                     height: 32
 
-                    AppIcon {
-                        anchors.centerIn: parent
-                        visible: row.kind === "app"
-                        icon: visible ? row.modelData.icon ?? "" : ""
-                        lit: row.current
-                    }
-
                     MaterialIcon {
                         anchors.centerIn: parent
-                        visible: row.kind !== "app"
                         text: row.modelData.icon ?? ""
                         font.pixelSize: 22
                         fill: row.current ? 1 : 0
@@ -670,9 +715,9 @@ Item {
                     StyledText {
                         width: parent.width
                         text: row.modelData.title
-                        color: Appearance.colors.text
-                        font.pixelSize: row.kind === "calc" ? Appearance.font.size.large : Appearance.font.size.normal
-                        font.family: row.mono ? Appearance.font.family.mono : Appearance.font.family.sans
+                        color: row.current ? Appearance.colors.primary : Appearance.colors.text
+                        font.pixelSize: Appearance.font.size.normal
+                        font.family: row.kind === "run" ? Appearance.font.family.mono : Appearance.font.family.sans
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                         maximumLineCount: 1
@@ -713,7 +758,7 @@ Item {
             }
         }
 
-        // Grid: aplikasi favorit, emoji, wallpaper
+        // Grid: emoji dan wallpaper
         GridView {
             id: grid
 
@@ -730,17 +775,6 @@ Item {
             // Baris terpilih selalu kelihatan
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
 
-            highlight: StyledRect {
-                visible: root.mode !== "wall"
-                width: grid.cellWidth
-                height: grid.cellHeight
-                x: grid.currentItem?.x ?? 0
-                y: grid.currentItem?.y ?? 0
-                radius: Appearance.radius.normal
-                color: Appearance.colors.surfaceContainerHigh
-
-            }
-
             delegate: Item {
                 id: cell
 
@@ -752,35 +786,19 @@ Item {
                 width: grid.cellWidth
                 height: grid.cellHeight
 
-                // Aplikasi: ikon + nama
-                Column {
-                    anchors.centerIn: parent
-                    visible: cell.kind === "app"
-                    spacing: Appearance.spacing.small
-
-                    AppIcon {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        icon: cell.kind === "app" ? cell.modelData.icon ?? "" : ""
-                        lit: cell.current
-                        size: 44
-                    }
-
-                    StyledText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: grid.cellWidth - Appearance.padding.normal * 2
-                        horizontalAlignment: Text.AlignHCenter
-                        text: cell.modelData.title
-                        color: cell.current ? Appearance.colors.text : Appearance.colors.textDim
-                        font.pixelSize: Appearance.font.size.small
-                        elide: Text.ElideRight
-                    }
-                }
-
                 StyledText {
                     anchors.centerIn: parent
                     visible: cell.kind === "emoji"
                     text: cell.modelData.glyph ?? ""
-                    font.pixelSize: 28
+                    font.pixelSize: 44
+                    scale: cell.current ? 1 : 0.6
+                    opacity: cell.current ? 1 : 0.6
+
+                    Behavior on scale {
+                        Anim {
+                            duration: Appearance.anim.durations.small
+                        }
+                    }
                 }
 
                 // Wallpaper: yang terpilih penuh, sisanya mengecil dan meredup

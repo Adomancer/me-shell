@@ -120,7 +120,7 @@ const TEXT = {
     "Muat ulang shell": "Reload the shell",
 
     // Launcher
-    "Cari aplikasi, atau ? untuk mode lain": "Search apps, or ? for other modes",
+    "? untuk mode lain": "? for other modes",
     "Cari aksi, misalnya kunci atau rekam": "Search actions, such as lock or record",
     "Cari di clipboard": "Search the clipboard",
     "Cari emoji dalam bahasa Inggris": "Search emoji",
