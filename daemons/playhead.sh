@@ -4,7 +4,8 @@
 # Firefox membulatkan posisi ke detik penuh, jadi sekali baca bisa meleset hampir satu detik. Skrip ini menunggu
 # tepat saat angkanya berganti, lalu mencetak "exact <mikrodetik>". Setelah itu cukup dicek dua kali per detik, dan
 # diukur ulang kalau tidak cocok lagi (lagunya digeser). "coarse" = perkiraan awal sebelum yang teliti didapat.
-# Pemutar yang tidak melaporkan posisi (selalu 0) tidak mencetak apa pun.
+# Pemutar yang tidak melaporkan posisi (selalu 0) tidak mencetak apa pun, dan makin jarang ditanya: paling lama tiap 4
+# detik, sampai angkanya bergerak lagi.
 
 bus=$1
 exec {idle}<> <(:)
@@ -40,13 +41,24 @@ measure() {
 }
 
 at=0
+wait=500
 measure
 while :; do
-    nap 0.5
     if ((at == 0)); then
-        measure
+        printf -v pause '%d.%03d' $((wait / 1000)) $((wait % 1000))
+        nap "$pause"
+        base=$pos
+        get
+        if ((pos != base)); then
+            wait=500
+            measure
+        else
+            wait=$((wait < 2000 ? wait * 2 : 4000))
+        fi
         continue
     fi
+    wait=500
+    nap 0.5
     base=$pos
     get
     now t

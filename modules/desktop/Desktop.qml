@@ -5,6 +5,7 @@ import QtQuick
 import qs.components
 import qs.services
 import qs.utils
+import "../../utils/Cover.js" as Cover
 
 // Widget di atas wallpaper (layer Bottom, di bawah semua window). Isinya dari DesktopWidgets, disusun di DesktopEditor.
 // Window terpisah dari Background supaya tetap jalan walau wallpaper dirender swww/hyprpaper.
@@ -18,6 +19,49 @@ Variants {
         required property ShellScreen modelData
         // Window fullscreen menutupi semuanya, dan editor menggambar widgetnya sendiri: tidak ada yang perlu jalan
         readonly property bool covered: Session.locked || Session.editingDesktop || (Hyprland.monitorFor(modelData)?.activeWorkspace?.hasFullscreen ?? false)
+
+        // Window tiled menutupi hampir semuanya: widgetnya tetap ada, tapi berhenti bergerak
+        readonly property bool behind: {
+            const ws = Hyprland.monitorFor(modelData)?.activeWorkspace;
+            if (!Config.desktopPause || !ws)
+                return false;
+            return Cover.covered(Hyprland.toplevels.values.filter(t => t.workspace === ws).map(t => t.lastIpcObject), modelData);
+        }
+        property bool paused: false
+
+        // Menunggu animasi window dan pindah workspace selesai; lanjutnya seketika
+        onBehindChanged: {
+            settle.stop();
+            if (behind)
+                settle.start();
+            else
+                paused = false;
+        }
+        Component.onCompleted: Hyprland.refreshToplevels()
+
+        Timer {
+            id: settle
+
+            interval: 600
+            onTriggered: win.paused = true
+        }
+
+        // lastIpcObject (letak dan ukuran window) baru berubah setelah refresh
+        Connections {
+            target: Hyprland
+
+            function onRawEvent(event: HyprlandEvent): void {
+                if (Config.desktopPause && ["openwindow", "closewindow", "movewindowv2", "changefloatingmode", "togglegroup", "workspacev2", "configreloaded"].includes(event.name))
+                    refresh.restart();
+            }
+        }
+
+        Timer {
+            id: refresh
+
+            interval: 100
+            onTriggered: Hyprland.refreshToplevels()
+        }
 
         screen: modelData
         color: "transparent"
@@ -63,6 +107,7 @@ Variants {
                 id: content
 
                 layout: DesktopWidgets.items
+                paused: win.paused
                 hideClock: DrawerState.active !== "" && DrawerState.screen === win.modelData.name
                 opacity: 0
                 onMenu: uid => Session.editDesktop(uid)

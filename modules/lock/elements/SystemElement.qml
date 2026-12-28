@@ -13,8 +13,13 @@ LockElement {
     implicitHeight: dotted ? grids.implicitHeight : col.implicitHeight
 
     // SystemStats hanya membaca sensor selama ada yang menampilkannya
-    Component.onCompleted: SystemStats.users++
-    Component.onDestruction: SystemStats.users--
+    Loader {
+        active: !root.paused
+        sourceComponent: QtObject {
+            Component.onCompleted: SystemStats.users++
+            Component.onDestruction: SystemStats.users--
+        }
+    }
 
     component Stat: Row {
         id: stat

@@ -47,6 +47,7 @@ Singleton {
     readonly property bool clipboardHistory: adapter.clipboardHistory
     readonly property bool desktopWidgets: adapter.desktopWidgets
     readonly property var desktopLayout: adapter.desktopLayout
+    readonly property bool desktopPause: adapter.desktopPause
     readonly property bool desktopClock: adapter.desktopClock
     readonly property string desktopClockPosition: adapter.desktopClockPosition
     readonly property bool desktopVisualizer: adapter.desktopVisualizer
@@ -154,6 +155,8 @@ Singleton {
             // Widget di atas wallpaper; bentuk daftarnya dijelaskan di utils/DesktopLayout.js
             property bool desktopWidgets: false
             property var desktopLayout: []
+            // Visualizer, lirik, dan sensor di desktop berhenti selama window menutupinya
+            property bool desktopPause: true
             // Setting lama, hanya dibaca untuk dipindahkan ke desktopLayout (services/DesktopWidgets.qml)
             property bool desktopClock: false
             property string desktopClockPosition: "kiri bawah"

@@ -13,6 +13,8 @@ Item {
     property bool editing: false
     // Boleh mengubah data, misalnya mencentang tugas. Hanya di desktop; lockscreen harus dibuka dulu.
     property bool interactive: false
+    // Desktop sedang tertutup window: berhenti bergerak dan membaca data, sampai terlihat lagi
+    property bool paused: false
     // Lebar layar dalam satuan elemen ini, untuk yang membentang dari tepi ke tepi
     property real stageWidth: 1920
 

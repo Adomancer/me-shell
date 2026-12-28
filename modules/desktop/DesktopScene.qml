@@ -16,6 +16,8 @@ Item {
     // Hasil DesktopLayout.normalize()
     property var layout: []
     property bool editing: false
+    // Tertutup window: yang bergerak berhenti, sisanya tetap di tempatnya
+    property bool paused: false
     // Sembunyikan jam selama ada panel terbuka, supaya tidak ada dua jam sekaligus
     property bool hideClock: false
     // Dibuat di atas setiap widget, dengan property `slot`; dipakai editor untuk memilih dan menyeret
@@ -238,6 +240,7 @@ Item {
                         onLoaded: {
                             const el = item as LockElement;
                             el.editing = Qt.binding(() => root.editing);
+                            el.paused = Qt.binding(() => root.paused);
                             el.interactive = Qt.binding(() => !root.editing);
                             el.stageWidth = Qt.binding(() => root.width / slot.factor);
                             el.variant = Qt.binding(() => slot.item.variant);
