@@ -169,6 +169,20 @@ Scope {
             onCleared: DrawerState.close()
         }
 
+        // Launcher tidak punya panel: layar meredup dan isinya ditulis langsung di atasnya
+        Rectangle {
+            anchors.fill: parent
+            visible: opacity > 0
+            opacity: launcher.shown ? 0.97 : 0
+            color: Appearance.colors.surface
+
+            Behavior on opacity {
+                Anim {
+                    duration: Appearance.anim.durations.small
+                }
+            }
+        }
+
         // Semua latar dalam satu Shape, dengan bayangan lembut tipis di sekelilingnya. Layer ini hanya
         // dirender ulang saat bentuknya berubah (drawer buka/tutup), bukan saat isi bar berubah.
         Item {
@@ -196,10 +210,6 @@ Scope {
                 }
                 CornerShape {
                     wrapper: side
-                }
-                PanelShape {
-                    wrapper: launcher
-                    edge: "top"
                 }
                 PanelShape {
                     wrapper: overview
@@ -341,7 +351,8 @@ Scope {
             instant: true
             shown: root.active === "launcher"
             x: Math.round((parent.width - width) / 2)
-            y: root.barHeight
+            // Baris ketikan tetap di tempat; daftar yang panjang tumbuh ke bawah
+            y: Math.round(parent.height * 0.26)
 
             LazyContent {
                 wrapper: launcher

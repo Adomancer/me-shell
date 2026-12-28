@@ -97,7 +97,7 @@ Colors come from your wallpaper: warm neutrals and a single accent, which only m
 
 **Launcher**
 
-- Opens on a grid of your most used apps; start typing to search
+- No window: the screen dims and the best match finishes what you type in huge letters, above a single row of icons, most used first; arrow keys, `PgUp`/`PgDn`, or the wheel go through all of them
 - Type `?` to list the other modes: `/` shell actions, `;` clipboard history, `.` emoji, `:` wallpapers, `=` calculator, `>` run a command. `Tab` cycles through them
 - App icons are monochrome until selected (can be turned off)
 
